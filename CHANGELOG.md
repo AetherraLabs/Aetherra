@@ -1,6 +1,19 @@
 # CHANGELOG
 
 
+## v0.5.0-beta.26 (2026-11-28)
+
+### Bug Fixes
+
+- **homeostasis**: Settle watchdog work before closing its event loop
+  ([`01facab`](https://github.com/AetherraLabs/Aetherra/commit/01facab3cdf04c56d0483a633beab3c52ecff9f0))
+
+### Documentation
+
+- **homeostasis**: Retain watchdog shutdown diagnosis and verification
+  ([`db1117d`](https://github.com/AetherraLabs/Aetherra/commit/db1117d883d7256119d2cea62823cd425a3763fc))
+
+
 ## v0.5.0-beta.25 (2026-11-28)
 
 ### Bug Fixes
