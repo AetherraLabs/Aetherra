@@ -451,3 +451,140 @@ def test_existing_qfac_schema_contract_under_safe_boundaries(offline):
     contract = importlib.import_module("tests.capabilities.test_qfac_metrics_schema")
     contract.test_qfac_metrics_schema_contains_required_series()
     assert offline.blocked == []
+
+
+@pytest.mark.parametrize("profile", ["production", "dev", "test", "ci"])
+def test_validator_environment_cannot_replace_registered_counts(
+    offline, monkeypatch, profile
+):
+    monkeypatch.setenv("AETHERRA_PROFILE", profile)
+    monkeypatch.setenv("AETHERRA_QFAC_VALIDATOR_FAKE", "1")
+    monkeypatch.setenv("AETHERRA_QFAC_VALIDATOR_FAKE_GREEN", "99")
+    monkeypatch.setenv("AETHERRA_QFAC_VALIDATOR_FAKE_BLOCKED", "8")
+    offline.services["qfac_validator"] = SimpleNamespace(
+        get_status=lambda: {"green_total": 17, "blocked_total": 4}
+    )
+    lines = offline.metrics.build_all_metrics_lines()
+    assert "aetherra_qfac_validator_green_total 17.0" in lines
+    assert "aetherra_qfac_validator_blocked_total 4.0" in lines
+    assert "aetherra_qfac_validator_available 1" in lines
+    assert 'aetherra_qfac_validator_status{state="available"} 1' in lines
+    assert offline.lookups.count("qfac_validator") == 1
+    assert offline.blocked == []
+
+
+@pytest.mark.parametrize(
+    "snapshot",
+    [
+        None,
+        [],
+        {},
+        {"green_total": 17},
+        {"green_total": 17, "blocked_total": None},
+        {"green_total": -1, "blocked_total": 4},
+        {"green_total": True, "blocked_total": 4},
+        {"green_total": "17", "blocked_total": 4},
+        {"green_total": float("nan"), "blocked_total": 4},
+        {"green_total": 17, "blocked_total": float("inf")},
+        {"green_total": 1.5, "blocked_total": 4},
+        {"green_total": 10**1000, "blocked_total": 4},
+    ],
+)
+def test_validator_invalid_snapshot_never_becomes_measured_zero(offline, snapshot):
+    offline.services["qfac_validator"] = SimpleNamespace(get_status=lambda: snapshot)
+    lines = offline.metrics.build_all_metrics_lines()
+    assert "aetherra_qfac_validator_green_total NaN" in lines
+    assert "aetherra_qfac_validator_blocked_total NaN" in lines
+    assert "aetherra_qfac_validator_available 0" in lines
+    assert 'aetherra_qfac_validator_status{state="invalid_status"} 1' in lines
+
+
+@pytest.mark.parametrize("failure", ["missing", "unsupported", "raises", "attribute"])
+def test_validator_unavailable_ignores_fake_counts_and_redacts_errors(
+    offline, monkeypatch, caplog, failure
+):
+    monkeypatch.setenv("AETHERRA_QFAC_VALIDATOR_FAKE", "true")
+    monkeypatch.setenv("AETHERRA_QFAC_VALIDATOR_FAKE_GREEN", "99")
+    monkeypatch.setenv("AETHERRA_QFAC_VALIDATOR_FAKE_BLOCKED", "8")
+    caplog.set_level("DEBUG", logger=offline.metrics.__name__)
+
+    def fail():
+        raise RuntimeError("synthetic-private-value C:/private/validator.json")
+
+    class AttributeFailure:
+        get_status = property(lambda self: fail())
+
+    if failure == "unsupported":
+        offline.services["qfac_validator"] = SimpleNamespace(get_status=None)
+    elif failure == "raises":
+        offline.services["qfac_validator"] = SimpleNamespace(get_status=fail)
+    elif failure == "attribute":
+        offline.services["qfac_validator"] = AttributeFailure()
+    lines = offline.metrics.build_all_metrics_lines()
+    state = {
+        "missing": "unavailable",
+        "unsupported": "unsupported",
+        "raises": "probe_error",
+        "attribute": "probe_error",
+    }[failure]
+    assert "aetherra_qfac_validator_green_total NaN" in lines
+    assert "aetherra_qfac_validator_blocked_total NaN" in lines
+    assert "aetherra_qfac_validator_available 0" in lines
+    assert f'aetherra_qfac_validator_status{{state="{state}"}} 1' in lines
+    assert "synthetic-private-value" not in caplog.text
+    assert "C:/private" not in caplog.text
+    assert offline.blocked == []
+
+
+def test_validator_replacement_loss_and_measured_zero_are_distinct(offline):
+    # Scrape the real route; each read must consult the current registered identity.
+    spec = importlib.util.spec_from_file_location(
+        "aetherra_hub.blueprints._validator_metrics_test",
+        Path(offline.metrics.__file__).parents[1] / "blueprints" / "metrics.py",
+    )
+    metrics_blueprint = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(metrics_blueprint)
+    app = Flask(__name__)
+    app.register_blueprint(metrics_blueprint.bp)
+    client = app.test_client()
+    for counts, expected in [
+        ((17, 4), "17.0"),
+        ((0, 0), "0.0"),
+        (None, "NaN"),
+        ((9, 2), "9.0"),
+    ]:
+        if counts is None:
+            offline.services.pop("qfac_validator")
+        else:
+            offline.services["qfac_validator"] = SimpleNamespace(
+                get_status=lambda counts=counts: {
+                    "green_total": counts[0],
+                    "blocked_total": counts[1],
+                }
+            )
+        response = client.get("/metrics")
+        assert response.status_code == 200
+        body = response.get_data(as_text=True)
+        assert f"aetherra_qfac_validator_green_total {expected}\n" in body
+        assert f"aetherra_qfac_validator_available {int(counts is not None)}\n" in body
+    assert offline.lookups.count("qfac_validator") == 4
+    assert offline.blocked == []
+
+
+def test_validator_async_result_is_not_started_or_leaked(offline):
+    # Standard library imports
+    import inspect
+
+    async def asynchronous_work():
+        pytest.fail("A synchronous scrape must not start async validator work")
+
+    pending = asynchronous_work()
+    offline.services["qfac_validator"] = SimpleNamespace(get_status=lambda: pending)
+    try:
+        lines = offline.metrics.build_all_metrics_lines()
+        assert "aetherra_qfac_validator_green_total NaN" in lines
+        assert "aetherra_qfac_validator_available 0" in lines
+        assert 'aetherra_qfac_validator_status{state="unsupported"} 1' in lines
+        assert inspect.getcoroutinestate(pending) == inspect.CORO_CLOSED
+    finally:
+        pending.close()

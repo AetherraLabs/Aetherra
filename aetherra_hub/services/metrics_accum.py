@@ -16,7 +16,9 @@ from __future__ import annotations
 
 # Standard library imports
 import contextlib
+import inspect
 import logging
+import math
 import os
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -407,6 +409,65 @@ def chat_metrics_lines(metrics: ChatMetrics) -> list[str]:
     # clear delta after scrape
     metrics.fallback_mock_delta = 0
     return lines
+
+
+def _qfac_validator_metrics_lines() -> list[str]:
+    """Expose synchronous registered counts; unknown is never a measured zero.
+
+    No environment fixture overrides, provider construction, retained snapshot or
+    asynchronous work. Availability describes the snapshot, not validator health
+    or cryptographic authority. The provider owns the observations it reports.
+    """
+    state = "unavailable"
+    green = blocked = "NaN"
+    try:
+        service = registry_client.get_service("qfac_validator")
+        if service is not None:
+            getter = getattr(service, "get_status", None)
+            state = "unsupported"
+            if callable(getter):
+                snapshot = getter()
+                if inspect.isawaitable(snapshot):
+                    if inspect.iscoroutine(snapshot):
+                        snapshot.close()
+                else:
+                    state = "invalid_status"
+                    if isinstance(snapshot, dict):
+                        counts = (
+                            snapshot.get("green_total"),
+                            snapshot.get("blocked_total"),
+                        )
+                        if all(type(value) in (int, float) for value in counts):
+                            try:
+                                values = tuple(float(value) for value in counts)
+                            except (ValueError, OverflowError):
+                                values = ()
+                            if len(values) == 2 and all(
+                                math.isfinite(value)
+                                and value >= 0
+                                and value.is_integer()
+                                for value in values
+                            ):
+                                green, blocked = (str(value) for value in values)
+                                state = "available"
+    except Exception:
+        # Provider exceptions can contain private paths or payloads.
+        logger.debug("metrics: registered QFAC validator status probe failed")
+        state = "probe_error"
+    return [
+        "# HELP aetherra_qfac_validator_green_total Total validations passed (green); NaN when unavailable",
+        "# TYPE aetherra_qfac_validator_green_total counter",
+        f"aetherra_qfac_validator_green_total {green}",
+        "# HELP aetherra_qfac_validator_blocked_total Total validations blocked; NaN when unavailable",
+        "# TYPE aetherra_qfac_validator_blocked_total counter",
+        f"aetherra_qfac_validator_blocked_total {blocked}",
+        "# HELP aetherra_qfac_validator_available 1 if this scrape obtained valid counts from the registered validator",
+        "# TYPE aetherra_qfac_validator_available gauge",
+        f"aetherra_qfac_validator_available {int(state == 'available')}",
+        "# HELP aetherra_qfac_validator_status Current registered validator snapshot outcome",
+        "# TYPE aetherra_qfac_validator_status gauge",
+        f'aetherra_qfac_validator_status{{state="{state}"}} 1',
+    ]
 
 
 def _num(x: Any) -> float:  # safe numeric conversion
@@ -902,56 +963,8 @@ def build_all_metrics_lines() -> list[str]:  # core builder used by blueprint
                     f'aetherra_storm_maintenance_last{{action="{safe_action}"}} {_num(timestamp)}'
                 )
 
-    # QFAC validator & shadow logs (Phase 2 scaffolding): best-effort local probes
-    def _get_qfac_validator_status() -> dict[str, Any]:
-        try:
-            # Try to reach a known service if present
-            svc = registry_client.get_service("qfac_validator")
-            if svc and hasattr(svc, "get_status"):
-                st = svc.get_status()
-                return st if isinstance(st, dict) else {}
-        except Exception:
-            logger.debug("metrics: qfac validator status probe failed", exc_info=True)
-        return {}
-
-    # Optional test overrides
-    try:
-        _v_fake = os.getenv("AETHERRA_QFAC_VALIDATOR_FAKE", "0")
-        _v_green = int(os.getenv("AETHERRA_QFAC_VALIDATOR_FAKE_GREEN", "0"))
-        _v_blocked = int(os.getenv("AETHERRA_QFAC_VALIDATOR_FAKE_BLOCKED", "0"))
-    except Exception:
-        _v_fake, _v_green, _v_blocked = "0", 0, 0
-    qv = _get_qfac_validator_status()
-    if _v_fake in ("1", "true", "True"):
-        qv = {"green_total": _v_green, "blocked_total": _v_blocked}
-    if qv:
-        # Gauges: validator green/blocked counts
-        lines.append(
-            "# HELP aetherra_qfac_validator_green_total Total validations passed (green)"
-        )
-        lines.append("# TYPE aetherra_qfac_validator_green_total counter")
-        lines.append(
-            f"aetherra_qfac_validator_green_total {_num(qv.get('green_total', 0))}"
-        )
-        lines.append(
-            "# HELP aetherra_qfac_validator_blocked_total Total validations blocked"
-        )
-        lines.append("# TYPE aetherra_qfac_validator_blocked_total counter")
-        lines.append(
-            f"aetherra_qfac_validator_blocked_total {_num(qv.get('blocked_total', 0))}"
-        )
-    else:
-        # Schema defaults
-        lines.append(
-            "# HELP aetherra_qfac_validator_green_total Total validations passed (green)"
-        )
-        lines.append("# TYPE aetherra_qfac_validator_green_total counter")
-        lines.append("aetherra_qfac_validator_green_total 0")
-        lines.append(
-            "# HELP aetherra_qfac_validator_blocked_total Total validations blocked"
-        )
-        lines.append("# TYPE aetherra_qfac_validator_blocked_total counter")
-        lines.append("aetherra_qfac_validator_blocked_total 0")
+    # Validator counts come only from the current registered service snapshot.
+    lines.extend(_qfac_validator_metrics_lines())
 
     def _get_qfac_shadow_log_status() -> dict[str, Any]:
         try:

@@ -127,6 +127,15 @@ opt-in ownership disagreement. No unapproved execution bypass or native Linux ve
 Retained shutdown failure and profile limits remain explicit. This completes two bounded traces, not the broader
 P0 inventory, an implementation correction, issue closure or expanded alpha acceptance.
 
+### First bounded P1 implementation — 2026-11-28
+
+[P1 validator evidence correction](RUNTIME_EVIDENCE_P1_QFAC.md) addresses DEV-QFAC-001 / #389:
+remove environment-based validator count substitution, correct full-launch normalization, and distinguish
+missing/failed snapshots from measured zero. It follows the bounded P0 reproduction; it does not complete
+the broader inventory or P1. Optional QFAC memory stub/status work remains separate. DEV-SELFINC-001 / #67
+verification authority and DEV-SELFINC-002 / #42 opt-in ownership remain OPEN, with the authority correction
+still required before P2 embedding migration. No official roadmap stage or alpha acceptance changes.
+
 ## Cross-cutting invariants (Phase 0)
 
 1. Add a typed evidence envelope (or extend the existing canonical one; no second authority) with `kind` = measured |

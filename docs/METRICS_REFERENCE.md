@@ -40,8 +40,8 @@
 | aetherra_chat_requests_total                          | counter           | Total chat (ask + stream) requests processed                 | Incremented at request ingress         |
 | aetherra_chat_streams_current                         | gauge             | Active SSE streaming connections                             | Decremented on stream close            |
 | aetherra_chat_streams_current_by_principal{principal} | gauge             | Active streams per principal                                 | Cardinality bounded by active users    |
-| aetherra_chat_latency_ms_sum / _count / _bucket{le}   | counter/histogram | Response latency distribution (ask path & finalization time) | Buckets: 50…5000 ms                    |
-| aetherra_chat_ttft_ms_sum / _count / _bucket{le}      | counter/histogram | Time-to-first-token (TTFT) distribution (future expansion)   | Buckets: 50…2000 ms                    |
+| `aetherra_chat_latency_ms_sum / _count / _bucket{le}`   | counter/histogram | Response latency distribution (ask path & finalization time) | Buckets: 50…5000 ms                    |
+| `aetherra_chat_ttft_ms_sum / _count / _bucket{le}`      | counter/histogram | Time-to-first-token (TTFT) distribution (future expansion)   | Buckets: 50…2000 ms                    |
 | aetherra_chat_chars_in_total                          | counter           | Cumulative input characters                                  | Heuristic length of prompt             |
 | aetherra_chat_chars_out_total                         | counter           | Cumulative output characters                                 |                                        |
 | aetherra_chat_tokens_in_total                         | counter           | Approximate input tokens                                     | Heuristic tokenizer; non-authoritative |
@@ -178,7 +178,6 @@ aetherra_consciousness_workspace_candidates_total{source="narrative_layer"} 9
 aetherra_consciousness_workspace_broadcasts_total{source="narrative_layer"} 9
 ```
 
-
 ## Security / Keys / Overrides
 
 | Metric                                  | Type  | Description                                   | Key Env / Notes                                             |
@@ -236,3 +235,37 @@ AETHERRA_KEYS_MASTER=change_me_master_key_material
 
 ---
 *This reference is generated manually; keep synchronized with code changes to `metrics_accum.py`.*
+
+## QFAC validator observations
+
+The normal `/metrics` route reads the currently registered `qfac_validator` once per scrape.
+This is distinct from `qfac_memory_system`; scraping does not create or start either service.
+
+| Metric | Type | Meaning |
+| --- | --- | --- |
+| `aetherra_qfac_validator_green_total` | counter | Reported validations passed; `NaN` without a valid snapshot |
+| `aetherra_qfac_validator_blocked_total` | counter | Reported validations blocked; `NaN` without a valid snapshot |
+| `aetherra_qfac_validator_available` | gauge | `1` only when both counts are usable in this scrape; otherwise `0` |
+| `aetherra_qfac_validator_status{state}` | gauge | One current outcome, value `1`; bounded states below |
+
+`state` is `available`, `unavailable` (no registered source could be obtained), `unsupported`
+(no callable synchronous status interface or an awaitable result), `invalid_status` (malformed counts),
+or `probe_error` (provider lookup/status raised). Registry-wrapper failures can appear as `unavailable`.
+Provider exception text and stack data are not included in the validator diagnostic.
+
+A usable `get_status()` snapshot contains both `green_total` and `blocked_total` as finite, nonnegative,
+whole-number Python integers/floats. Booleans, numeric strings, partial records, negative/fractional/non-finite
+values and values outside float range are invalid. A real observed zero remains `0.0` with availability `1`.
+Both counters become `NaN` together when the snapshot is unusable; the existing names and counter types remain.
+No retained last-good counts are served after replacement, removal or failure.
+
+Consumers must check availability; a successful HTTP 200 only means the scrape was served.
+For example, filter with `aetherra_qfac_validator_green_total and on() (aetherra_qfac_validator_available == 1)`
+for a single target, adding matching target labels in multi-target queries. Do not coerce `NaN` to zero.
+Availability confirms a usable registered snapshot, not backend authenticity, freshness of underlying observations,
+cryptographic verification, service health or permission to integrate. No observation timestamp is fabricated.
+
+The old `AETHERRA_QFAC_VALIDATOR_FAKE*` variables no longer produce samples in any profile; isolated tests
+supply labeled registry fixtures. No real validator producer is established by the current owned-source audit.
+See [P1 evidence and limits](RUNTIME_EVIDENCE_P1_QFAC.md). Optional QFAC memory stubs, shadow metrics,
+Self-Incorporation authority and the rest of P1 remain separate work.

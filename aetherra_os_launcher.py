@@ -636,7 +636,7 @@ class AetherraOSLauncher:
             no_fake = (no_fake_env not in (None, "", "0")) or (run_mode == "full")
             if no_fake:
                 # Disable any test-only fake metrics or stubs via env overrides
-                os.environ["AETHERRA_QFAC_VALIDATOR_FAKE"] = "1"
+                os.environ["AETHERRA_QFAC_VALIDATOR_FAKE"] = "0"
                 os.environ["AETHERRA_QFAC_SHADOW_FAKE"] = "0"
                 os.environ["AETHERRA_QFAC_FAST_STUB"] = "0"
                 # Also clear specific fake counters if present
