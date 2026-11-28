@@ -1,0 +1,507 @@
+{
+  "record": "DEV-CI-003",
+  "date": "2026-11-28",
+  "timezone": "America/Denver",
+  "baseline_commit": "9c1586fa27d8a93dd22dd95a1247cbb1aa592bfc",
+  "implementation_commit": "8cf7d424572107477056c134eea71bae331a11dd",
+  "environment": {
+    "platform": "Windows-10-10.0.19045-SP0",
+    "python": "3.13.7",
+    "packages": {
+      "pytest": "9.1.0",
+      "pytest-asyncio": "1.4.0",
+      "requests": "2.34.2",
+      "urllib3": "2.8.0",
+      "psutil": "7.2.2"
+    }
+  },
+  "local_archive": "D:\\Aetherra Labs\\.codex-windows-capabilities-20261128",
+  "method": [
+    "Fresh isolated clone; sequential runs, same existing Python environment and 290-second process supervisor. All task-owned process identities tracked; only owned survivors killed on timeout.",
+    "Skip dotenv; offline model configuration; remove ambient AETH/LYRIXA/provider/PYTHON/proxy values; isolated temporary/cache/coverage paths. Control sets one registry variable after sanitization.",
+    "Disposable pass-through socket.connect timing records numeric loopback addresses, durations and exception classes only. No changed destination, timeout, return or exception; no request payloads or private conversations.",
+    "Samples at 60/180/260/280 seconds use py-spy and existing clean_stacks; no frame locals. Final repeat omits socket plugin and PYTHONPATH override.",
+    "Connection times are sums of individual calls, including overlapping threads, not a wall-clock attribution. Cold/warm and host variability are not eliminated."
+  ],
+  "timing_plugin_sha256": "7daa6fa3211530e9db9faf95f76b22f1d4fed22678a3aca0ab3c5610f5a087bf",
+  "runs": [
+    {
+      "head": "9c1586fa27d8a93dd22dd95a1247cbb1aa592bfc",
+      "exit_code": 124,
+      "timeout_seconds": 290,
+      "timed_out": true,
+      "seconds": 290.19,
+      "survivors_after_cleanup": [],
+      "last_phase": {
+        "pid": 6928,
+        "time": 1011037.3303969,
+        "phase": "call",
+        "nodeid": "tests/capabilities/test_snapshot_replay_harness.py::test_snapshot_replay_harness_round_trip",
+        "state": "start",
+        "flags": {
+          "AETHERRA_QUIET": "1",
+          "TESTING": "true",
+          "TEST_MODE": "true",
+          "HF_HUB_OFFLINE": "1",
+          "TRANSFORMERS_OFFLINE": "1"
+        }
+      },
+      "pytest_command": "\"D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe\" -m pytest -p tools.ci_capabilities_phase -p trace_connect -q -o addopts= -o faulthandler_timeout=60 -o \"cache_dir=D:\\Aetherra Labs\\.codex-windows-capabilities-20261128\\pytest-cache\" --basetemp \"D:\\Aetherra Labs\\.codex-windows-capabilities-20261128\\pytest-capabilities-baseline\" tests/capabilities",
+      "source_note": "unchanged baseline",
+      "configuration_delta": "no external registry override",
+      "socket_instrumentation": true,
+      "hashes": {
+        "pytest.log": "75cc73b3a3c5ea21087c141563b6e5e39d184bbf5ef0a5c618c9b5573b376aad",
+        "phases.jsonl": "1ce318247b167f6e04112e2daac84712f4a185a8149f6e7c07c0fa6f32c861f4",
+        "samples.json": "0ef4cf802250a890583341778466d87983eb16589c42c8235342c8c850492840",
+        "connections.jsonl": "7b7475eb538294be425e9622196ae200f42f6d128345ff84b966ccff63d214f2"
+      },
+      "pytest_summary": [],
+      "collection": [
+        {
+          "event": "before_collection",
+          "registry_url_configured": false
+        },
+        {
+          "event": "after_collection",
+          "registry_default_3030": true,
+          "registry_explicitly_empty": false
+        }
+      ],
+      "connections": [
+        {
+          "kind": "loopback-client",
+          "address": "127.0.0.1",
+          "outcome": "BlockingIOError",
+          "count": 681,
+          "total_seconds": 0.183,
+          "median_seconds": 0.0,
+          "maximum_seconds": 0.00174
+        },
+        {
+          "kind": "registry-daemon",
+          "address": "127.0.0.1",
+          "outcome": "TimeoutError",
+          "count": 47,
+          "total_seconds": 94.362,
+          "median_seconds": 2.009,
+          "maximum_seconds": 2.01584
+        },
+        {
+          "kind": "loopback-client",
+          "address": "::1",
+          "outcome": "TimeoutError",
+          "count": 32,
+          "total_seconds": 16.655,
+          "median_seconds": 0.356,
+          "maximum_seconds": 2.0153
+        },
+        {
+          "kind": "loopback-client",
+          "address": "127.0.0.1",
+          "outcome": "connected",
+          "count": 69,
+          "total_seconds": 0.502,
+          "median_seconds": 0.012,
+          "maximum_seconds": 0.02269
+        },
+        {
+          "kind": "loopback-client",
+          "address": "::1",
+          "outcome": "ConnectionRefusedError",
+          "count": 42,
+          "total_seconds": 85.408,
+          "median_seconds": 2.031,
+          "maximum_seconds": 2.05789
+        },
+        {
+          "kind": "loopback-client",
+          "address": "127.0.0.1",
+          "outcome": "TimeoutError",
+          "count": 11,
+          "total_seconds": 3.966,
+          "median_seconds": 0.361,
+          "maximum_seconds": 0.36318
+        },
+        {
+          "kind": "registry-daemon",
+          "address": "127.0.0.1",
+          "outcome": "connected",
+          "count": 70,
+          "total_seconds": 0.85,
+          "median_seconds": 0.013,
+          "maximum_seconds": 0.02523
+        }
+      ],
+      "registry_connection_count": 117
+    },
+    {
+      "head": "9c1586fa27d8a93dd22dd95a1247cbb1aa592bfc",
+      "exit_code": 0,
+      "timeout_seconds": 290,
+      "timed_out": false,
+      "seconds": 188.0,
+      "survivors_after_cleanup": [],
+      "last_phase": {
+        "pid": 64028,
+        "time": 1011242.7482695,
+        "phase": "unconfigure",
+        "nodeid": null,
+        "state": "start",
+        "flags": {
+          "AETHERRA_QUIET": "1",
+          "TESTING": "true",
+          "TEST_MODE": "true",
+          "HF_HUB_OFFLINE": "1",
+          "TRANSFORMERS_OFFLINE": "1"
+        }
+      },
+      "pytest_command": "\"D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe\" -m pytest -p tools.ci_capabilities_phase -p trace_connect -q -o addopts= -o faulthandler_timeout=60 -o \"cache_dir=D:\\Aetherra Labs\\.codex-windows-capabilities-20261128\\pytest-cache\" --basetemp \"D:\\Aetherra Labs\\.codex-windows-capabilities-20261128\\pytest-capabilities-registry-control\" tests/capabilities",
+      "source_note": "unchanged baseline",
+      "configuration_delta": "AETHERRA_REGISTRY_URL explicitly empty before collection",
+      "socket_instrumentation": true,
+      "hashes": {
+        "pytest.log": "5a40503aa413b8a6fc39073f7aceb978fd70f7962f47c35a9d8a086f3ca7724d",
+        "phases.jsonl": "3d245d6e9d43043286171b22d8a04d6fa9cf0d348b8730cc4de0266a37835b9e",
+        "samples.json": "1b4e312529bc24867730a93dff19caa8ab75a86cd23308ed5043efc5ac06b7d5",
+        "connections.jsonl": "a86870b9ec2c2179bc53d3164b7284998929fb1a4664e34af080079683db358a"
+      },
+      "pytest_summary": [
+        "170 passed, 5 skipped in 181.76s (0:03:01)"
+      ],
+      "collection": [
+        {
+          "event": "before_collection",
+          "registry_url_configured": false
+        },
+        {
+          "event": "after_collection",
+          "registry_default_3030": false,
+          "registry_explicitly_empty": true
+        }
+      ],
+      "connections": [
+        {
+          "kind": "loopback-client",
+          "address": "127.0.0.1",
+          "outcome": "BlockingIOError",
+          "count": 704,
+          "total_seconds": 0.174,
+          "median_seconds": 0.0,
+          "maximum_seconds": 0.00125
+        },
+        {
+          "kind": "loopback-client",
+          "address": "::1",
+          "outcome": "TimeoutError",
+          "count": 24,
+          "total_seconds": 13.871,
+          "median_seconds": 0.364,
+          "maximum_seconds": 2.01436
+        },
+        {
+          "kind": "loopback-client",
+          "address": "127.0.0.1",
+          "outcome": "connected",
+          "count": 69,
+          "total_seconds": 0.536,
+          "median_seconds": 0.012,
+          "maximum_seconds": 0.02542
+        },
+        {
+          "kind": "loopback-client",
+          "address": "::1",
+          "outcome": "ConnectionRefusedError",
+          "count": 42,
+          "total_seconds": 85.483,
+          "median_seconds": 2.035,
+          "maximum_seconds": 2.0624
+        },
+        {
+          "kind": "loopback-client",
+          "address": "127.0.0.1",
+          "outcome": "TimeoutError",
+          "count": 3,
+          "total_seconds": 1.081,
+          "median_seconds": 0.36,
+          "maximum_seconds": 0.36164
+        }
+      ],
+      "registry_connection_count": 0
+    },
+    {
+      "head": "9c1586fa27d8a93dd22dd95a1247cbb1aa592bfc",
+      "exit_code": 0,
+      "timeout_seconds": 290,
+      "timed_out": false,
+      "seconds": 185.72,
+      "survivors_after_cleanup": [],
+      "last_phase": {
+        "pid": 60236,
+        "time": 1011525.4459776,
+        "phase": "unconfigure",
+        "nodeid": null,
+        "state": "start",
+        "flags": {
+          "AETHERRA_QUIET": "1",
+          "TESTING": "true",
+          "TEST_MODE": "true",
+          "HF_HUB_OFFLINE": "1",
+          "TRANSFORMERS_OFFLINE": "1"
+        }
+      },
+      "pytest_command": "\"D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe\" -m pytest -p tools.ci_capabilities_phase -p trace_connect -q -o addopts= -o faulthandler_timeout=60 -o \"cache_dir=D:\\Aetherra Labs\\.codex-windows-capabilities-20261128\\pytest-cache\" --basetemp \"D:\\Aetherra Labs\\.codex-windows-capabilities-20261128\\pytest-capabilities-fixed\" tests/capabilities -rs",
+      "source_note": "implementation 8cf7d424572107477056c134eea71bae331a11dd (fixed run tested the same pending code before commit)",
+      "configuration_delta": "no external registry override",
+      "socket_instrumentation": true,
+      "hashes": {
+        "pytest.log": "4be3171f15468c4407c366e8cfcddaa02c9dca1f7ef289058daec12c30b99951",
+        "phases.jsonl": "9ce652358955a41f8eb3165ea2d630068c089928ba72f08180af6a86d4ce73d6",
+        "samples.json": "b3fc93dc2a754bb848a08700bb9d99d1b29c0068e3ac49c909f0b6c109f84c07",
+        "connections.jsonl": "9dfe4e7c8846203b89fce11ef0008d5b68dded8fa37d8880145e5dde63dfacee"
+      },
+      "pytest_summary": [
+        "SKIPPED [1] tests\\capabilities\\test_reflection_memory_stability.py:33: Reflection system unavailable: No module named 'Aetherra.aetherra_core.system.emotion_detector'",
+        "SKIPPED [1] tests\\capabilities\\test_perception_shutdown.py:30: Windows terminate does not deliver SIGTERM",
+        "SKIPPED [1] tests\\capabilities\\test_storm_acceptance.py:138: STORM not enabled",
+        "SKIPPED [1] tests\\capabilities\\test_storm_acceptance.py:206: STORM not enabled",
+        "SKIPPED [1] tests\\capabilities\\test_storm_acceptance.py:306: Memory system not returning results - persistence issue",
+        "170 passed, 5 skipped in 179.67s (0:02:59)"
+      ],
+      "collection": [
+        {
+          "event": "before_collection",
+          "registry_url_configured": false
+        },
+        {
+          "event": "after_collection",
+          "registry_default_3030": false,
+          "registry_explicitly_empty": true
+        }
+      ],
+      "connections": [
+        {
+          "kind": "loopback-client",
+          "address": "127.0.0.1",
+          "outcome": "BlockingIOError",
+          "count": 693,
+          "total_seconds": 0.163,
+          "median_seconds": 0.0,
+          "maximum_seconds": 0.00152
+        },
+        {
+          "kind": "loopback-client",
+          "address": "::1",
+          "outcome": "TimeoutError",
+          "count": 24,
+          "total_seconds": 13.872,
+          "median_seconds": 0.363,
+          "maximum_seconds": 2.00351
+        },
+        {
+          "kind": "loopback-client",
+          "address": "127.0.0.1",
+          "outcome": "connected",
+          "count": 69,
+          "total_seconds": 0.464,
+          "median_seconds": 0.001,
+          "maximum_seconds": 0.024
+        },
+        {
+          "kind": "loopback-client",
+          "address": "::1",
+          "outcome": "ConnectionRefusedError",
+          "count": 42,
+          "total_seconds": 85.544,
+          "median_seconds": 2.038,
+          "maximum_seconds": 2.06077
+        },
+        {
+          "kind": "loopback-client",
+          "address": "127.0.0.1",
+          "outcome": "TimeoutError",
+          "count": 3,
+          "total_seconds": 1.084,
+          "median_seconds": 0.36,
+          "maximum_seconds": 0.36375
+        }
+      ],
+      "registry_connection_count": 0
+    },
+    {
+      "head": "8cf7d424572107477056c134eea71bae331a11dd",
+      "exit_code": 0,
+      "timeout_seconds": 290,
+      "timed_out": false,
+      "seconds": 186.21,
+      "survivors_after_cleanup": [],
+      "last_phase": {
+        "pid": 63108,
+        "time": 1011782.1189471,
+        "phase": "unconfigure",
+        "nodeid": null,
+        "state": "start",
+        "flags": {
+          "AETHERRA_QUIET": "1",
+          "TESTING": "true",
+          "TEST_MODE": "true",
+          "HF_HUB_OFFLINE": "1",
+          "TRANSFORMERS_OFFLINE": "1"
+        }
+      },
+      "pytest_command": "\"D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe\" -m pytest -p tools.ci_capabilities_phase -q -o addopts= -o faulthandler_timeout=60 -o \"cache_dir=D:\\Aetherra Labs\\.codex-windows-capabilities-20261128\\pytest-cache\" --basetemp \"D:\\Aetherra Labs\\.codex-windows-capabilities-20261128\\pytest-capabilities-fixed-repeat\" tests/capabilities -rs",
+      "source_note": "implementation 8cf7d424572107477056c134eea71bae331a11dd (fixed run tested the same pending code before commit)",
+      "configuration_delta": "no external registry override",
+      "socket_instrumentation": false,
+      "hashes": {
+        "pytest.log": "3ca617eca7ca9533e595f3f3e2b05d836d3e768a8cad6b43b0b63c744c5c54ae",
+        "phases.jsonl": "4efdaa437a7d67b76c93386a3163eca29e14a3f98386a1f764041a8198f74c70",
+        "samples.json": "95be36e24ec7515d238c3270fb00871441e88b91d20ab0953ac7ff58b8562360"
+      },
+      "pytest_summary": [
+        "SKIPPED [1] tests\\capabilities\\test_reflection_memory_stability.py:33: Reflection system unavailable: No module named 'Aetherra.aetherra_core.system.emotion_detector'",
+        "SKIPPED [1] tests\\capabilities\\test_perception_shutdown.py:30: Windows terminate does not deliver SIGTERM",
+        "SKIPPED [1] tests\\capabilities\\test_storm_acceptance.py:138: STORM not enabled",
+        "SKIPPED [1] tests\\capabilities\\test_storm_acceptance.py:206: STORM not enabled",
+        "SKIPPED [1] tests\\capabilities\\test_storm_acceptance.py:306: Memory system not returning results - persistence issue",
+        "170 passed, 5 skipped in 179.86s (0:02:59)"
+      ]
+    }
+  ],
+  "focused_checks": {
+    "regression-red": {
+      "head": "9c1586fa27d8a93dd22dd95a1247cbb1aa592bfc",
+      "command": "\"D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe\" -m pytest -q -o addopts= tests/unit/test_registry_environment_isolation.py -o \"cache_dir=D:\\Aetherra Labs\\.codex-windows-capabilities-20261128\\pytest-cache\" --basetemp \"D:\\Aetherra Labs\\.codex-windows-capabilities-20261128\\pytest-regression-red\"",
+      "cwd": "D:\\Aetherra Labs\\.codex-windows-capabilities-20261128\\repo",
+      "ambient_pythonpath_absent": true,
+      "offline_generation_configuration": true,
+      "exit_code": 1,
+      "timed_out": false,
+      "seconds": 4.85,
+      "log_sha256": "cce2d1e34ac3b550e6517e7ac35dd718806e819d89bfb1c62cbe1ba2cfdd9020",
+      "summary": [
+        "1 failed, 3 passed in 4.02s"
+      ],
+      "source_note": "baseline plus the new regression, before bootstrap correction (formatting normalized afterward)"
+    },
+    "registry-contracts": {
+      "head": "9c1586fa27d8a93dd22dd95a1247cbb1aa592bfc",
+      "command": "\"D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe\" -m pytest -q -o addopts= tests/unit/test_registry_environment_isolation.py tests/unit/test_registry_daemon_client_guardian.py tests/unit/test_registry_daemon_ownership.py tests/unit/test_service_registry_broadcast_fairness.py tests/unit/test_hmr_denied_metrics.py -o \"cache_dir=D:\\Aetherra Labs\\.codex-windows-capabilities-20261128\\pytest-cache\" --basetemp \"D:\\Aetherra Labs\\.codex-windows-capabilities-20261128\\pytest-registry-contracts\"",
+      "cwd": "D:\\Aetherra Labs\\.codex-windows-capabilities-20261128\\repo",
+      "ambient_pythonpath_absent": true,
+      "offline_generation_configuration": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 30.08,
+      "log_sha256": "12ccf807917b5744267ff1a0be68634b0c9060600cd72cd4496a74a1858fe54c",
+      "summary": [
+        "18 passed in 27.81s"
+      ],
+      "source_note": "baseline plus implementation/test changes committed as 8cf7d424572107477056c134eea71bae331a11dd"
+    },
+    "regressions-signing": {
+      "head": "9c1586fa27d8a93dd22dd95a1247cbb1aa592bfc",
+      "command": "\"D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe\" -m pytest -q -o addopts= tests/unit/test_registry_environment_isolation.py tests/unit/test_registry_daemon_client_guardian.py tests/unit/test_registry_daemon_ownership.py tests/unit/test_service_registry_guardian.py tests/unit/test_service_registry_broadcast_fairness.py tests/unit/test_registry_client_best_effort.py tests/unit/test_service_registry_async_status.py tests/unit/test_hub_request_responsiveness.py tests/tools/test_release_signing.py tests/legacy/root_standalone/test_hub_blueprints_standalone.py tests/legacy/root_standalone/test_policy_manager_standalone.py tests/legacy/root_standalone/test_phase5_validation_harness_standalone.py -o \"cache_dir=D:\\Aetherra Labs\\.codex-windows-capabilities-20261128\\pytest-cache\" --basetemp \"D:\\Aetherra Labs\\.codex-windows-capabilities-20261128\\pytest-regressions-signing\"",
+      "cwd": "D:\\Aetherra Labs\\.codex-windows-capabilities-20261128\\repo",
+      "ambient_pythonpath_absent": true,
+      "offline_generation_configuration": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 30.77,
+      "log_sha256": "5f3e62d7a0e0a6ff72102812a8fd924cb1519babca7d3682139995b08dad8246",
+      "summary": [
+        "130 passed, 5 subtests passed in 29.46s"
+      ],
+      "source_note": "baseline plus implementation/test changes committed as 8cf7d424572107477056c134eea71bae331a11dd"
+    }
+  },
+  "baseline_stack_samples": [
+    {
+      "elapsed_seconds": 60.06,
+      "active_node": "tests/capabilities/test_hub_metrics_observability.py::test_metrics_ttft_increments_after_stream",
+      "registry_stacks": [
+        [
+          "trace_connect.py:16 connect",
+          "connection.py:73 create_connection",
+          "connection.py:239 _new_conn",
+          "connection.py:398 connect",
+          "client.py:1037 send",
+          "client.py:1093 _send_output",
+          "client.py:1333 endheaders",
+          "connection.py:567 request",
+          "connectionpool.py:499 _make_request",
+          "connectionpool.py:793 urlopen",
+          "adapters.py:696 send",
+          "sessions.py:784 send",
+          "sessions.py:651 request",
+          "api.py:71 request",
+          "api.py:87 get",
+          "aetherra_registry_client.py:108 http_get_status",
+          "aetherra_hub/services/registry_client.py:145 get_kernel_status",
+          "aetherra_hub/services/metrics_accum.py:580 build_all_metrics_lines",
+          "aetherra_hub/blueprints/metrics.py:20 metrics_export",
+          "app.py:902 dispatch_request",
+          "app.py:917 full_dispatch_request",
+          "app.py:1511 wsgi_app",
+          "app.py:1536 __call__"
+        ]
+      ]
+    },
+    {
+      "elapsed_seconds": 180.18,
+      "active_node": "tests/capabilities/test_lyrixa_chat.py::test_suggest_and_apply_conflict_fix",
+      "registry_stacks": []
+    },
+    {
+      "elapsed_seconds": 260.04,
+      "active_node": "tests/capabilities/test_qfac_retrieval_parity_metrics_schema.py::test_qfac_retrieval_parity_metrics_schema_contains_required_series",
+      "registry_stacks": [
+        [
+          "trace_connect.py:16 connect",
+          "connection.py:73 create_connection",
+          "connection.py:239 _new_conn",
+          "connection.py:398 connect",
+          "client.py:1037 send",
+          "client.py:1093 _send_output",
+          "client.py:1333 endheaders",
+          "connection.py:567 request",
+          "connectionpool.py:499 _make_request",
+          "connectionpool.py:793 urlopen",
+          "adapters.py:696 send",
+          "sessions.py:784 send",
+          "sessions.py:651 request",
+          "api.py:71 request",
+          "api.py:87 get",
+          "aetherra_registry_client.py:108 http_get_status",
+          "aetherra_hub/services/registry_client.py:145 get_kernel_status",
+          "aetherra_hub/services/metrics_accum.py:580 build_all_metrics_lines",
+          "tests/capabilities/test_qfac_retrieval_parity_metrics_schema.py:14 test_qfac_retrieval_parity_metrics_schema_contains_required_series",
+          "python.py:167 pytest_pyfunc_call",
+          "_callers.py:121 _multicall",
+          "_manager.py:120 _hookexec",
+          "_hooks.py:512 __call__"
+        ]
+      ]
+    },
+    {
+      "elapsed_seconds": 280.09,
+      "active_node": "tests/capabilities/test_self_maintenance_services.py::test_self_maintenance_services_registration_and_basic_ops",
+      "registry_stacks": []
+    }
+  ],
+  "unchanged_boundaries": [
+    "CI Capabilities tests timeout-minutes: 5",
+    "diagnostic timeout: 290 seconds",
+    "production Registry client and launcher defaults",
+    "Guardian/Security and approval checks",
+    "release signing enforcement",
+    "supervised-alpha acceptance boundary"
+  ],
+  "limitations": [
+    "Existing Windows reflection, SIGTERM and STORM skips remain; STORM persistence issue is not corrected here.",
+    "IPv6 localhost connection delays remain visible; the focused test-isolation fix does not diagnose or change them.",
+    "No common cause established with historical Linux DEV-CI-001 or checkpoint delays.",
+    "No fresh-install, browser, live-model, physical-keyboard or expanded alpha GO claim.",
+    "PR CI runs signing regressions; production secret-backed signing is main-only."
+  ]
+}

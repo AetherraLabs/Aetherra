@@ -26,6 +26,10 @@ sys.path.insert(0, str(project_root / "Aetherra"))
 os.environ["TESTING"] = "true"
 os.environ.setdefault("AETHERRA_SKIP_DOTENV", "1")
 
+# Collection imports the launcher before fixtures run. Keep the optional daemon
+# unconfigured unless a test or integration invocation explicitly supplies its URL.
+os.environ.setdefault("AETHERRA_REGISTRY_URL", "")
+
 # Configure test database paths to use temporary files
 os.environ["TEST_MODE"] = "true"
 os.environ.setdefault("AETHERRA_TEST_ENFORCE_DISABLED_UNTIL_SET", "1")
