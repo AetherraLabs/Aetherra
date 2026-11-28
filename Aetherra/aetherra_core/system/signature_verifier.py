@@ -6,6 +6,7 @@ Supports SHA-256 hashing and digital signature verification with
 fallback to path-based trust for development mode.
 """
 
+# Standard library imports
 import hashlib
 import json
 import logging
@@ -102,7 +103,9 @@ class SignatureVerifier:
 
             # Extract metadata and hashes
             self.manifest_metadata = {
-                k: v for k, v in data.items() if k in ["version", "last_updated", "created_by"]
+                k: v
+                for k, v in data.items()
+                if k in ["version", "last_updated", "created_by"]
             }
             self.manifest = data.get("hashes", {})
 
@@ -136,7 +139,7 @@ class SignatureVerifier:
                     sha256_hash.update(chunk)
             return sha256_hash.hexdigest()
         except OSError:
-            logger.exception(
+            logger.error(
                 "Failed to compute hash for path digest %s",
                 _path_digest(file_path),
             )
@@ -203,7 +206,10 @@ class SignatureVerifier:
             return False, info
 
         except Exception:
-            logger.exception("Error during signature verification")
+            logger.error(
+                "Error during signature verification for path digest %s",
+                _path_digest(file_path),
+            )
             info = SignatureInfo(
                 file_path=file_path,
                 file_hash="error",
@@ -282,7 +288,10 @@ class SignatureVerifier:
             return info.is_valid, info
 
         except Exception:
-            logger.exception("Manifest verification error")
+            logger.error(
+                "Manifest verification error for path digest %s",
+                _path_digest(file_path),
+            )
             info = SignatureInfo(
                 file_path=file_path,
                 file_hash="error",
@@ -318,9 +327,11 @@ class SignatureVerifier:
             method="path_based_trust",
             trusted_location=trusted,
             signature_present=False,
-            reason="Development mode: file is in trusted path"
-            if trusted
-            else "File is not in trusted path",
+            reason=(
+                "Development mode: file is in trusted path"
+                if trusted
+                else "File is not in trusted path"
+            ),
             details={"trusted_paths": self.trusted_paths},
         )
 
@@ -342,10 +353,9 @@ class SignatureVerifier:
         # Convert to relative path from repo root if possible
         path = Path(file_path)
         # Use name only for simplicity in lookup
-        normalized = str(path).replace("\\", "/")
         # If full path, try to extract just the relative part
         # For now, support both full paths and just filenames
-        return normalized
+        return str(path).replace("\\", "/")
 
     def _cache_result(self, cache_key: str, info: SignatureInfo) -> None:
         """Cache verification result."""
@@ -366,9 +376,12 @@ class SignatureVerifier:
         try:
             audit_entry = {
                 "timestamp": datetime.utcnow().isoformat(),
-                "file_path": Path(file_path).name,
+                # Basenames can contain private identifiers too. Keep the key for
+                # readers of older records; correlate only through the digest.
+                "file_path": "[redacted]",
                 "file_path_hash": _path_digest(file_path),
-                "is_valid": is_valid,
+                # Persist only the decision, never the value used to derive it.
+                "is_valid": is_valid is True,
                 "method": info.method,
                 "reason": info.reason,
             }
@@ -376,10 +389,12 @@ class SignatureVerifier:
             with open(self.audit_log_path, "a", encoding="utf-8") as f:
                 f.write(json.dumps(audit_entry) + "\n")
 
-        except OSError as e:
-            logger.error(f"Failed to write audit log: {e}")
+        except OSError:
+            logger.error("Failed to write audit log")
 
-    def verify_batch(self, file_paths: list[str]) -> Dict[str, Tuple[bool, SignatureInfo]]:
+    def verify_batch(
+        self, file_paths: list[str]
+    ) -> Dict[str, Tuple[bool, SignatureInfo]]:
         """
         Verify multiple files efficiently.
 
@@ -435,8 +450,8 @@ class SignatureVerifier:
             logger.info(f"Generated manifest with {len(hashes)} files at {output_path}")
             return True
 
-        except Exception as e:
-            logger.error(f"Failed to generate manifest: {e}")
+        except Exception:
+            logger.error("Failed to generate manifest")
             return False
 
     def clear_cache(self) -> None:
