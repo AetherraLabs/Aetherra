@@ -61,6 +61,20 @@ Additional recent hardening:
 See `docs/PROJECT_OVERVIEW.md` and `.env.example` for full variable
 descriptions and examples.
 
+## File verification audit privacy
+
+`SignatureVerifier` audit JSON retains the verification decision, method, reason,
+timestamp, and `file_path_hash` for correlation. The legacy `file_path` field now
+contains `[redacted]`, including for basenames. Verification errors log a fixed
+message and path digest without exception text or tracebacks containing paths.
+The in-memory `SignatureInfo` returned to the caller still contains the full path;
+verification rules and signing enforcement are unchanged.
+
+The SHA-256 path digest supports correlation, not encryption or anonymity: known
+paths can be tested against it. Restrict access to audit files. This change does
+not rewrite existing logs, which may contain filenames or exception details;
+handle those records under the deployment's existing access and retention policy.
+
 ## HMR (Hot Module Reload) Safety in Production
 
 HMR is powerful and risky if misconfigured. In production profile
