@@ -96,7 +96,7 @@ this document establishes development practice only.
 | [DEV-CKPT-001](#dev-ckpt-001--extended-run-observer-and-checkpoint-progress-gap) | OPEN | Runtime/Memory maintainers | What caused the original extended-run progress gap? |
 | [DEV-AUDIT-001](#dev-audit-001--signed-audit-scalability) | OPEN | Security/Runtime maintainers | What are measured cold/warm and concurrent-writer limits? |
 | [DEV-OBS-001](#dev-obs-001--aggregate-observatory-status) | OPEN | Runtime UI/Observability maintainers | Which aggregate and prior-session states can be established? |
-| [DEV-HOMEOSTASIS-001](#dev-homeostasis-001--watchdog-shutdown-lifecycle) | OPEN | Homeostasis/Runtime maintainers | Which outstanding await causes the shutdown watchdog error? |
+| [DEV-HOMEOSTASIS-001](#dev-homeostasis-001--watchdog-shutdown-lifecycle) | INVESTIGATING | Homeostasis/Runtime maintainers | Review cooperative settlement correction and verify merged main. |
 | [DEV-STORM-001](#dev-storm-001--skipped-persistence-lifecycle-check) | OPEN | Memory/STORM maintainers | Why did the lifecycle recall return no results? |
 | [DEV-CI-001](#dev-ci-001--capabilities-job-timeout-before-a-result-summary) | OPEN | CI/Runtime maintainers | Which operation prevented the Linux capability job from completing? |
 | [DEV-CI-002](#dev-ci-002--personal-continuity-write-session-http-503) | OPEN | Hub/Engine and CI maintainers | Why did a personal-continuity write turn return HTTP 503? |
@@ -352,7 +352,7 @@ is required; no risk acceptance or engineering closure is recorded.
 
 ## DEV-HOMEOSTASIS-001 — Watchdog shutdown lifecycle
 
-**Status: OPEN — outstanding await and shutdown cause unknown.**
+**Status: INVESTIGATING — cause established; correction pending review/merged-main verification.**
 Owner: Homeostasis/Runtime maintainers. Opened/reviewed: 2026-11-26.
 GitHub: [#373](https://github.com/AetherraLabs/Aetherra/issues/373).
 Review gate: normal-launch shutdown changes and any lifecycle acceptance claim.
@@ -375,8 +375,30 @@ Containment: preserve supervised operation and existing checkpoint/security
 contracts; no workaround or risk acceptance is established. Next action/closure
 gate: owner captures the pending await on normal-launch shutdown, establishes
 cause, verifies bounded cooperative settlement and absence of orphan work or
-watchdog errors, and obtains maintainer review with retained failures. Status
-stays OPEN until that evidence and disposition exist.
+watchdog errors, and obtains maintainer review with retained failures. That review left this OPEN
+pending evidence and disposition.
+
+### 2026-11-28 correction evidence
+
+The [focused follow-up](WATCHDOG_SHUTDOWN_FOLLOWUP.md) and
+[receipt](evidence/watchdog_shutdown_2026-11-28.json) retain a fresh reproduction on
+`5e62414eaadd5932c386b77099abfc8105ae203d`. All three normal-launch profiles captured
+`_watchdog_loop -> asyncio.sleep` still pending when `stop()` stopped and closed its
+loop. This establishes the cause of the reproduced fatal error; the original
+2026-11-26 observations and their then-unknown cause remain above.
+
+Implementation `01facab3cdf04c56d0483a633beab3c52ecff9f0` requests cooperative
+cancellation, settles owned work before loop closure, and retains ownership with an error report
+when the existing five-second join budget expires. Eleven regressions cover the
+normal and failure boundaries. Committed-source normal launches settle their
+watchdog tasks and thread without the fatal error. No forced daemonization,
+checkpoint-policy change, longer CI deadline or authority expansion is introduced.
+
+Next gate: Homeostasis/Runtime maintainers review the focused PR and current-head CI,
+then verify the merged main revision before disposition. This remains an unresolved
+register entry pending that review, not closure from a passing rerun or an expanded
+alpha acceptance boundary. Noncooperative work can still exceed the join budget and
+must be reported as incomplete shutdown rather than discarded.
 
 ## DEV-STORM-001 — Skipped persistence lifecycle check
 

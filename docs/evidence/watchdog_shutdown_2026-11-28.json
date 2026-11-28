@@ -1,0 +1,514 @@
+{
+  "date": "2026-11-28",
+  "issue": "https://github.com/AetherraLabs/Aetherra/issues/373",
+  "register_id": "DEV-HOMEOSTASIS-001",
+  "baseline_commit": "5e62414eaadd5932c386b77099abfc8105ae203d",
+  "implementation_commit": "01facab3cdf04c56d0483a633beab3c52ecff9f0",
+  "environment": "Windows / Python 3.13.7 / existing supported development environment; offline synthetic full-launch profiles",
+  "source_sha256": {
+    "Aetherra/homeostasis/homeostasis_integration.py": "64c28a8e39f9570b20e532b83c8fcdc080df4ae2e8ecf3f104cf27ba2f2b130d",
+    "tests/unit/test_homeostasis_watchdog_shutdown.py": "c08e1650aeb1bc29b15ce1eb421e89c3d8561f786dfec7649ef5e52c22cdb22f",
+    "tools/inspect_watchdog_shutdown.py": "36fe457308ab7ba832d61e53ba89fc2b7463a845dee0fb791dc8b87d60bba58f",
+    ".github/workflows/ci.yml": "90a5ce2902469a3a7c9e8c3a24c1b9ad7eb6c958cd4a2ef2a553c91d77ecc1ac"
+  },
+  "launch_command": "python tools/inspect_watchdog_shutdown.py --output NEW_DIRECTORY",
+  "baseline_launch": {
+    "full-default": {
+      "receipt": {
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 11.42,
+        "probe_completed": true,
+        "stop": "automated interrupt_main; not a physical keyboard check",
+        "completed_cleanly": true
+      },
+      "watchdog_error_count": 1,
+      "trace": [
+        {
+          "after": [
+            {
+              "cancelled": false,
+              "done": false,
+              "name": "Task-46"
+            }
+          ],
+          "before": [
+            {
+              "frames": [
+                {
+                  "file": "homeostasis_integration.py",
+                  "function": "HomeostasisWatchdog._watchdog_loop",
+                  "line": 140
+                },
+                {
+                  "file": "tasks.py",
+                  "function": "sleep",
+                  "line": 718
+                }
+              ],
+              "name": "Task-46"
+            }
+          ],
+          "loop_closed": true,
+          "snapshot_completed": true,
+          "thread_alive": false
+        }
+      ],
+      "runtime_log_sha256": "0ad4028f1a5d6312054f173524b562a2f3af07457a420b8af1a31c25f0fb5385"
+    },
+    "full-explicit-disable": {
+      "receipt": {
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 8.95,
+        "probe_completed": true,
+        "stop": "automated interrupt_main; not a physical keyboard check",
+        "completed_cleanly": true
+      },
+      "watchdog_error_count": 1,
+      "trace": [
+        {
+          "after": [
+            {
+              "cancelled": false,
+              "done": false,
+              "name": "Task-46"
+            }
+          ],
+          "before": [
+            {
+              "frames": [
+                {
+                  "file": "homeostasis_integration.py",
+                  "function": "HomeostasisWatchdog._watchdog_loop",
+                  "line": 140
+                },
+                {
+                  "file": "tasks.py",
+                  "function": "sleep",
+                  "line": 718
+                }
+              ],
+              "name": "Task-46"
+            }
+          ],
+          "loop_closed": true,
+          "snapshot_completed": true,
+          "thread_alive": false
+        }
+      ],
+      "runtime_log_sha256": "bc0fc6966c6970b49a467979f700ef087300a7e308843996f5472bc658039e10"
+    },
+    "full-selfinc-opt-in": {
+      "receipt": {
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 9.09,
+        "probe_completed": true,
+        "stop": "automated interrupt_main; not a physical keyboard check",
+        "completed_cleanly": true
+      },
+      "watchdog_error_count": 1,
+      "trace": [
+        {
+          "after": [
+            {
+              "cancelled": false,
+              "done": false,
+              "name": "Task-46"
+            }
+          ],
+          "before": [
+            {
+              "frames": [
+                {
+                  "file": "homeostasis_integration.py",
+                  "function": "HomeostasisWatchdog._watchdog_loop",
+                  "line": 140
+                },
+                {
+                  "file": "tasks.py",
+                  "function": "sleep",
+                  "line": 718
+                }
+              ],
+              "name": "Task-46"
+            }
+          ],
+          "loop_closed": true,
+          "snapshot_completed": true,
+          "thread_alive": false
+        }
+      ],
+      "runtime_log_sha256": "9b1a6cf2fb30e76f0b900f69f80ec16f8450543fadb4d44adf7def06ece1ab19"
+    }
+  },
+  "committed_launch": {
+    "full-default": {
+      "receipt": {
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 10.33,
+        "probe_completed": true,
+        "stop": "automated interrupt_main; not a physical keyboard check",
+        "completed_cleanly": true,
+        "watchdog_settled": true,
+        "watchdog_errors": 0
+      },
+      "watchdog_error_count": 0,
+      "trace": [
+        {
+          "after": [
+            {
+              "cancelled": false,
+              "done": true,
+              "name": "homeostasis-watchdog"
+            }
+          ],
+          "before": [
+            {
+              "frames": [
+                {
+                  "file": "homeostasis_integration.py",
+                  "function": "HomeostasisWatchdog._watchdog_loop",
+                  "line": 179
+                },
+                {
+                  "file": "tasks.py",
+                  "function": "sleep",
+                  "line": 718
+                }
+              ],
+              "name": "homeostasis-watchdog"
+            }
+          ],
+          "loop_closed": true,
+          "remaining_tasks": 0,
+          "snapshot_completed": true,
+          "thread_alive": false
+        }
+      ],
+      "runtime_log_sha256": "f54a39a06bbc2ec0ea55de12ea1222bf036504e65b483e95b906a376bdb0a99b"
+    },
+    "full-explicit-disable": {
+      "receipt": {
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 10.26,
+        "probe_completed": true,
+        "stop": "automated interrupt_main; not a physical keyboard check",
+        "completed_cleanly": true,
+        "watchdog_settled": true,
+        "watchdog_errors": 0
+      },
+      "watchdog_error_count": 0,
+      "trace": [
+        {
+          "after": [
+            {
+              "cancelled": false,
+              "done": true,
+              "name": "homeostasis-watchdog"
+            }
+          ],
+          "before": [
+            {
+              "frames": [
+                {
+                  "file": "homeostasis_integration.py",
+                  "function": "HomeostasisWatchdog._watchdog_loop",
+                  "line": 179
+                },
+                {
+                  "file": "tasks.py",
+                  "function": "sleep",
+                  "line": 718
+                }
+              ],
+              "name": "homeostasis-watchdog"
+            }
+          ],
+          "loop_closed": true,
+          "remaining_tasks": 0,
+          "snapshot_completed": true,
+          "thread_alive": false
+        }
+      ],
+      "runtime_log_sha256": "97353cdfd02983bb95555a74a54d84498d0215796a0683facf7928830d153fb6"
+    },
+    "full-selfinc-opt-in": {
+      "receipt": {
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 9.69,
+        "probe_completed": true,
+        "stop": "automated interrupt_main; not a physical keyboard check",
+        "completed_cleanly": true,
+        "watchdog_settled": true,
+        "watchdog_errors": 0
+      },
+      "watchdog_error_count": 0,
+      "trace": [
+        {
+          "after": [
+            {
+              "cancelled": false,
+              "done": true,
+              "name": "homeostasis-watchdog"
+            }
+          ],
+          "before": [
+            {
+              "frames": [
+                {
+                  "file": "homeostasis_integration.py",
+                  "function": "HomeostasisWatchdog._watchdog_loop",
+                  "line": 179
+                },
+                {
+                  "file": "tasks.py",
+                  "function": "sleep",
+                  "line": 718
+                }
+              ],
+              "name": "homeostasis-watchdog"
+            }
+          ],
+          "loop_closed": true,
+          "remaining_tasks": 0,
+          "snapshot_completed": true,
+          "thread_alive": false
+        }
+      ],
+      "runtime_log_sha256": "64e62df45241e683bed3f0b4a0f79bbf2e086d17bae36357bdd057984f07dc73"
+    }
+  },
+  "retained_instrumentation_failure": {
+    "description": "First post-fix wrapper omitted the stop return value, triggering incomplete-shutdown reporting despite settled work. Wrapper corrected; production code unchanged for this instrumentation failure.",
+    "run": {
+      "exit_code": 1,
+      "seconds": 29.58,
+      "log_sha256": "4a1f010533289f2f3994cd3c75a5f58461c6fe5165662531620ac6798e42ca0d"
+    },
+    "receipts": {
+      "full-default": {
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 9.64,
+        "probe_completed": true,
+        "stop": "automated interrupt_main; not a physical keyboard check",
+        "completed_cleanly": false,
+        "watchdog_settled": true,
+        "watchdog_errors": 1
+      },
+      "full-selfinc-opt-in": {
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 9.47,
+        "probe_completed": true,
+        "stop": "automated interrupt_main; not a physical keyboard check",
+        "completed_cleanly": false,
+        "watchdog_settled": true,
+        "watchdog_errors": 1
+      },
+      "full-explicit-disable": {
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 10.08,
+        "probe_completed": true,
+        "stop": "automated interrupt_main; not a physical keyboard check",
+        "completed_cleanly": false,
+        "watchdog_settled": true,
+        "watchdog_errors": 1
+      }
+    }
+  },
+  "checks": {
+    "watchdog-red": {
+      "exit_code": 1,
+      "timed_out": false,
+      "seconds": 3.53,
+      "log_sha256": "606117cd19636eb4fa18264f70b25dd05ca1474ef79e48f69f7acd481da193e8",
+      "python_arguments": [
+        "-m",
+        "pytest",
+        "-q",
+        "-o",
+        "addopts=",
+        "tests/unit/test_homeostasis_watchdog_shutdown.py"
+      ]
+    },
+    "focused": {
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 51.66,
+      "log_sha256": "e768a7508e50049fbe14ae606cfdec9a4c053201b52c8bc5b11aeb992b089885",
+      "python_arguments": [
+        "-m",
+        "pytest",
+        "-q",
+        "-o",
+        "addopts=",
+        "tests/unit/test_homeostasis_watchdog_shutdown.py",
+        "tests/unit/test_homeostasis_shutdown_cancellation.py",
+        "tests/unit/test_launcher_operation_cancellation.py",
+        "tests/unit/test_launcher_startup_cancellation.py",
+        "tests/unit/test_launcher_windows_sigint.py",
+        "tests/unit/homeostasis",
+        "tests/unit/test_homeostasis_controller_guardian.py",
+        "tests/unit/test_homeostasis_actuators_guardian.py",
+        "tests/capabilities/test_launcher_shutdown.py"
+      ]
+    },
+    "final-regressions": {
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 1.79,
+      "log_sha256": "5a0310cad64a7add3458683e837053957e7fce5c3fc465eb5c379c432f1b567f",
+      "python_arguments": [
+        "-m",
+        "pytest",
+        "-q",
+        "-o",
+        "addopts=",
+        "tests/unit/test_homeostasis_watchdog_shutdown.py",
+        "tests/unit/test_homeostasis_shutdown_cancellation.py"
+      ]
+    },
+    "checkpoint-guardian": {
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 61.75,
+      "log_sha256": "b12f6b1fb8f4d8b648d6b8dd400f277c9426071d23e42a72b8996aeb587958ff",
+      "python_arguments": [
+        "-m",
+        "pytest",
+        "-q",
+        "-o",
+        "addopts=",
+        "tests/unit/test_checkpoint_session.py",
+        "tests/unit/test_memory_checkpoint_stream.py",
+        "tests/unit/test_memory_lifecycle_checkpoint.py",
+        "tests/unit/test_consciousness_checkpoint.py",
+        "tests/unit/test_checkpoint_retention_operator.py",
+        "tests/unit/test_homeostasis_integration_guardian.py"
+      ]
+    },
+    "signing": {
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 8.06,
+      "log_sha256": "91159c011c4c4a9cfe189317e91d9db8442ba6d9bbc629b93c2d71a523c53f31",
+      "python_arguments": [
+        "-m",
+        "pytest",
+        "-q",
+        "-o",
+        "addopts=",
+        "tests/tools/test_release_signing.py",
+        "tests/legacy/root_standalone/test_hub_blueprints_standalone.py",
+        "tests/legacy/root_standalone/test_policy_manager_standalone.py",
+        "tests/legacy/root_standalone/test_phase5_validation_harness_standalone.py"
+      ]
+    },
+    "quality": {
+      "exit_code": 1,
+      "timed_out": false,
+      "seconds": 146.62,
+      "log_sha256": "52223df79a070f258bac519502a6b05b289cc77208d1cd2b3aab2690f16a6f86",
+      "python_arguments": [
+        "tools/python_quality.py"
+      ]
+    },
+    "quality-final": {
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 125.26,
+      "log_sha256": "0341a7ca6f2b1a5695bd189ddd198e5ca9a3346748d4e6474bb340e9477b2a8b",
+      "python_arguments": [
+        "tools/python_quality.py"
+      ]
+    }
+  },
+  "counts": {
+    "initial_red": {
+      "failed": 8
+    },
+    "focused": {
+      "passed": 270
+    },
+    "final_regressions": {
+      "passed": 20,
+      "watchdog_cases": 11
+    },
+    "checkpoint_guardian": {
+      "passed": 315
+    },
+    "signing": {
+      "passed": 58,
+      "subtests_passed": 5
+    }
+  },
+  "revision_notes": "Focused/checkpoint/signing runs used implementation working-tree code based on baseline; final regression includes lint-only corrections. Committed launch and final quality run are bound to implementation_commit; source hashes identify the final tree.",
+  "scope_limits": [
+    "Automated SIGINT, not physical keyboard verification",
+    "No browser/live-model/fresh-install/extended-soak or full default Windows-suite pass claimed",
+    "Timeout reports incomplete shutdown; noncooperative work can retain a live non-daemon thread",
+    "Production signing runs on main pushes, not PR events",
+    "Maintainer review and merged-main verification pending; issue remains open",
+    "No broader alpha acceptance; historical CKPT, #42 startup/opt-in and #381 attribution remain separate"
+  ],
+  "additional_checks": {
+    "documentation_consistency": "exit 0",
+    "markdownlint_changed_docs": "0 errors",
+    "python_quality": "0 new/edited violations; 945 unchanged legacy files; 88 resolved",
+    "boundaries": "CI change adds only watchdog test path; five-minute timeout, main release signing workflows/public key, launcher and frozen baseline unchanged"
+  },
+  "windows_capabilities_initial": {
+    "head": "01facab3cdf04c56d0483a633beab3c52ecff9f0",
+    "command": [
+      "python",
+      "-m",
+      "pytest",
+      "-p",
+      "tools.ci_capabilities_phase",
+      "-q",
+      "-o",
+      "addopts=",
+      "-o",
+      "faulthandler_timeout=60",
+      "tests/capabilities"
+    ],
+    "timeout_seconds": 290,
+    "timed_out": true,
+    "exit_code": 124,
+    "seconds": 290.34,
+    "survivors_after_cleanup": [],
+    "log_sha256": "6d9836ca59d0baf000673fb746f501a41d7115c6e22deb5cd8cd48511e07503b",
+    "phase_plugin": "existing tools.ci_capabilities_phase; diagnostics only, no source edits",
+    "last_phase": {
+      "pid": 52960,
+      "time": 1007158.5312556,
+      "phase": "call",
+      "nodeid": "tests/capabilities/test_static_security_scan.py::test_static_security_scan_baseline",
+      "state": "start",
+      "flags": {
+        "AETHERRA_QUIET": "1",
+        "TESTING": "true",
+        "TEST_MODE": "true",
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1"
+      }
+    },
+    "samples_sha256": "5aedfac10739d697823151bc01eae9ddfd64c72ee187ae0ad640a902648ac942",
+    "phases_sha256": "51bba188baf0bf1aa2e8de211a46e80cc1afa9c41bcc6fb0619f44b4db9f407e",
+    "interpretation": "Budget exhausted while static-security test was active; no causal attribution to watchdog or host contention. No survivors after supervisor cleanup. Retained as a limitation, not a pass."
+  },
+  "deadline_test_isolated": {
+    "head": "01facab3cdf04c56d0483a633beab3c52ecff9f0",
+    "exit_code": 0,
+    "seconds": 6.47,
+    "log_sha256": "51ecb688fd5402e1d99a223dec7b96a29223a21ce897afc6dff9c57cfbc1fde4",
+    "command": "python -m pytest -q -o addopts= tests/capabilities/test_static_security_scan.py"
+  }
+}

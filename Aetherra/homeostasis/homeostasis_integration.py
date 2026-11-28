@@ -56,7 +56,7 @@ _homeostasis_lock = threading.Lock()
 
 class HomeostasisWatchdog:
     """
-    Persistent watchdog thread that never dies (Phase 3 requirement).
+    Persistent watchdog with cooperative, bounded shutdown.
 
     Ensures homeostasis operations continue even under heavy system load
     by running in a separate thread with its own event loop.
@@ -68,6 +68,9 @@ class HomeostasisWatchdog:
         self.thread: Optional[threading.Thread] = None
         self.loop: Optional[asyncio.AbstractEventLoop] = None
         self.watchdog_interval = 30.0  # Check every 30 seconds
+        self.shutdown_timeout = 5.0
+        self._task: Optional[asyncio.Task] = None
+        self._lifecycle_lock = threading.Lock()
 
         # Performance and reliability tracking
         self.last_heartbeat = time.time()
@@ -78,46 +81,80 @@ class HomeostasisWatchdog:
         logger.info("🐕 Homeostasis watchdog initialized")
 
     def start(self):
-        """Start the persistent watchdog thread."""
-        if self.running:
-            logger.warning("Watchdog already running")
-            return
-
-        self.running = True
-        self.thread = threading.Thread(
-            target=self._watchdog_thread_main,
-            name="HomeostasisWatchdog",
-            daemon=False,  # Not a daemon - should keep system alive
-        )
-        self.thread.start()
+        """Start monitoring; never replace a thread still settling shutdown."""
+        with self._lifecycle_lock:
+            if self.thread and self.thread.is_alive():
+                if self.running:
+                    logger.warning("Watchdog already running")
+                    return
+                raise RuntimeError("Watchdog is still stopping")
+            self.loop = None
+            self._task = None
+            self.running = True
+            self.thread = threading.Thread(
+                target=self._watchdog_thread_main,
+                name="HomeostasisWatchdog",
+                daemon=False,
+            )
+            self.thread.start()
         logger.info("🚀 Homeostasis watchdog thread started")
 
-    def stop(self):
-        """Stop the watchdog thread."""
-        self.running = False
-        if self.loop and not self.loop.is_closed():
-            self.loop.call_soon_threadsafe(self.loop.stop)
-        if self.thread and self.thread.is_alive():
-            self.thread.join(timeout=5.0)
+    def _cancel_monitoring(self):
+        # Runs on the owning loop; repeated stop must not interrupt async cleanup.
+        if self._task and not self._task.done() and not self._task.cancelling():
+            self._task.cancel()
+
+    def stop(self) -> bool:
+        """Request cancellation and join within the budget; False means unsettled."""
+        with self._lifecycle_lock:
+            self.running = False
+            loop, thread = self.loop, self.thread
+            if loop and not loop.is_closed():
+                # The thread can finish/close between the check and submission.
+                with contextlib.suppress(RuntimeError):
+                    loop.call_soon_threadsafe(self._cancel_monitoring)
+        if thread and thread.is_alive():
+            if thread is threading.current_thread():
+                logger.info("Watchdog self-stop requested; settlement is pending")
+                return False
+            thread.join(timeout=self.shutdown_timeout)
+            if thread.is_alive():
+                logger.error("Watchdog shutdown timed out; thread remains owned")
+                return False
         logger.info("🛑 Homeostasis watchdog stopped")
+        return True
 
     def _watchdog_thread_main(self):
-        """Main watchdog thread function with its own event loop."""
+        """Run and settle owned work before closing this thread's event loop."""
         try:
-            # Create new event loop for this thread
             self.loop = asyncio.new_event_loop()
             asyncio.set_event_loop(self.loop)
-
+            self._task = self.loop.create_task(
+                self._watchdog_loop(), name="homeostasis-watchdog"
+            )
             logger.info("🔄 Watchdog event loop started")
-
-            # Run the watchdog loop
-            self.loop.run_until_complete(self._watchdog_loop())
-
+            self.loop.run_until_complete(self._task)
+        except asyncio.CancelledError:
+            # Also handles cancellation before the coroutine's first instruction
+            # and during the error-retry await outside its cancellation handler.
+            pass
         except Exception as e:
             logger.error(f"❌ Fatal watchdog thread error: {e}")
         finally:
+            self.running = False
             if self.loop:
+                pending = asyncio.all_tasks(self.loop)
+                for task in pending:
+                    if not task.cancelling():
+                        task.cancel()
+                if pending:
+                    self.loop.run_until_complete(
+                        asyncio.gather(*pending, return_exceptions=True)
+                    )
+                self.loop.run_until_complete(self.loop.shutdown_asyncgens())
+                self.loop.run_until_complete(self.loop.shutdown_default_executor())
                 self.loop.close()
+            asyncio.set_event_loop(None)
             logger.info("🛑 Watchdog thread terminated")
 
     async def _watchdog_loop(self):
@@ -136,7 +173,9 @@ class HomeostasisWatchdog:
                 # Perform watchdog checks
                 await self._perform_watchdog_checks(orchestrator)
 
-                # Sleep until next check
+                # A dependency may consume cancellation while finishing work.
+                if not self.running:
+                    break
                 await asyncio.sleep(self.watchdog_interval)
 
             except asyncio.CancelledError:
@@ -145,6 +184,9 @@ class HomeostasisWatchdog:
             except Exception as e:
                 self.error_count += 1
                 logger.error(f"❌ Watchdog error #{self.error_count}: {e}")
+
+                if not self.running:
+                    break
 
                 # If too many errors, attempt orchestrator restart
                 if self.error_count >= self.max_errors:
@@ -878,8 +920,8 @@ class HomeostasisOrchestrator:
     async def _restart_watchdog(self):
         """Restart the watchdog if it becomes unresponsive."""
         try:
-            if self.watchdog:
-                self.watchdog.stop()
+            if self.watchdog and self.watchdog.stop() is False:
+                return
 
             await asyncio.sleep(1.0)
             await self._start_watchdog()
@@ -913,7 +955,7 @@ class HomeostasisOrchestrator:
 
     async def stop(self):
         """Stop the homeostasis system including watchdog."""
-        if not self.running:
+        if not self.running and self.watchdog is None:
             logger.warning("Homeostasis system is not running")
             return
 
@@ -928,8 +970,7 @@ class HomeostasisOrchestrator:
                 self.supervisor.stop()
 
             # Stop watchdog first
-            if self.watchdog:
-                self.watchdog.stop()
+            if self.watchdog and self.watchdog.stop():
                 self.watchdog = None
 
             # Phase 2C: Stop DLQ monitor
@@ -946,7 +987,10 @@ class HomeostasisOrchestrator:
             if self.scheduler_integration:
                 await self._unregister_from_scheduler()
 
-            logger.info("✅ Homeostasis system stopped successfully")
+            if self.watchdog is not None:
+                logger.error("Homeostasis shutdown incomplete: watchdog remains owned")
+            else:
+                logger.info("✅ Homeostasis system stopped successfully")
 
         except Exception as e:
             logger.error(f"❌ Error stopping homeostasis system: {e}")
