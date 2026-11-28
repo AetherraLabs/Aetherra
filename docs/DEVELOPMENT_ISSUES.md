@@ -100,6 +100,7 @@ this document establishes development practice only.
 | [DEV-STORM-001](#dev-storm-001--skipped-persistence-lifecycle-check) | OPEN | Memory/STORM maintainers | Why did the lifecycle recall return no results? |
 | [DEV-CI-001](#dev-ci-001--capabilities-job-timeout-before-a-result-summary) | OPEN | CI/Runtime maintainers | Which operation prevented the Linux capability job from completing? |
 | [DEV-CI-002](#dev-ci-002--personal-continuity-write-session-http-503) | OPEN | Hub/Engine and CI maintainers | Why did a personal-continuity write turn return HTTP 503? |
+| [DEV-CI-003](#dev-ci-003--windows-capability-suite-implicit-daemon-delays) | INVESTIGATING | CI/Test infrastructure maintainers | Review the collection-isolation correction and verify merged main. |
 | [DEV-QFAC-001](#dev-qfac-001--validator-metric-provenance) | OPEN | Hub/QFAC and Runtime maintainers | Why do full-mode validator metrics discard source values and availability? |
 | [DEV-SELFINC-001](#dev-selfinc-001--verification-and-planning-trust) | OPEN | Security/Runtime maintainers | How will strict artifact evidence govern persisted planning trust? |
 | [DEV-SELFINC-002](#dev-selfinc-002--startup-ownership-and-opt-in) | OPEN | Runtime/Kernel maintainers | Which configured instance owns Self-Incorporation startup and status? |
@@ -631,6 +632,40 @@ correction/regression, or an evidenced external cause with tested containment
 and explicit reviewed disposition. A passing rerun alone cannot close this
 record or establish risk acceptance or broader GO. Guardian, Security, signing
 and approval boundaries remain unchanged.
+
+## DEV-CI-003 — Windows capability-suite implicit daemon delays
+
+**Status: INVESTIGATING — cause isolated and local correction verified; review pending.**
+Owner: CI/Test infrastructure maintainers. Opened/reviewed: 2026-11-28.
+Scope: Windows offline capability selection after PR #392, main `9c1586fa`.
+Review gate: test-bootstrap/registry changes, current-head CI and merged-main verification.
+GitHub: the focused follow-up PR linked from the commit history; distinct from
+[#381 / DEV-CI-001](https://github.com/AetherraLabs/Aetherra/issues/381).
+
+The [controlled diagnosis and evidence](WINDOWS_CAPABILITY_TIMEOUT_FOLLOWUP.md)
+retain the fresh baseline's exit 124 at 290 seconds, active snapshot-replay node,
+prior registry HTTP stacks and 47 daemon connection timeouts totaling 94.36 seconds.
+Expected: normal suite completion within the unchanged five-minute gate. Collection
+imported the launcher and implicitly enabled its optional development daemon; the
+test bootstrap had left that variable absent. The observed delays accumulated
+through startup and metrics paths. They do not identify the final test as hung.
+
+On unchanged source, setting only the URL to empty before collection completed
+170 tests / five skips. Implementation `8cf7d424572107477056c134eea71bae331a11dd`
+adds that collection-time test default while preserving explicit URLs. One of four
+new regressions failed before correction; all pass afterward, including real HTTP
+and real Guardian denial. Two full corrected Windows runs completed within 290
+seconds with no owned survivors. Signing/registry/Hub checks passed 130 tests plus
+five subtests. The receipt preserves source revisions, commands, exact durations,
+skips and raw-log hashes; passing reruns do not erase the failed baseline.
+
+Containment is limited to explicit test isolation. Production defaults, five-minute
+CI timeout, Guardian/Security, approvals and signing remain unchanged. IPv6
+localhost delays and existing reflection/STORM/platform skips remain documented;
+no common cause with older Linux or checkpoint records is asserted. No broader GO.
+Next: maintainers review the focused PR and its final CI, verify merged main, and
+record disposition against this narrow mechanism. Reopen investigation on recurrence;
+historical DEV-CI-001 attribution limits and DEV-STORM-001 remain separate and OPEN.
 
 ## DEV-QFAC-001 — Validator metric provenance
 
