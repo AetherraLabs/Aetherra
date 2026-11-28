@@ -552,9 +552,11 @@ QFAC retrieval/admin and test toggles:
 - `AETHERRA_QFAC_RETRIEVAL_PARITY` — 1/0 to enable parity counting (shadow-mode parity comparisons during retrieval).
 - `AETHERRA_QFAC_ADMIN_ENABLE_LIVE` — 1/0 to allow `tools/qfac_admin.py` to create
   a live QFAC instance snapshot; default is 0 (safe JSON-only defaults).
-- `AETHERRA_QFAC_VALIDATOR_FAKE` — 1/0 test-only override to emit validator metrics without a running validator service.
-- `AETHERRA_QFAC_VALIDATOR_FAKE_GREEN` — Integer count for fake validator green_total when `AETHERRA_QFAC_VALIDATOR_FAKE=1`.
-- `AETHERRA_QFAC_VALIDATOR_FAKE_BLOCKED` — Integer count for fake validator blocked_total when `AETHERRA_QFAC_VALIDATOR_FAKE=1`.
+- `AETHERRA_QFAC_VALIDATOR_FAKE`, `AETHERRA_QFAC_VALIDATOR_FAKE_GREEN`, and
+  `AETHERRA_QFAC_VALIDATOR_FAKE_BLOCKED` — Retired validator metric overrides; ignored by the metrics consumer.
+  Full/no-fake startup sets the flag to `0` and clears its counts. Tests inject an explicitly labeled registry fixture.
+  Missing/failed validator observations export `NaN` and availability `0`; see the
+  [validator metric contract](METRICS_REFERENCE.md#qfac-validator-observations).
 - `AETHERRA_QFAC_SHADOW_FAKE` — 1/0 test-only override to emit shadow log metrics without a running shadow logger.
 - `AETHERRA_QFAC_SHADOW_FAKE_TOTAL` — Integer count for fake total shadow logs when `AETHERRA_QFAC_SHADOW_FAKE=1`.
 - `AETHERRA_QFAC_SHADOW_FAKE_RECENT` — Integer count for fake recent shadow logs window when `AETHERRA_QFAC_SHADOW_FAKE=1`.

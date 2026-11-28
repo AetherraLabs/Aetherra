@@ -692,6 +692,15 @@ strict/missing/failing/optional profiles. Closure requires reviewed source-bound
 before/after evidence, not schema presence or a passing rerun. Five-minute CI timeout,
 Guardian, Security, signing and Memory remain unchanged.
 
+P1 follow-up (2026-11-28, proposed correction awaiting maintainer review): the same unchanged probe
+reproduced the override on main `3724be57e8cc512d1c9557d614b079177e144c37`. The focused
+launcher/metrics correction retains registered counts and explicitly distinguishes missing,
+failed and malformed observations from measured zero. [Before/after evidence, regression
+commands and limitations](RUNTIME_EVIDENCE_P1_QFAC.md) retain the original observations.
+No backend producer, optional QFAC memory stub correction, native Linux run or external
+consumer compatibility is claimed. Status remains OPEN pending review and CI; Self-Incorporation
+requirements, historical failures, unknown causes and the supervised-alpha boundary remain intact.
+
 ## DEV-SELFINC-001 — Verification and planning trust
 
 **Status: OPEN — strict artifact evidence is not established by legacy planning trust.**

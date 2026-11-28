@@ -1,0 +1,757 @@
+{
+  "date": "2026-11-28",
+  "base_main": "3724be57e8cc512d1c9557d614b079177e144c37",
+  "correction": "pre-publication working-tree source bound by file hashes; not a merged-main result",
+  "python": "3.13.7",
+  "platform": "Windows",
+  "fixture": "synthetic registry validator, 17 green / 4 blocked; not a real backend",
+  "source_sha256": {
+    "aetherra_os_launcher.py": "f8842eb28576c11ae8823ffd6d0f19f459d76d78ca11500179622dfe07fff4e7",
+    "aetherra_hub/services/metrics_accum.py": "3caf41c039dfb2a491404d63109398bf9bf34394ee3350afd51f144f9222ad86",
+    "tests/unit/test_metrics_read_only_snapshot.py": "3a3d43426408cb761313296072429163ef398b13336e98f80fe25b397ef7a86b",
+    "tests/unit/test_launcher_qfac_validator.py": "a5bf1f5917d1f907c19c90acfcb930f58baca532c832a6d78aa5daf7d1f88fe8",
+    "tools/inspect_runtime_evidence_p0.py": "d83de292cb082e64938c05bf1716f60c698360887253288e05eb2db2c1082bd9"
+  },
+  "runs": {
+    "baseline-probe": {
+      "full-default": {
+        "effective_flags": {
+          "AETHERRA_QFAC_VALIDATOR_FAKE": "1",
+          "AETHERRA_QFAC_VALIDATOR_FAKE_GREEN": null,
+          "AETHERRA_QFAC_VALIDATOR_FAKE_BLOCKED": null,
+          "AETHERRA_QFAC_SHADOW_FAKE": "0",
+          "AETHERRA_QFAC_FAST_STUB": "0",
+          "AETHERRA_SELFINC_ENABLED": null,
+          "AETHERRA_SELFINC_STRICT": "1",
+          "AETHERRA_SIGNING_STRICT": "1",
+          "AETHERRA_SCRIPT_VERIFY_STRICT": "1",
+          "AETHERRA_REQUIRE_CAPABILITIES": "1",
+          "AETHERRA_NET_STRICT": "1"
+        },
+        "validator_registered_at_boot": false,
+        "missing_validator": {
+          "http_status": 200,
+          "value": {
+            "aetherra_qfac_validator_green_total": 0.0,
+            "aetherra_qfac_validator_blocked_total": 0.0
+          }
+        },
+        "fixture_full_flags": {
+          "http_status": 200,
+          "value": {
+            "aetherra_qfac_validator_green_total": 0.0,
+            "aetherra_qfac_validator_blocked_total": 0.0
+          }
+        },
+        "fixture_override_disabled_control": {
+          "http_status": 200,
+          "value": {
+            "aetherra_qfac_validator_green_total": 17.0,
+            "aetherra_qfac_validator_blocked_total": 4.0
+          }
+        },
+        "fixture_unavailable_control": {
+          "http_status": 200,
+          "value": {
+            "aetherra_qfac_validator_green_total": 0.0,
+            "aetherra_qfac_validator_blocked_total": 0.0
+          }
+        },
+        "fixture_status_calls": 4,
+        "receipt": {
+          "exit_code": 0,
+          "timed_out": false,
+          "seconds": 12.06,
+          "probe_completed": true,
+          "stop": "automated interrupt_main; not a physical keyboard check",
+          "completed_cleanly": true
+        },
+        "evidence_sha256": {
+          "probe.json": "7c2e751f67b0db5b3124e598e8df90e01b12f3974cceee038463dcb0d3e4631a",
+          "runtime.log": "a1b6670fc3b2f0dcb138a64d7bd784d50ef196e00ff99b7034a2215fb6201504",
+          "receipt.json": "0bbefb245790aa6a28b520ae676f4619599b629597540718a18f8a63c5bd8ce6"
+        },
+        "authority": {
+          "unauthenticated_apply_http": 401,
+          "authenticated_apply_http": 403,
+          "direct_apply_status": "guardian_denied",
+          "execute_plan_calls": 0
+        }
+      },
+      "full-explicit-disable": {
+        "effective_flags": {
+          "AETHERRA_QFAC_VALIDATOR_FAKE": "1",
+          "AETHERRA_QFAC_VALIDATOR_FAKE_GREEN": null,
+          "AETHERRA_QFAC_VALIDATOR_FAKE_BLOCKED": null,
+          "AETHERRA_QFAC_SHADOW_FAKE": "0",
+          "AETHERRA_QFAC_FAST_STUB": "0",
+          "AETHERRA_SELFINC_ENABLED": "0",
+          "AETHERRA_SELFINC_STRICT": "1",
+          "AETHERRA_SIGNING_STRICT": "1",
+          "AETHERRA_SCRIPT_VERIFY_STRICT": "1",
+          "AETHERRA_REQUIRE_CAPABILITIES": "1",
+          "AETHERRA_NET_STRICT": "1"
+        },
+        "validator_registered_at_boot": false,
+        "missing_validator": {
+          "http_status": 200,
+          "value": {
+            "aetherra_qfac_validator_green_total": 0.0,
+            "aetherra_qfac_validator_blocked_total": 0.0
+          }
+        },
+        "fixture_full_flags": {
+          "http_status": 200,
+          "value": {
+            "aetherra_qfac_validator_green_total": 0.0,
+            "aetherra_qfac_validator_blocked_total": 0.0
+          }
+        },
+        "fixture_override_disabled_control": {
+          "http_status": 200,
+          "value": {
+            "aetherra_qfac_validator_green_total": 17.0,
+            "aetherra_qfac_validator_blocked_total": 4.0
+          }
+        },
+        "fixture_unavailable_control": {
+          "http_status": 200,
+          "value": {
+            "aetherra_qfac_validator_green_total": 0.0,
+            "aetherra_qfac_validator_blocked_total": 0.0
+          }
+        },
+        "fixture_status_calls": 4,
+        "receipt": {
+          "exit_code": 0,
+          "timed_out": false,
+          "seconds": 10.05,
+          "probe_completed": true,
+          "stop": "automated interrupt_main; not a physical keyboard check",
+          "completed_cleanly": true
+        },
+        "evidence_sha256": {
+          "probe.json": "af039628e87c219e510b79666e6b6ccc88de522b44b1829cbf0cfc8018f035c1",
+          "runtime.log": "8353d4e52601bf7edf02d2b8943d4c2fcde0317afc92f8b1c0052e93996c6fd4",
+          "receipt.json": "1d8fb960d8d724d178e0120d69f566e450bfb95707748e3f67477de7a83ad2d8"
+        },
+        "authority": {
+          "unauthenticated_apply_http": 401,
+          "authenticated_apply_http": null,
+          "direct_apply_status": null,
+          "execute_plan_calls": null
+        }
+      },
+      "full-selfinc-opt-in": {
+        "effective_flags": {
+          "AETHERRA_QFAC_VALIDATOR_FAKE": "1",
+          "AETHERRA_QFAC_VALIDATOR_FAKE_GREEN": null,
+          "AETHERRA_QFAC_VALIDATOR_FAKE_BLOCKED": null,
+          "AETHERRA_QFAC_SHADOW_FAKE": "0",
+          "AETHERRA_QFAC_FAST_STUB": "0",
+          "AETHERRA_SELFINC_ENABLED": "1",
+          "AETHERRA_SELFINC_STRICT": "1",
+          "AETHERRA_SIGNING_STRICT": "1",
+          "AETHERRA_SCRIPT_VERIFY_STRICT": "1",
+          "AETHERRA_REQUIRE_CAPABILITIES": "1",
+          "AETHERRA_NET_STRICT": "1"
+        },
+        "validator_registered_at_boot": false,
+        "missing_validator": {
+          "http_status": 200,
+          "value": {
+            "aetherra_qfac_validator_green_total": 0.0,
+            "aetherra_qfac_validator_blocked_total": 0.0
+          }
+        },
+        "fixture_full_flags": {
+          "http_status": 200,
+          "value": {
+            "aetherra_qfac_validator_green_total": 0.0,
+            "aetherra_qfac_validator_blocked_total": 0.0
+          }
+        },
+        "fixture_override_disabled_control": {
+          "http_status": 200,
+          "value": {
+            "aetherra_qfac_validator_green_total": 17.0,
+            "aetherra_qfac_validator_blocked_total": 4.0
+          }
+        },
+        "fixture_unavailable_control": {
+          "http_status": 200,
+          "value": {
+            "aetherra_qfac_validator_green_total": 0.0,
+            "aetherra_qfac_validator_blocked_total": 0.0
+          }
+        },
+        "fixture_status_calls": 4,
+        "receipt": {
+          "exit_code": 0,
+          "timed_out": false,
+          "seconds": 10.18,
+          "probe_completed": true,
+          "stop": "automated interrupt_main; not a physical keyboard check",
+          "completed_cleanly": true
+        },
+        "evidence_sha256": {
+          "probe.json": "291e6ea5c91247f9b489a94c35af6a1f1210f5611e728153e3f6042348f601e1",
+          "runtime.log": "313978e03647f8ce2870a5e2663af56ce903c466f59bc39956297def1b324fc9",
+          "receipt.json": "cd0b6ed076fc991e06d066984609bc367ead51b05f6e61cb8c451a1d8fa9f713"
+        },
+        "authority": {
+          "unauthenticated_apply_http": 401,
+          "authenticated_apply_http": 403,
+          "direct_apply_status": "guardian_denied",
+          "execute_plan_calls": 0
+        }
+      }
+    },
+    "corrected-probe": {
+      "full-default": {
+        "effective_flags": {
+          "AETHERRA_QFAC_VALIDATOR_FAKE": "0",
+          "AETHERRA_QFAC_VALIDATOR_FAKE_GREEN": null,
+          "AETHERRA_QFAC_VALIDATOR_FAKE_BLOCKED": null,
+          "AETHERRA_QFAC_SHADOW_FAKE": "0",
+          "AETHERRA_QFAC_FAST_STUB": "0",
+          "AETHERRA_SELFINC_ENABLED": null,
+          "AETHERRA_SELFINC_STRICT": "1",
+          "AETHERRA_SIGNING_STRICT": "1",
+          "AETHERRA_SCRIPT_VERIFY_STRICT": "1",
+          "AETHERRA_REQUIRE_CAPABILITIES": "1",
+          "AETHERRA_NET_STRICT": "1"
+        },
+        "validator_registered_at_boot": false,
+        "missing_validator": {
+          "http_status": 200,
+          "value": {
+            "aetherra_qfac_validator_green_total": "NaN",
+            "aetherra_qfac_validator_blocked_total": "NaN",
+            "aetherra_qfac_validator_available": 0.0,
+            "aetherra_qfac_validator_status{state=\"unavailable\"}": 1.0
+          }
+        },
+        "fixture_full_flags": {
+          "http_status": 200,
+          "value": {
+            "aetherra_qfac_validator_green_total": 17.0,
+            "aetherra_qfac_validator_blocked_total": 4.0,
+            "aetherra_qfac_validator_available": 1.0,
+            "aetherra_qfac_validator_status{state=\"available\"}": 1.0
+          }
+        },
+        "fixture_override_disabled_control": {
+          "http_status": 200,
+          "value": {
+            "aetherra_qfac_validator_green_total": 17.0,
+            "aetherra_qfac_validator_blocked_total": 4.0,
+            "aetherra_qfac_validator_available": 1.0,
+            "aetherra_qfac_validator_status{state=\"available\"}": 1.0
+          }
+        },
+        "fixture_unavailable_control": {
+          "http_status": 200,
+          "value": {
+            "aetherra_qfac_validator_green_total": "NaN",
+            "aetherra_qfac_validator_blocked_total": "NaN",
+            "aetherra_qfac_validator_available": 0.0,
+            "aetherra_qfac_validator_status{state=\"probe_error\"}": 1.0
+          }
+        },
+        "fixture_status_calls": 4,
+        "receipt": {
+          "exit_code": 0,
+          "timed_out": false,
+          "seconds": 8.88,
+          "probe_completed": true,
+          "stop": "automated interrupt_main; not a physical keyboard check",
+          "completed_cleanly": true
+        },
+        "evidence_sha256": {
+          "probe.json": "4222bc88b51e29a09ee586564fdad7aecdb154b8290e9ea10daeb64ba51c0cbc",
+          "runtime.log": "1c5e27a4b9997894117aa165d6885b4b32ac3156a44ea4876412849ecff785ad",
+          "receipt.json": "be84e43e46990b7c9b4213212803d41f284f2fcdc5c96b45d0804e31c2f5401c"
+        },
+        "authority": {
+          "unauthenticated_apply_http": 401,
+          "authenticated_apply_http": 403,
+          "direct_apply_status": "guardian_denied",
+          "execute_plan_calls": 0
+        }
+      },
+      "full-explicit-disable": {
+        "effective_flags": {
+          "AETHERRA_QFAC_VALIDATOR_FAKE": "0",
+          "AETHERRA_QFAC_VALIDATOR_FAKE_GREEN": null,
+          "AETHERRA_QFAC_VALIDATOR_FAKE_BLOCKED": null,
+          "AETHERRA_QFAC_SHADOW_FAKE": "0",
+          "AETHERRA_QFAC_FAST_STUB": "0",
+          "AETHERRA_SELFINC_ENABLED": "0",
+          "AETHERRA_SELFINC_STRICT": "1",
+          "AETHERRA_SIGNING_STRICT": "1",
+          "AETHERRA_SCRIPT_VERIFY_STRICT": "1",
+          "AETHERRA_REQUIRE_CAPABILITIES": "1",
+          "AETHERRA_NET_STRICT": "1"
+        },
+        "validator_registered_at_boot": false,
+        "missing_validator": {
+          "http_status": 200,
+          "value": {
+            "aetherra_qfac_validator_green_total": "NaN",
+            "aetherra_qfac_validator_blocked_total": "NaN",
+            "aetherra_qfac_validator_available": 0.0,
+            "aetherra_qfac_validator_status{state=\"unavailable\"}": 1.0
+          }
+        },
+        "fixture_full_flags": {
+          "http_status": 200,
+          "value": {
+            "aetherra_qfac_validator_green_total": 17.0,
+            "aetherra_qfac_validator_blocked_total": 4.0,
+            "aetherra_qfac_validator_available": 1.0,
+            "aetherra_qfac_validator_status{state=\"available\"}": 1.0
+          }
+        },
+        "fixture_override_disabled_control": {
+          "http_status": 200,
+          "value": {
+            "aetherra_qfac_validator_green_total": 17.0,
+            "aetherra_qfac_validator_blocked_total": 4.0,
+            "aetherra_qfac_validator_available": 1.0,
+            "aetherra_qfac_validator_status{state=\"available\"}": 1.0
+          }
+        },
+        "fixture_unavailable_control": {
+          "http_status": 200,
+          "value": {
+            "aetherra_qfac_validator_green_total": "NaN",
+            "aetherra_qfac_validator_blocked_total": "NaN",
+            "aetherra_qfac_validator_available": 0.0,
+            "aetherra_qfac_validator_status{state=\"probe_error\"}": 1.0
+          }
+        },
+        "fixture_status_calls": 4,
+        "receipt": {
+          "exit_code": 0,
+          "timed_out": false,
+          "seconds": 8.91,
+          "probe_completed": true,
+          "stop": "automated interrupt_main; not a physical keyboard check",
+          "completed_cleanly": true
+        },
+        "evidence_sha256": {
+          "probe.json": "80f994939784761c6b20431e3086a4721be69fc56fde50b63087cf7433e2676a",
+          "runtime.log": "30a25c75409aa5424b20234337f1c523b0f6e10b507bf9fbaa0628e698c77fe6",
+          "receipt.json": "ff14d2b3bb55ebd5cbacb5f62bc17dcf4577e92072b982af56132af226d51862"
+        },
+        "authority": {
+          "unauthenticated_apply_http": 401,
+          "authenticated_apply_http": null,
+          "direct_apply_status": null,
+          "execute_plan_calls": null
+        }
+      },
+      "full-selfinc-opt-in": {
+        "effective_flags": {
+          "AETHERRA_QFAC_VALIDATOR_FAKE": "0",
+          "AETHERRA_QFAC_VALIDATOR_FAKE_GREEN": null,
+          "AETHERRA_QFAC_VALIDATOR_FAKE_BLOCKED": null,
+          "AETHERRA_QFAC_SHADOW_FAKE": "0",
+          "AETHERRA_QFAC_FAST_STUB": "0",
+          "AETHERRA_SELFINC_ENABLED": "1",
+          "AETHERRA_SELFINC_STRICT": "1",
+          "AETHERRA_SIGNING_STRICT": "1",
+          "AETHERRA_SCRIPT_VERIFY_STRICT": "1",
+          "AETHERRA_REQUIRE_CAPABILITIES": "1",
+          "AETHERRA_NET_STRICT": "1"
+        },
+        "validator_registered_at_boot": false,
+        "missing_validator": {
+          "http_status": 200,
+          "value": {
+            "aetherra_qfac_validator_green_total": "NaN",
+            "aetherra_qfac_validator_blocked_total": "NaN",
+            "aetherra_qfac_validator_available": 0.0,
+            "aetherra_qfac_validator_status{state=\"unavailable\"}": 1.0
+          }
+        },
+        "fixture_full_flags": {
+          "http_status": 200,
+          "value": {
+            "aetherra_qfac_validator_green_total": 17.0,
+            "aetherra_qfac_validator_blocked_total": 4.0,
+            "aetherra_qfac_validator_available": 1.0,
+            "aetherra_qfac_validator_status{state=\"available\"}": 1.0
+          }
+        },
+        "fixture_override_disabled_control": {
+          "http_status": 200,
+          "value": {
+            "aetherra_qfac_validator_green_total": 17.0,
+            "aetherra_qfac_validator_blocked_total": 4.0,
+            "aetherra_qfac_validator_available": 1.0,
+            "aetherra_qfac_validator_status{state=\"available\"}": 1.0
+          }
+        },
+        "fixture_unavailable_control": {
+          "http_status": 200,
+          "value": {
+            "aetherra_qfac_validator_green_total": "NaN",
+            "aetherra_qfac_validator_blocked_total": "NaN",
+            "aetherra_qfac_validator_available": 0.0,
+            "aetherra_qfac_validator_status{state=\"probe_error\"}": 1.0
+          }
+        },
+        "fixture_status_calls": 4,
+        "receipt": {
+          "exit_code": 0,
+          "timed_out": false,
+          "seconds": 8.92,
+          "probe_completed": true,
+          "stop": "automated interrupt_main; not a physical keyboard check",
+          "completed_cleanly": true
+        },
+        "evidence_sha256": {
+          "probe.json": "80fc2dad4d72a2c5e111f99c370919e5cedd111335eb9b89b921321e561219a9",
+          "runtime.log": "41441126859e63da8abd8acae65a5e59e7d140ed4c76410f52a490f506acd237",
+          "receipt.json": "a93683121c2efa741a424050a8a09b51c8996dcde0179f55fb98fb182a0d53b7"
+        },
+        "authority": {
+          "unauthenticated_apply_http": 401,
+          "authenticated_apply_http": 403,
+          "direct_apply_status": "guardian_denied",
+          "execute_plan_calls": 0
+        }
+      }
+    }
+  },
+  "checks": {
+    "red-validator-corrected": {
+      "head": "3724be57e8cc512d1c9557d614b079177e144c37",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-o",
+        "addopts=",
+        "tests/unit/test_metrics_read_only_snapshot.py",
+        "tests/unit/test_launcher_qfac_validator.py",
+        "-k",
+        "validator",
+        "-o",
+        "cache_dir=D:\\Aetherra Labs\\.codex-p1-qfac-20261128\\pytest-cache",
+        "--basetemp",
+        "D:\\Aetherra Labs\\.codex-p1-qfac-20261128\\pytest-red-validator-corrected"
+      ],
+      "cwd": "D:\\Aetherra Labs\\.codex-p1-qfac-20261128\\repo",
+      "ambient_pythonpath_absent": true,
+      "offline_generation_configuration": true,
+      "exit_code": 1,
+      "timed_out": false,
+      "seconds": 2.66,
+      "log_sha256": "5e217790564f0b8251f2a340be6c22ac6f7a964f24bf7f5672aa775bce117183"
+    },
+    "green-validator": {
+      "head": "3724be57e8cc512d1c9557d614b079177e144c37",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-o",
+        "addopts=",
+        "tests/unit/test_metrics_read_only_snapshot.py",
+        "tests/unit/test_launcher_qfac_validator.py",
+        "tests/unit/test_metrics_reference_sync.py",
+        "tests/capabilities/test_qfac_validator_shadow_schema.py",
+        "tests/unit/test_selfinc_integration_guardian.py",
+        "tests/unit/test_signature_verifier_audit_privacy.py",
+        "tests/tools/test_release_signing.py",
+        "-o",
+        "cache_dir=D:\\Aetherra Labs\\.codex-p1-qfac-20261128\\pytest-cache",
+        "--basetemp",
+        "D:\\Aetherra Labs\\.codex-p1-qfac-20261128\\pytest-green-validator"
+      ],
+      "cwd": "D:\\Aetherra Labs\\.codex-p1-qfac-20261128\\repo",
+      "ambient_pythonpath_absent": true,
+      "offline_generation_configuration": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 7.8,
+      "log_sha256": "c38e964ef1532fb9e476885f11dc344bb23aea25ca6ec028d50d3981b374dee5"
+    },
+    "baseline-p0": {
+      "head": "3724be57e8cc512d1c9557d614b079177e144c37",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "tools/inspect_runtime_evidence_p0.py",
+        "--output",
+        "D:/Aetherra Labs/.codex-p1-qfac-20261128/baseline-probe"
+      ],
+      "cwd": "D:\\Aetherra Labs\\.codex-p1-qfac-20261128\\repo",
+      "ambient_pythonpath_absent": true,
+      "offline_generation_configuration": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 32.66,
+      "log_sha256": "8edb068884c404d8c2a4a63093a8a9999a5a13f0bd602e3b222de03a23efce8a"
+    },
+    "corrected-p0": {
+      "head": "3724be57e8cc512d1c9557d614b079177e144c37",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "tools/inspect_runtime_evidence_p0.py",
+        "--output",
+        "D:/Aetherra Labs/.codex-p1-qfac-20261128/corrected-probe"
+      ],
+      "cwd": "D:\\Aetherra Labs\\.codex-p1-qfac-20261128\\repo",
+      "ambient_pythonpath_absent": true,
+      "offline_generation_configuration": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 27.0,
+      "log_sha256": "0237bfa151e0d6536502fb53784062afcdcc8e7e6fd6162597f0bc2af0d13404"
+    },
+    "python-quality": {
+      "head": "3724be57e8cc512d1c9557d614b079177e144c37",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "tools/python_quality.py"
+      ],
+      "cwd": "D:\\Aetherra Labs\\.codex-p1-qfac-20261128\\repo",
+      "ambient_pythonpath_absent": true,
+      "offline_generation_configuration": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 117.53,
+      "log_sha256": "dca4da28794e63ce270f3209796da2086c9b74966a43324d8a9dc04f065ea09f"
+    },
+    "docs-consistency": {
+      "head": "3724be57e8cc512d1c9557d614b079177e144c37",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "tools/verify_docs_consistency.py"
+      ],
+      "cwd": "D:\\Aetherra Labs\\.codex-p1-qfac-20261128\\repo",
+      "ambient_pythonpath_absent": true,
+      "offline_generation_configuration": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 4.64,
+      "log_sha256": "10ca228ab157b4f0c4408f23c39d814fe122dabd58c6e0da80c2cad7635d7b27"
+    },
+    "prometheus-parser": {
+      "head": "3724be57e8cc512d1c9557d614b079177e144c37",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "-c",
+        "import runpy,sys; sys.path.insert(0,'.'); runpy.run_path('D:/Aetherra Labs/.codex-p1-qfac-20261128/check_prometheus.py')"
+      ],
+      "cwd": "D:\\Aetherra Labs\\.codex-p1-qfac-20261128\\repo",
+      "ambient_pythonpath_absent": true,
+      "offline_generation_configuration": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 0.44,
+      "log_sha256": "7681ace6642ebc40bcd67404c3c04dd3b972b3d080aadf5f74ce2265bcbf5604"
+    },
+    "capabilities": {
+      "head": "3724be57e8cc512d1c9557d614b079177e144c37",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-p",
+        "tools.ci_capabilities_phase",
+        "-q",
+        "-o",
+        "addopts=",
+        "-o",
+        "faulthandler_timeout=60",
+        "-o",
+        "cache_dir=D:\\Aetherra Labs\\.codex-p1-qfac-20261128\\pytest-cache",
+        "--basetemp",
+        "D:\\Aetherra Labs\\.codex-p1-qfac-20261128\\pytest-capabilities",
+        "tests/capabilities",
+        "-rs"
+      ],
+      "timeout_seconds": 290,
+      "timed_out": false,
+      "exit_code": 0,
+      "seconds": 187.9,
+      "survivors_after_cleanup": [],
+      "log_sha256": "5a99ec62a221f3d1a64df9c3206055d5c0d7651f70a2a556f48685db74230afd",
+      "phase_plugin": "existing tools.ci_capabilities_phase; diagnostics only, no source edits",
+      "last_phase": {
+        "pid": 38720,
+        "time": 1020573.4986835,
+        "phase": "unconfigure",
+        "nodeid": null,
+        "state": "start",
+        "flags": {
+          "AETHERRA_QUIET": "1",
+          "TESTING": "true",
+          "TEST_MODE": "true",
+          "HF_HUB_OFFLINE": "1",
+          "TRANSFORMERS_OFFLINE": "1"
+        }
+      },
+      "passed": 170,
+      "skipped": 5,
+      "pytest_seconds": 181.75
+    },
+    "full_default_suite": {
+      "outcome": "incomplete: overall local 900-second timeout; not a test assertion failure or a full-suite pass",
+      "exit_code": 124,
+      "elapsed_seconds": 900.17,
+      "completed_pass_lines": 31,
+      "last_active_test": "tests/acceptance/test_personal_continuity.py::test_personal_fact_survives_full_runtime_restart",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "D:/Aetherra Labs/.codex-p1-qfac-20261128/run_full_suite.py"
+      ],
+      "selection": "repository default pytest collection, including acceptance tests and configured coverage; no target exclusion",
+      "diagnostics": {
+        "evidence\\full-suite.log": "2484340735c42c37e4c4da21c4788cd1668afda75951b13a73756d1f2ba3c2f1",
+        "full-diagnostics\\phases.jsonl": "947b849d895ef2895c434c00ff930351e63569bef4da11396b72a7d2674de170",
+        "full-diagnostics\\supervisor.jsonl": "171dc312e2e6393a33925d793ba50a0d6adfca4017b7675e047feec739ba5739",
+        "full-windows-diagnostics\\samples.json": "8401b8704269971a66401cf99a0f9efe47e4e3ffcdfd4f58f299a4f1aafacce5",
+        "full-windows-diagnostics\\receipt.json": "666a36c38ac8d92929aa86b9d0ea8578a1b263c7ba8b8e0c5956556b7d4044b8"
+      },
+      "windows_cleanup": {
+        "root_pid": 48920,
+        "timeout_seconds": 900,
+        "attached_after_seconds": 307.98,
+        "tracked_processes": 26,
+        "required_termination": [
+          51256,
+          61996
+        ],
+        "survivors_after_cleanup": []
+      },
+      "limits": "Last captured stack preceded the final active test. This identifies neither a personal-continuity hang nor a shared cause with prior incidents. Linux-oriented supervisor was supplemented with a Windows owned-process monitor."
+    },
+    "expanded_metric_signing": {
+      "head": "3724be57e8cc512d1c9557d614b079177e144c37",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-p",
+        "tools.ci_capabilities_phase",
+        "-q",
+        "-o",
+        "addopts=",
+        "-o",
+        "faulthandler_timeout=60",
+        "-o",
+        "cache_dir=D:\\Aetherra Labs\\.codex-p1-qfac-20261128\\pytest-cache",
+        "--basetemp",
+        "D:\\Aetherra Labs\\.codex-p1-qfac-20261128\\pytest-metric-compatibility",
+        "tests/unit/test_guard_metrics_status.py",
+        "tests/unit/test_hmr_denied_metrics.py",
+        "tests/unit/test_hub_coherence_metrics.py",
+        "tests/unit/test_hub_hmr_config_metrics.py",
+        "tests/unit/test_hub_hmr_metrics.py",
+        "tests/unit/test_hub_klm_keb_metrics.py",
+        "tests/unit/test_hub_metrics_ab_series.py",
+        "tests/unit/test_hub_metrics_prometheus.py",
+        "tests/unit/test_hub_metrics_rate_limited_counter.py",
+        "tests/unit/test_hub_quantum_and_chat_metrics.py",
+        "tests/unit/test_hub_storm_metrics_export.py",
+        "tests/unit/test_metrics_read_only_snapshot.py",
+        "tests/unit/test_metrics_reference_sync.py",
+        "tests/unit/test_qfac_policy_gate_metrics.py",
+        "tests/unit/test_security_metrics_phase0.py",
+        "tests/unit/test_launcher_qfac_validator.py",
+        "tests/capabilities/test_qfac_validator_shadow_schema.py",
+        "tests/unit/test_selfinc_integration_guardian.py",
+        "tests/unit/test_signature_verifier_audit_privacy.py",
+        "tests/tools/test_release_signing.py",
+        "-rs"
+      ],
+      "timeout_seconds": 290,
+      "timed_out": false,
+      "exit_code": 0,
+      "seconds": 69.79,
+      "survivors_after_cleanup": [],
+      "log_sha256": "217919ad4edd091509877259e81f47fc690b41b99208fcd4dbc3354dd8b08972",
+      "phase_plugin": "existing tools.ci_capabilities_phase; diagnostics only, no source edits",
+      "last_phase": {
+        "pid": 27200,
+        "time": 1020678.3089272,
+        "phase": "unconfigure",
+        "nodeid": null,
+        "state": "start",
+        "flags": {
+          "TESTING": "true",
+          "TEST_MODE": "true",
+          "HF_HUB_OFFLINE": "1",
+          "TRANSFORMERS_OFFLINE": "1"
+        }
+      },
+      "passed": 121,
+      "skipped": 2,
+      "pytest_seconds": 67.35,
+      "skip_limit": "Two legacy Hub fixtures skip when getattr(unstarted_compat_server, app, None) is absent; the skip text says Flask not available, which does not establish that Flask is missing."
+    },
+    "publication-focused": {
+      "head": "3724be57e8cc512d1c9557d614b079177e144c37",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-o",
+        "addopts=",
+        "tests/unit/test_metrics_read_only_snapshot.py",
+        "tests/unit/test_launcher_qfac_validator.py",
+        "tests/unit/test_metrics_reference_sync.py",
+        "tests/capabilities/test_qfac_validator_shadow_schema.py",
+        "tests/unit/test_selfinc_integration_guardian.py",
+        "tests/unit/test_signature_verifier_audit_privacy.py",
+        "tests/tools/test_release_signing.py",
+        "-o",
+        "cache_dir=D:\\Aetherra Labs\\.codex-p1-qfac-20261128\\pytest-cache",
+        "--basetemp",
+        "D:\\Aetherra Labs\\.codex-p1-qfac-20261128\\pytest-publication-focused"
+      ],
+      "cwd": "D:\\Aetherra Labs\\.codex-p1-qfac-20261128\\repo",
+      "ambient_pythonpath_absent": true,
+      "offline_generation_configuration": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 7.69,
+      "log_sha256": "5a5b93643248307d9e52c5a1cc4d404f0e4118fe0d3fec535c768fa09a19c964"
+    },
+    "publication-docs": {
+      "head": "3724be57e8cc512d1c9557d614b079177e144c37",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "tools/verify_docs_consistency.py"
+      ],
+      "cwd": "D:\\Aetherra Labs\\.codex-p1-qfac-20261128\\repo",
+      "ambient_pythonpath_absent": true,
+      "offline_generation_configuration": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 4.08,
+      "log_sha256": "10ca228ab157b4f0c4408f23c39d814fe122dabd58c6e0da80c2cad7635d7b27"
+    }
+  },
+  "preservation": {
+    "existing_checkouts": 36,
+    "accessible_pending_files": 38,
+    "changes": [],
+    "limitation": "four pre-existing inaccessible .tmp-ci-async directories left untouched"
+  },
+  "unchanged_controls": [
+    "five-minute capability CI step",
+    "290-second capability diagnostic budget",
+    "Guardian/Security/approval boundaries",
+    "release signing enforcement and public key",
+    "fixed legacy quality baseline"
+  ]
+}
