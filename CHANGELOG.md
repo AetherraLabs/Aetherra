@@ -1,6 +1,27 @@
 # CHANGELOG
 
 
+## v0.5.0-beta.27 (2026-11-28)
+
+### Bug Fixes
+
+- **security**: Redact verifier audit paths and exception details
+  ([`73d5ef4`](https://github.com/AetherraLabs/Aetherra/commit/73d5ef4c895b3e6cc3f951a712ffc2aaf4dc84b3))
+
+### Documentation
+
+- Record Windows capability timeout diagnosis and verification
+  ([`667f84a`](https://github.com/AetherraLabs/Aetherra/commit/667f84a922b83ef2dbf4a737ff736b905f60c95a))
+
+### Testing
+
+- Isolate optional registry daemon during collection
+  ([`8cf7d42`](https://github.com/AetherraLabs/Aetherra/commit/8cf7d424572107477056c134eea71bae331a11dd))
+
+- **security**: Include audit privacy regressions in CI unit suite
+  ([`d358500`](https://github.com/AetherraLabs/Aetherra/commit/d3585009150075ca440d61bb58b157d42703073f))
+
+
 ## v0.5.0-beta.26 (2026-11-28)
 
 ### Bug Fixes
