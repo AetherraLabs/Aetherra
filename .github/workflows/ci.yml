@@ -73,6 +73,7 @@ jobs:
       - name: Runtime cancellation regressions
         run: >-
           python -m pytest -q -o addopts= -o faulthandler_timeout=1
+          tests/unit/test_homeostasis_watchdog_shutdown.py
           tests/unit/test_homeostasis_shutdown_cancellation.py
           tests/unit/test_launcher_startup_cancellation.py
           tests/unit/test_launcher_operation_cancellation.py
