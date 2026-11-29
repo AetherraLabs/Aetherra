@@ -21,6 +21,7 @@ import json
 import logging
 import os
 from collections.abc import Iterable
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, cast
 
@@ -286,6 +287,56 @@ def verify_plugin_signature(
         if calculated != code_hash:
             return False
     return True
+
+
+@dataclass(frozen=True)
+class VerifiedPluginSource:
+    """Single-file integrity receipt; publisher authorization remains with Guardian."""
+
+    path: Path
+    source: bytes
+    source_sha256: str
+    manifest_sha256: str
+
+
+def read_verified_plugin_source(
+    plugins_dir: Path, plugin_name: str
+) -> VerifiedPluginSource:
+    """Read data-only evidence before importing any plugin code.
+
+    Match Self-Incorporation's single-file binding: the legacy aggregate hash
+    cannot establish individual members of a multi-file artifact. The caller
+    must execute these captured bytes, never reopen the path for execution.
+    """
+    if not isinstance(plugin_name, str) or not plugin_name.isidentifier():
+        raise ValueError("plugin_name_invalid")
+    root = plugins_dir.resolve()
+    path = (root / f"{plugin_name}.py").resolve()
+    if not path.is_relative_to(root) or not path.is_file():
+        raise ValueError("plugin_source_unavailable")
+    candidates = [
+        p for p in (root / "plugin.json", root / "manifest.json") if p.exists()
+    ]
+    if len(candidates) != 1:
+        raise ValueError("plugin_manifest_unavailable")
+    manifest_path = candidates[0].resolve()
+    if not manifest_path.is_relative_to(root) or not manifest_path.is_file():
+        raise ValueError("plugin_manifest_unavailable")
+    manifest_bytes = manifest_path.read_bytes()
+    manifest = json.loads(manifest_bytes)
+    if not isinstance(manifest, dict) or manifest.get("name") != plugin_name:
+        raise ValueError("plugin_manifest_invalid")
+    if manifest.get("code_files") != [f"{plugin_name}.py"]:
+        raise ValueError("plugin_code_binding_required")
+    source = path.read_bytes()
+    digest = hashlib.sha256(source).hexdigest()
+    if manifest.get("code_hash") != digest:
+        raise ValueError("plugin_code_binding_invalid")
+    if not verify_plugin_signature(manifest, strict=True, base_dir=root):
+        raise ValueError("signature_verification_failed")
+    return VerifiedPluginSource(
+        path, source, digest, hashlib.sha256(manifest_bytes).hexdigest()
+    )
 
 
 def validate_plugin_signature(plugin_data: dict) -> dict:

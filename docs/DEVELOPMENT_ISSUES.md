@@ -105,6 +105,7 @@ this document establishes development practice only.
 | [DEV-QFAC-001](#dev-qfac-001--validator-metric-provenance) | OPEN | Hub/QFAC and Runtime maintainers | Why do full-mode validator metrics discard source values and availability? |
 | [DEV-SELFINC-001](#dev-selfinc-001--verification-and-planning-trust) | OPEN | Security/Runtime maintainers | How will strict artifact evidence govern persisted planning trust? |
 | [DEV-SELFINC-002](#dev-selfinc-002--startup-ownership-and-opt-in) | OPEN | Runtime/Kernel maintainers | Which configured instance owns Self-Incorporation startup and status? |
+| [DEV-PLUGIN-001](#dev-plugin-001--plugin-verification-before-import) | INVESTIGATING | Security/Plugin maintainers | Review pre-import verification and governed cached-plugin lifecycle correction. |
 
 ## ALPHA-CKPT-001 — Checkpoint stop delay
 
@@ -815,3 +816,70 @@ by intervention, not closure from a passing rerun. Historical failures remain re
 no common cause with older Homeostasis/CI/checkpoint records is asserted. The startup-owner
 and opt-in mismatch remains OPEN, with the same Runtime/Kernel review gate. See the linked
 report and follow-up PR for complete suite/CI results and remaining verification limits.
+
+
+## DEV-PLUGIN-001 — Plugin verification before import
+
+**Status: INVESTIGATING — local correction and regression evidence; publication/CI pending.**
+Owner: Security/Plugin maintainers. Opened and updated: 2026-11-29.
+Source baseline: `d4abb43c1dde8a37aa59c4f7cc7c1f4a808424b6` (`0.5.0-beta.30`).
+Audit mapping: AUD-I09, reproduced defect. No existing DEV identifier collision was found.
+GitHub [#67](https://github.com/AetherraLabs/Aetherra/issues/67) is related strict-artifact
+coordination, not this manager's lifecycle or closure of DEV-SELFINC-001.
+No new GitHub issue or duplicate lifecycle has been published for this record.
+Review gate: the focused plugin-verification PR and merged-main checks; signing, Guardian
+admission and supervised Stage 21 limits remain required.
+
+**Observed versus expected:** With production, strict signing, enforcing Guardian and
+process isolation enabled, an authorized manager imported and constructed a plugin before
+checking its signature. Missing in-module `MANIFEST` skipped verification entirely; an
+invalid manifest rejected execution only after import effects. The denied-Guardian control
+produced no effects. Strict artifact verification must precede source evaluation, constructors
+and worker reconstruction, and must govern later cached-object invocation.
+
+**Established cause and reproduction:** `load_plugin` imported source and constructed the
+object; `execute_plugin` conditionally checked module metadata afterward. The missing-manifest
+branch and permissive verifier fallback were source-confirmed. New real-signing marker tests
+reproduced 22 distinct failures before the first implementation. Review then reproduced module
+replacement/discovery leaks, chain execution without admission, cleanup before denied reload,
+and dynamic property access before lifecycle admission. These are known ordering defects,
+not an explanation for any checkpoint delay, Temporal timing failure or historical CI hang.
+
+**Correction and evidence:** Adjacent data-only single-file manifests are verified through
+existing Security; the manager and worker consume captured verified bytes. Current artifact
+and revocation evidence must match the loaded receipt before invocation. Chain and strict
+cleanup share existing execution admission; containment and strict reload do not run old hooks.
+Authorized cleanup retains the original instance. Missing-entry-point failures and replacement
+release private module registrations. See the [system contract](AETHERRA_PLUGIN_SYSTEM.md#current-strict-loading-contract--2026-11-29),
+[implementation plan](superpowers/plans/2026-11-29-plugin-preimport-verification.md), and
+[receipt with exact commands, source hashes, failures and passes](evidence/plugin_preimport_verification_2026-11-29.json).
+The pending Trainer overlay is not part of this source or correction.
+
+**Containment and remaining limits:** Restrict admitted artifacts to approved code. Strict
+single-file verification does not validate transitive imports, enroll trusted publishers,
+provide OS confinement or qualify alternate managers. Imports/constructors remain in the
+parent; cleanup uses an original-instance thread whose timeout cannot forcibly stop it.
+Cleanup skipped for rejected code can leave resources requiring host shutdown. Non-strict
+and unsafe-override modes are outside the verified boundary. Ordinary records contain only
+synthetic test results and digests. Release signing and the five-minute capability timeout
+are unchanged. Remote CI/release, fresh installation, browser/live-model checks and a new
+complete Windows suite remain unverified in this focused task. The earlier 4,587-pass/
+one-failure Temporal result and seven audit-policy failures remain historical failures.
+
+**Next action / closure:** Review and publish only the focused change, run required CI and
+verify merged main against the same positive and negative cases. Record the resolving commit
+and review before closure. Do not infer whole-program completion, acceptance of an untrusted
+publisher, or closure of other audit/engineering records from these passing targeted checks.
+
+
+### 2026-11-29 pre-publication review correction
+
+Review reproduced an additional disposal ordering defect: reading a rejected module's
+`__name__` can invoke its dynamic attribute hook. Four regression cases failed for
+returning/raising hooks under revocation and containment. Registration names now live in
+manager-owned state; disposal uses that key and module identity without inspecting code.
+The expanded focused suite passed 213 tests. Independent static re-review found no remaining
+blocker within the bounded manager contract. The first full-suite attempt was stopped before
+source edits and retained as superseded evidence; the corrected-source attempt and CI remain
+separate verification gates. See the [review receipt](evidence/plugin_preimport_review_2026-11-29.json).
+This append does not replace the initial 209-test receipt or close DEV-PLUGIN-001.

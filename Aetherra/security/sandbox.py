@@ -20,6 +20,7 @@ import multiprocessing
 import os
 import shlex
 import subprocess
+import sys
 import threading
 import time
 import traceback
@@ -67,7 +68,7 @@ def _is_production_profile() -> bool:
     return profile in {"prod", "production"}
 
 
-class SandboxViolation(Exception):
+class SandboxViolation(Exception):  # noqa: N818 - existing public exception name
     """Base sandbox violation."""
 
     def __init__(self, message: str = "Sandbox policy violation"):
@@ -107,6 +108,7 @@ class IsolatedCallSpec:
     callable_name: str
     module_path: str | None = None
     class_name: str | None = None
+    module_source: bytes | None = None
 
 
 @dataclass(frozen=True)
@@ -148,9 +150,7 @@ def _validate_variable_value(value: Any, *, depth: int = 0) -> None:
             _validate_variable_value(key, depth=depth + 1)
             _validate_variable_value(item, depth=depth + 1)
         return
-    raise SandboxViolation(
-        f"Unsupported sandbox variable type: {type(value).__name__}"
-    )
+    raise SandboxViolation(f"Unsupported sandbox variable type: {type(value).__name__}")
 
 
 def _validate_variables(variables: dict[str, Any] | None) -> dict[str, Any]:
@@ -158,7 +158,11 @@ def _validate_variables(variables: dict[str, Any] | None) -> dict[str, Any]:
         return {}
     validated: dict[str, Any] = {}
     for name, value in variables.items():
-        if not isinstance(name, str) or not name.isidentifier() or name.startswith("__"):
+        if (
+            not isinstance(name, str)
+            or not name.isidentifier()
+            or name.startswith("__")
+        ):
             raise SandboxViolation("Invalid sandbox variable name")
         if name in SAFE_BUILTINS:
             raise SandboxViolation(f"Variable shadows safe builtin: {name}")
@@ -220,7 +224,10 @@ def safe_eval(expr: str, variables: dict[str, Any] | None = None) -> Any:
     # Safe evaluation: use eval with restricted globals and provided variables
     safe_globals = {"__builtins__": SAFE_BUILTINS}
     # nosec B307: eval used in controlled sandbox with restricted globals/builtins
-    return eval(compile(tree, "<sandbox>", "eval"), safe_globals, safe_locals)
+    # The AST and variables were validated above; retain the expression API.
+    return eval(  # noqa: S307
+        compile(tree, "<sandbox>", "eval"), safe_globals, safe_locals
+    )
 
 
 def _simple_operand_value(node: ast.AST, variables: dict[str, Any]) -> Any:
@@ -242,20 +249,28 @@ def _validate_expression_resources(
                 raise SandboxViolation("Integer literal exceeds sandbox limit")
         if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Pow):
             exponent = _simple_operand_value(node.right, variables)
-            if not isinstance(exponent, int) or isinstance(exponent, bool) or abs(exponent) > 16:
+            if (
+                not isinstance(exponent, int)
+                or isinstance(exponent, bool)
+                or abs(exponent) > 16
+            ):
                 raise SandboxViolation("Exponent exceeds sandbox limit")
         if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Mult):
             left = _simple_operand_value(node.left, variables)
             right = _simple_operand_value(node.right, variables)
             sequence, multiplier = (
-                (left, right)
-                if isinstance(left, str | list | tuple)
-                else (right, left)
+                (left, right) if isinstance(left, str | list | tuple) else (right, left)
             )
             if isinstance(sequence, str | list | tuple) and isinstance(multiplier, int):
-                limit = MAX_STRING_LENGTH if isinstance(sequence, str) else MAX_CONTAINER_ITEMS
+                limit = (
+                    MAX_STRING_LENGTH
+                    if isinstance(sequence, str)
+                    else MAX_CONTAINER_ITEMS
+                )
                 if multiplier < 0 or len(sequence) * multiplier > limit:
-                    raise SandboxViolation("Sequence multiplication exceeds sandbox limit")
+                    raise SandboxViolation(
+                        "Sequence multiplication exceeds sandbox limit"
+                    )
 
 
 def _expression_source(node: ast.AST) -> str:
@@ -295,7 +310,9 @@ def execute_restricted_python(
     output: list[str] = []
     for statement in tree.body:
         if isinstance(statement, ast.Assign):
-            if len(statement.targets) != 1 or not isinstance(statement.targets[0], ast.Name):
+            if len(statement.targets) != 1 or not isinstance(
+                statement.targets[0], ast.Name
+            ):
                 raise SandboxViolation("Only simple name assignments are allowed")
             name = statement.targets[0].id
             _validate_assignment_name(name)
@@ -343,9 +360,11 @@ def parse_command_arguments(command: str) -> list[str]:
         raise SandboxViolation(f"Invalid command quoting: {exc}") from exc
     if os.name == "nt":
         arguments = [
-            argument[1:-1]
-            if len(argument) >= 2 and argument[0] == argument[-1] == '"'
-            else argument
+            (
+                argument[1:-1]
+                if len(argument) >= 2 and argument[0] == argument[-1] == '"'
+                else argument
+            )
             for argument in arguments
         ]
     if not arguments or len(arguments) > MAX_COMMAND_ARGUMENTS:
@@ -423,10 +442,43 @@ def _json_round_trip(value: Any, label: str) -> Any:
         raise IsolatedExecutionError(f"{label} must be JSON-serializable") from exc
 
 
+def load_captured_source(module_name: str, module_path: str, source: bytes):
+    """Load caller-authorized bytes without filesystem/bytecode-cache rereads.
+
+    This is not an authorization API. Strict PluginManager callers supply a
+    Security-verified snapshot after Guardian admission; other callers retain
+    responsibility for their own authorization.
+    """
+    spec = importlib.util.spec_from_file_location(module_name, module_path)
+    if spec is None:
+        raise ImportError("unable to create captured module")
+    module = importlib.util.module_from_spec(spec)
+    previous = sys.modules.get(module_name)
+    sys.modules[module_name] = module
+    try:
+        # Plugin evaluation is intentional; admission belongs to the caller.
+        exec(compile(source, module_path, "exec"), module.__dict__)  # noqa: S102
+    except BaseException:
+        if previous is None:
+            sys.modules.pop(module_name, None)
+        else:
+            sys.modules[module_name] = previous
+        raise
+    return module
+
+
 def _load_isolated_callable(spec: IsolatedCallSpec):
-    if spec.module_path:
+    if spec.module_source is not None:
+        if not spec.module_path:
+            raise IsolatedExecutionError("captured source requires a diagnostic path")
+        module = load_captured_source(
+            spec.module_name, spec.module_path, spec.module_source
+        )
+    elif spec.module_path:
         module_path = Path(spec.module_path).resolve()
-        module_spec = importlib.util.spec_from_file_location(spec.module_name, module_path)
+        module_spec = importlib.util.spec_from_file_location(
+            spec.module_name, module_path
+        )
         if module_spec is None or module_spec.loader is None:
             raise ImportError(f"unable to load module from {module_path}")
         module = importlib.util.module_from_spec(module_spec)
@@ -443,7 +495,9 @@ def _load_isolated_callable(spec: IsolatedCallSpec):
     return callable_object
 
 
-def _isolated_worker(connection, spec: IsolatedCallSpec, args_json: str, kwargs_json: str):
+def _isolated_worker(
+    connection, spec: IsolatedCallSpec, args_json: str, kwargs_json: str
+):
     try:
         callable_object = _load_isolated_callable(spec)
         result = callable_object(*json.loads(args_json), **json.loads(kwargs_json))
@@ -513,7 +567,9 @@ def run_isolated(
                 raise TimeBudgetExceeded(f"Execution exceeded {timeout:g}s")
             if memory_limit is not None and psutil is not None:
                 try:
-                    rss_mb = psutil.Process(process.pid).memory_info().rss / (1024 * 1024)
+                    rss_mb = psutil.Process(process.pid).memory_info().rss / (
+                        1024 * 1024
+                    )
                     if rss_mb > memory_limit:
                         process.terminate()
                         process.join(timeout=1)
@@ -532,10 +588,20 @@ def run_isolated(
         try:
             payload = json.loads(parent_connection.recv_bytes())
         except (EOFError, UnicodeError, json.JSONDecodeError) as exc:
-            raise IsolatedExecutionError("isolated worker returned invalid data") from exc
+            raise IsolatedExecutionError(
+                "isolated worker returned invalid data"
+            ) from exc
         if not isinstance(payload, dict) or payload.get("ok") is not True:
-            error_type = payload.get("error_type", "ExecutionError") if isinstance(payload, dict) else "ExecutionError"
-            error = payload.get("error", "unknown worker failure") if isinstance(payload, dict) else "invalid worker response"
+            error_type = (
+                payload.get("error_type", "ExecutionError")
+                if isinstance(payload, dict)
+                else "ExecutionError"
+            )
+            error = (
+                payload.get("error", "unknown worker failure")
+                if isinstance(payload, dict)
+                else "invalid worker response"
+            )
             raise IsolatedExecutionError(f"{error_type}: {error}")
         return payload.get("result")
     finally:

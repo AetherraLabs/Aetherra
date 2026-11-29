@@ -1,5 +1,9 @@
 # Aetherra Runtime File Provenance and Safe Reduction Plan
 
+> Current delivery coordination: [Recovery, Integration and Cleanup Program](RECOVERY_INTEGRATION_AND_CLEANUP_PROGRAM.md)
+> (adopted 2026-11-29). This document remains a technical and historical input; its requirements and receipts are retained.
+> Program milestones do not replace official roadmap stages or expand supervised-alpha authority.
+
 **Status:** proposed baseline and audit contract — no deletion authorized.\
 **Initial inventory source:** `main@64d5d5ccecbf2c445eac80902aad537e34d30ebf` (2026-11-27). **Superseded for execution:**
 PR #380 merged as `b72952bab04527073de50550f94cfef9e0c81da1` and current main is `a47e199b6903e4c6d277272e2434b055b6773fba`.

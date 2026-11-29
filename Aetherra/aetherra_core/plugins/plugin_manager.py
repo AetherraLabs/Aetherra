@@ -17,10 +17,12 @@ import os
 import sys
 import threading
 import time
+import uuid
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
+# Aetherra imports
 from Aetherra.guardian import GuardianStatus, IntentDeclaration, evaluate_intent
 from Aetherra.guardian.containment import active_containments_for_intent
 from Aetherra.guardian.models import ContainmentAction
@@ -29,7 +31,10 @@ from Aetherra.security.audit_ledger import AuditLedgerError, SecurityAuditLedger
 logger = logging.getLogger(__name__)
 
 try:
-    from Aetherra.aetherra_core.system.security_system import append_security_audit_entry
+    # Aetherra imports
+    from Aetherra.aetherra_core.system.security_system import (
+        append_security_audit_entry,
+    )
 except Exception:  # pragma: no cover - fallback when module unavailable
 
     def append_security_audit_entry(
@@ -53,11 +58,11 @@ except Exception:
 
 try:
     # Aetherra imports
-    from Aetherra.security.plugin_signing import verify_plugin_signature
+    from Aetherra.security.plugin_signing import read_verified_plugin_source
 except Exception:
 
-    def verify_plugin_signature(manifest: dict) -> bool:  # type: ignore
-        return True
+    def read_verified_plugin_source(*_args, **_kwargs):  # type: ignore
+        raise RuntimeError("signature_verifier_unavailable")
 
 
 try:
@@ -65,24 +70,20 @@ try:
     from Aetherra.security.sandbox import (
         IsolatedCallSpec,
         IsolatedExecutionError,
+        MemoryBudgetExceeded,
+        TimeBudgetExceeded,
         ensure_memory_budget,
+        load_captured_source,
         run_isolated,
         run_with_timeout,
     )
-    from Aetherra.security.sandbox import (
-        MemoryBudgetExceeded as _SandboxMemoryBudgetExceeded,  # type: ignore
-    )
-    from Aetherra.security.sandbox import (
-        TimeBudgetExceeded as _SandboxTimeBudgetExceeded,  # type: ignore
-    )
-
-    # Bind exception aliases to expected names
-    TimeBudgetExceeded = _SandboxTimeBudgetExceeded  # type: ignore
-    MemoryBudgetExceeded = _SandboxMemoryBudgetExceeded  # type: ignore
 except Exception:
 
     def run_with_timeout(func, args=None, kwargs=None, timeout_sec: float = 5.0):  # type: ignore
         return func(*(args or ()), **(kwargs or {}))
+
+    def load_captured_source(*_args, **_kwargs):  # type: ignore
+        raise RuntimeError("captured_source_loader_unavailable")
 
     IsolatedCallSpec = None  # type: ignore
 
@@ -92,6 +93,20 @@ except Exception:
     def run_isolated(*_args, **_kwargs):  # type: ignore
         raise IsolatedExecutionError("process isolation is unavailable")
 
+    def ensure_memory_budget(max_mb):  # type: ignore
+        return None
+
+    class TimeBudgetExceededError(Exception):  # type: ignore
+        def __init__(self, message: str = "Time budget exceeded"):
+            super().__init__(message)
+
+    class MemoryBudgetExceededError(Exception):  # type: ignore
+        def __init__(self, message: str = "Memory budget exceeded"):
+            super().__init__(message)
+
+    TimeBudgetExceeded = TimeBudgetExceededError
+    MemoryBudgetExceeded = MemoryBudgetExceededError
+
 
 def _is_production_profile() -> bool:
     profile = (os.getenv("AETHERRA_PROFILE", "") or "").strip().lower()
@@ -100,6 +115,7 @@ def _is_production_profile() -> bool:
 
 def _safe_mode_enabled() -> bool:
     try:
+        # Aetherra imports
         from Aetherra.aetherra_core.system.security_system import is_safe_mode_enabled
 
         return is_safe_mode_enabled()
@@ -115,18 +131,10 @@ def _safe_mode_enabled() -> bool:
 def _plugin_signing_strict_enabled() -> bool:
     if os.getenv("AETHERRA_PROD_UNSAFE_ALLOW", "0") == "1":
         return False
-    return os.getenv("AETHERRA_PLUGIN_SIGNING_STRICT", "0") == "1" or _is_production_profile()
-
-    def ensure_memory_budget(max_mb):  # type: ignore
-        return None
-
-    class TimeBudgetExceeded(Exception):  # type: ignore
-        def __init__(self, message: str = "Time budget exceeded"):
-            super().__init__(message)
-
-    class MemoryBudgetExceeded(Exception):  # type: ignore
-        def __init__(self, message: str = "Memory budget exceeded"):
-            super().__init__(message)
+    return (
+        os.getenv("AETHERRA_PLUGIN_SIGNING_STRICT", "0") == "1"
+        or _is_production_profile()
+    )
 
 
 def _get_security_audit_path() -> Optional[Path]:
@@ -139,7 +147,12 @@ def _get_security_audit_path() -> Optional[Path]:
         return Path(workspace_root) / ".aetherra" / "security" / "plugin_audit.jsonl"
 
     try:
-        return Path(__file__).resolve().parents[3] / ".aetherra" / "security" / "plugin_audit.jsonl"
+        return (
+            Path(__file__).resolve().parents[3]
+            / ".aetherra"
+            / "security"
+            / "plugin_audit.jsonl"
+        )
     except Exception:
         return None
 
@@ -217,6 +230,8 @@ class PluginManager:
         self._initialize_analytics()
         # Internal: retain module objects for policy checks/signing
         self._plugin_modules = {}
+        self._verified_sources = {}
+        self._module_registrations = {}
 
     def _initialize_analytics(self):
         """Initialize plugin analytics if available."""
@@ -237,13 +252,19 @@ class PluginManager:
             if extra_context:
                 context.update(extra_context)
             if event == "load_attempt":
-                self.analytics.record_plugin_action(plugin_name, "load_attempt", context)
+                self.analytics.record_plugin_action(
+                    plugin_name, "load_attempt", context
+                )
             elif event == "load_success":
-                self.analytics.record_plugin_action(plugin_name, "load_success", context)
+                self.analytics.record_plugin_action(
+                    plugin_name, "load_success", context
+                )
             elif event == "unload":
                 self.analytics.record_plugin_action(plugin_name, "unload", context)
             elif event == "execute_start":
-                self.analytics.record_plugin_action(plugin_name, "execute_start", context)
+                self.analytics.record_plugin_action(
+                    plugin_name, "execute_start", context
+                )
             elif event == "execute_end":
                 self.analytics.record_plugin_action(plugin_name, "execute_end", context)
             elif event == "load_error":
@@ -281,7 +302,9 @@ class PluginManager:
 
     def load_plugin(self, plugin_name: str, force_reload: bool = False) -> bool:
         """Load a plugin with comprehensive error handling."""
-        if not self._guardian_allows_plugin_load(plugin_name, force_reload=force_reload):
+        if not self._guardian_allows_plugin_load(
+            plugin_name, force_reload=force_reload
+        ):
             return False
 
         try:
@@ -290,28 +313,48 @@ class PluginManager:
             # Analytics tracking
             self.track_plugin_event(plugin_name, "load_attempt")
 
-            # Check if already loaded
+            verified = None
+            if _plugin_signing_strict_enabled():
+                verified = self._verify_plugin_source(
+                    plugin_name,
+                    require_loaded=plugin_name in self.plugins and not force_reload,
+                )
+                if verified is None:
+                    return False
+
             if plugin_name in self.plugins and not force_reload:
                 self.plugin_states[plugin_name] = PluginState.ACTIVE
                 return True
 
-            # Import the plugin module
-            module_path = f"lyrixa.plugins.{plugin_name}"
-            if plugin_name in sys.modules and force_reload:
-                importlib.reload(sys.modules[plugin_name])
-
-            try:
-                module = importlib.import_module(module_path)
-            except ImportError as exc:
-                # Try direct import
-                spec = importlib.util.spec_from_file_location(
-                    plugin_name, os.path.join(self.plugins_dir, f"{plugin_name}.py")
+            self._discard_loaded_plugin(plugin_name)
+            if verified is not None:
+                registration = f"_aetherra_verified_{plugin_name}_{uuid.uuid4().hex}"
+                module = load_captured_source(
+                    registration,
+                    str(verified.path),
+                    verified.source,
                 )
-                if spec and spec.loader:
-                    module = importlib.util.module_from_spec(spec)
-                    spec.loader.exec_module(module)
-                else:
-                    raise ImportError(f"Could not load spec for {plugin_name}") from exc
+                self._module_registrations[plugin_name] = registration
+            else:
+                # Import the plugin module
+                module_path = f"lyrixa.plugins.{plugin_name}"
+                if plugin_name in sys.modules and force_reload:
+                    importlib.reload(sys.modules[plugin_name])
+
+                try:
+                    module = importlib.import_module(module_path)
+                except ImportError as exc:
+                    # Try direct import
+                    spec = importlib.util.spec_from_file_location(
+                        plugin_name, os.path.join(self.plugins_dir, f"{plugin_name}.py")
+                    )
+                    if spec and spec.loader:
+                        module = importlib.util.module_from_spec(spec)
+                        spec.loader.exec_module(module)
+                    else:
+                        raise ImportError(
+                            f"Could not load spec for {plugin_name}"
+                        ) from exc
 
             # Keep module reference for policy checks
             self._plugin_modules[plugin_name] = module
@@ -338,6 +381,18 @@ class PluginManager:
                 self.plugins[plugin_name] = plugin_instance
                 self.plugin_states[plugin_name] = PluginState.ACTIVE
 
+                if verified is not None:
+                    self._verified_sources[plugin_name] = verified
+                    _write_security_audit_entry(
+                        plugin_name,
+                        "plugin_verified",
+                        reason="verified_before_import",
+                        details={
+                            "source_sha256": verified.source_sha256,
+                            "manifest_sha256": verified.manifest_sha256,
+                        },
+                    )
+
                 # Load metadata
                 self._load_plugin_metadata(plugin_name, module)
 
@@ -348,11 +403,12 @@ class PluginManager:
                 self.track_plugin_event(plugin_name, "load_success")
 
                 return True
-            else:
-                self.plugin_states[plugin_name] = PluginState.ERROR
-                return False
+            self._discard_loaded_plugin(plugin_name)
+            self.plugin_states[plugin_name] = PluginState.ERROR
+            return False
 
         except Exception as e:
+            self._discard_loaded_plugin(plugin_name)
             self.plugin_states[plugin_name] = PluginState.ERROR
 
             # Analytics tracking
@@ -361,7 +417,37 @@ class PluginManager:
             print(f"Error loading plugin {plugin_name}: {e}")
             return False
 
-    def _guardian_allows_plugin_load(self, plugin_name: str, *, force_reload: bool = False) -> bool:
+    def _discard_loaded_plugin(self, plugin_name: str) -> None:
+        """Forget rejected code without invoking its cleanup or other hooks."""
+        self.plugins.pop(plugin_name, None)
+        self.plugin_metadata.pop(plugin_name, None)
+        self._verified_sources.pop(plugin_name, None)
+        module = self._plugin_modules.pop(plugin_name, None)
+        # Never inspect rejected code: even module attribute lookup can run hooks.
+        name = self._module_registrations.pop(plugin_name, None)
+        if name is not None and sys.modules.get(name) is module:
+            sys.modules.pop(name, None)
+
+    def _verify_plugin_source(self, plugin_name: str, *, require_loaded: bool = False):
+        try:
+            verified = read_verified_plugin_source(Path(self.plugins_dir), plugin_name)
+            if require_loaded and self._verified_sources.get(plugin_name) != verified:
+                raise ValueError("loaded_artifact_requires_verified_reload")
+            return verified
+        except Exception:
+            self._discard_loaded_plugin(plugin_name)
+            self.plugin_states[plugin_name] = PluginState.DISABLED
+            _write_security_audit_entry(
+                plugin_name,
+                "plugin_denied",
+                reason="signature_verification_failed",
+                details={"strict_signing": True, "phase": "before_import_or_execution"},
+            )
+            return None
+
+    def _guardian_allows_plugin_load(
+        self, plugin_name: str, *, force_reload: bool = False
+    ) -> bool:
         """Authorize a plugin module load before importing untrusted code."""
 
         plugin_file = Path(self.plugins_dir) / f"{plugin_name}.py"
@@ -428,21 +514,22 @@ class PluginManager:
         self.plugin_metadata[plugin_name] = metadata
 
     def unload_plugin(self, plugin_name: str) -> bool:
-        """Unload a plugin safely."""
+        """Remove a plugin from the registry; cleanup failure is audited separately."""
         try:
             if plugin_name not in self.plugins:
                 return False
 
             # Call cleanup if available
-            plugin = self.plugins[plugin_name]
-            if hasattr(plugin, "cleanup"):
-                plugin.cleanup()
+            if _plugin_signing_strict_enabled():
+                self._execute_plugin_call(plugin_name, "cleanup")
+            else:
+                plugin = self.plugins[plugin_name]
+                if hasattr(plugin, "cleanup"):
+                    plugin.cleanup()
 
             # Remove from plugins
-            del self.plugins[plugin_name]
+            self._discard_loaded_plugin(plugin_name)
             self.plugin_states[plugin_name] = PluginState.INACTIVE
-            if plugin_name in self._plugin_modules:
-                del self._plugin_modules[plugin_name]
 
             # Trigger unloaded event
             self._trigger_event("plugin_unloaded", plugin_name)
@@ -458,6 +545,12 @@ class PluginManager:
 
     def execute_plugin(self, plugin_name: str, *args, **kwargs) -> Any:
         """Execute a plugin with policy, quotas, signing checks, and analytics."""
+        return self._execute_plugin_call(plugin_name, None, *args, **kwargs)
+
+    def _execute_plugin_call(
+        self, plugin_name: str, entry_point: Optional[str], *args, **kwargs
+    ) -> Any:
+        """Share execution admission across execute, chain and strict cleanup."""
         intent = IntentDeclaration(
             requester=f"plugin:{plugin_name}",
             subsystem="plugin_manager",
@@ -467,12 +560,12 @@ class PluginManager:
             capabilities=("execute",),
             reversible=False,
             evidence=(f"plugin:{plugin_name}",),
-            metadata={"plugin_name": plugin_name},
+            metadata={
+                "plugin_name": plugin_name,
+                "entry_point": entry_point or "default",
+            },
         )
         if self._apply_plugin_containment(plugin_name, intent):
-            return None
-
-        if plugin_name not in self.plugins and not self.load_plugin(plugin_name):
             return None
 
         try:
@@ -481,7 +574,10 @@ class PluginManager:
                     plugin_name,
                     "plugin_denied",
                     reason="safe_mode",
-                    details={"requester": f"plugin:{plugin_name}", "capability": "execute"},
+                    details={
+                        "requester": f"plugin:{plugin_name}",
+                        "capability": "execute",
+                    },
                 )
                 print(f"Safe mode denied execution for plugin: {plugin_name}")
                 return None
@@ -510,31 +606,15 @@ class PluginManager:
                 )
                 return None
 
+            if plugin_name not in self.plugins and not self.load_plugin(plugin_name):
+                return None
+            verified = None
+            if _plugin_signing_strict_enabled():
+                verified = self._verify_plugin_source(plugin_name, require_loaded=True)
+                if verified is None:
+                    return None
             plugin = self.plugins[plugin_name]
             module = self._plugin_modules.get(plugin_name)
-
-            # Optional: signing strict mode
-            if _plugin_signing_strict_enabled():
-                try:
-                    manifest = getattr(module, "MANIFEST", None) if module else None
-                    if manifest and not verify_plugin_signature(manifest):
-                        _write_security_audit_entry(
-                            plugin_name,
-                            "plugin_denied",
-                            reason="signature_verification_failed",
-                            details={"strict_signing": True},
-                        )
-                        print(f"Signing verification failed for plugin: {plugin_name}")
-                        return None
-                except Exception as exc:
-                    _write_security_audit_entry(
-                        plugin_name,
-                        "plugin_denied",
-                        reason="signature_check_failed",
-                        details={"strict_signing": True, "error": str(exc)},
-                    )
-                    print(f"Signing check failed for plugin: {plugin_name}")
-                    return None
 
             # Analytics tracking - start
             start_time = time.time()
@@ -542,7 +622,9 @@ class PluginManager:
 
             # Quotas
             try:
-                max_runtime = float(os.environ.get("AETHERRA_PLUGIN_MAX_RUNTIME_SEC", "5"))
+                max_runtime = float(
+                    os.environ.get("AETHERRA_PLUGIN_MAX_RUNTIME_SEC", "5")
+                )
             except Exception:
                 max_runtime = 5.0
             max_mb = None
@@ -552,27 +634,36 @@ class PluginManager:
             except Exception:
                 max_mb = None
 
-            def _call():
-                if hasattr(plugin, "execute"):
-                    return plugin.execute(*args, **kwargs)
-                elif hasattr(plugin, "main"):
-                    return plugin.main(*args, **kwargs)
-                else:
-                    return None
+            not_called = object()
 
-            isolation_mode = os.environ.get(
-                "AETHERRA_PLUGIN_ISOLATION",
-                "process" if _is_production_profile() else "thread",
-            ).strip().lower()
+            def _call():
+                callable_name = entry_point or (
+                    "execute" if hasattr(plugin, "execute") else "main"
+                )
+                target = getattr(plugin, callable_name, None)
+                return target(*args, **kwargs) if callable(target) else not_called
+
+            isolation_mode = (
+                os.environ.get(
+                    "AETHERRA_PLUGIN_ISOLATION",
+                    "process" if _is_production_profile() else "thread",
+                )
+                .strip()
+                .lower()
+            )
+            if entry_point == "cleanup":
+                # Cleanup owns resources on the original instance. Admission and
+                # strict evidence checks above still apply; retain that instance.
+                isolation_mode = "thread"
             if isolation_mode == "process":
                 if IsolatedCallSpec is None or module is None:
                     raise IsolatedExecutionError(
                         "plugin cannot be reconstructed in an isolated worker"
                     )
-                callable_name = "execute" if hasattr(plugin, "execute") else "main"
-                class_name = (
-                    plugin.__class__.__name__ if plugin is not module else None
+                callable_name = entry_point or (
+                    "execute" if hasattr(plugin, "execute") else "main"
                 )
+                class_name = plugin.__class__.__name__ if plugin is not module else None
                 module_name = str(getattr(module, "__name__", plugin_name))
                 module_path = getattr(module, "__file__", None)
                 result = run_isolated(
@@ -581,6 +672,7 @@ class PluginManager:
                         module_path=str(module_path) if module_path else None,
                         class_name=class_name,
                         callable_name=callable_name,
+                        module_source=verified.source if verified is not None else None,
                     ),
                     args=args,
                     kwargs=kwargs,
@@ -594,6 +686,9 @@ class PluginManager:
                 raise IsolatedExecutionError(
                     f"unsupported plugin isolation mode: {isolation_mode}"
                 )
+
+            if result is not_called:
+                return None
 
             _write_security_audit_entry(
                 plugin_name,
@@ -655,10 +750,9 @@ class PluginManager:
             action = containment.get("action")
             containment_id = containment.get("containment_id")
             if action == ContainmentAction.DISABLE_PLUGIN:
-                if plugin_name in self.plugins:
-                    self.unload_plugin(plugin_name)
+                # Containment must not invoke the code it is disabling.
+                self._discard_loaded_plugin(plugin_name)
                 self.plugin_states[plugin_name] = PluginState.DISABLED
-                self._plugin_modules.pop(plugin_name, None)
                 _write_security_audit_entry(
                     plugin_name,
                     "plugin_contained",
@@ -685,11 +779,12 @@ class PluginManager:
         """Execute a chain of plugins based on the user message."""
         try:
             # Example logic: iterate through plugins and execute matching ones
-            for _plugin_name, plugin in self.plugins.items():
-                if hasattr(plugin, "process_message"):
-                    response = plugin.process_message(user_message)
-                    if response:
-                        return response
+            for plugin_name in list(self.plugins):
+                response = self._execute_plugin_call(
+                    plugin_name, "process_message", user_message
+                )
+                if response:
+                    return response
 
             # Fallback if no plugin processes the message
             return "No plugin could process the message."
@@ -724,9 +819,11 @@ class PluginManager:
 
     def reload_plugin(self, plugin_name: str) -> bool:
         """Reload a plugin completely."""
-        if plugin_name in self.plugins:
+        if not _plugin_signing_strict_enabled() and plugin_name in self.plugins:
             self.unload_plugin(plugin_name)
 
+        # Strict reload verifies the replacement before discarding the old code;
+        # it never calls potentially revoked cleanup hooks.
         return self.load_plugin(plugin_name, force_reload=True)
 
     def enable_auto_reload(self, check_interval: int = 5):
