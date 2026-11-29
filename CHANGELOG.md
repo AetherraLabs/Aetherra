@@ -1,6 +1,14 @@
 # CHANGELOG
 
 
+## v0.5.0-beta.32 (2026-11-29)
+
+### Bug Fixes
+
+- **security**: Authorize each network redirect hop
+  ([`634d118`](https://github.com/AetherraLabs/Aetherra/commit/634d118479ff4e4cc5a1a04d4271daed7ae78ec3))
+
+
 ## v0.5.0-beta.31 (2026-11-29)
 
 ### Bug Fixes
