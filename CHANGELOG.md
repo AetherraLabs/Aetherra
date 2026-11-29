@@ -1,6 +1,17 @@
 # CHANGELOG
 
 
+## v0.5.0-beta.29 (2026-11-29)
+
+### Bug Fixes
+
+- **selfinc**: Reject noncanonical revoked public keys
+  ([`a3ede1b`](https://github.com/AetherraLabs/Aetherra/commit/a3ede1b3e2641dd56ec413007a26c09c26315524))
+
+- **selfinc**: Require current artifact evidence before integration
+  ([`cec34fd`](https://github.com/AetherraLabs/Aetherra/commit/cec34fde72e4776f7cfb42e392c11a488fc3e021))
+
+
 ## v0.5.0-beta.28 (2026-11-29)
 
 ### Bug Fixes
