@@ -204,7 +204,14 @@ Implemented behavior:
 
 - Dynamic network policy path support.
 - Domain allow/deny policy enforcement.
-- Safe HTTP wrappers for outbound requests.
+- Shared HTTP wrappers authorize each prepared redirect destination and actual method
+  through network policy and Guardian, with a five-redirect bound.
+- Cross-origin private requests and HTTPS downgrades are denied. Malformed present
+  policy fails closed. Connections are direct (no ambient proxy or `.netrc`);
+  configured CA bundles remain supported and TLS verification stays enabled.
+- See the [A2 contract and verification limits](NETWORK_REDIRECT_AUTHORIZATION_CONTRACT.md)
+  for method/body handling, cleanup and timeout semantics. This is hostname policy,
+  not DNS/IP pinning or an operating-system egress firewall.
 - Federation peer management requires control authorization.
 - Peer URLs are validated.
 - Sync/announce behavior is disabled unless `AETHERRA_FEDERATION_ENABLED=1`.

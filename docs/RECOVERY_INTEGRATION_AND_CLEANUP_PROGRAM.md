@@ -2,6 +2,7 @@
 
 Adopted: **2026-11-29**. Status: **active engineering program**.
 First focused plugin correction verified locally and under review; not yet merged.
+A2 per-hop redirect authorization is implemented, independently reviewed and locally verified; CI, publication and clean-main verification remain pending.
 Owner: Aetherra runtime, Security/Guardian, Memory, interface, release and architecture maintainers.
 
 This is the canonical coordination program for the approved recovery, evidence-integrity, integration and safe-reduction
@@ -157,7 +158,7 @@ changes only through a separate readiness review, not a successful test rerun or
 | Lane | First PR-sized task | Boundary |
 | --- | --- | --- |
 | Security | A1 pre-import manifest/signature verification | Active first implementation; separate from Trainer and agent work |
-| Network Security | Per-hop redirect/destination authorization, including DNS behavior | Separate focused reproduction/design; no broad network bypass |
+| Network Security | [A2 redirect authorization contract](NETWORK_REDIRECT_AUTHORIZATION_CONTRACT.md) | GET/302 and POST/307 baseline retained; local per-hop correction reviewed and verified; CI/merged-main pending, DNS limits explicit |
 | Execution Integrity | Reconcile, review and verify Trainer's truthful unsupported state | Preserve all 18 pending files; merge/publication requires its own reviewed evidence |
 | Execution Integrity | Canonical agent completion and queue-admission receipts | Separate from Trainer/security patches; real executor receipts or explicit unsupported |
 | Architecture | Read-only file inventory and dependency tracing | Parallel and non-destructive; do not authorize cleanup from inventory absence |
@@ -184,7 +185,7 @@ record/issue reconciliation is still outstanding, and must occur before that del
 
 | Audit ID | Finding / evidence class | Primary milestone and owner | Planned disposition | Permanent record / GitHub mapping |
 | --- | --- | --- | --- | --- |
-| AUD-A01 | Redirects bypass destination network policy (defect: reproduced) | A — Security/Network | Fix per-hop destination enforcement | Not yet mapped; deduplicate against the register and GitHub before publication |
+| AUD-A01 | Redirects bypass destination network policy (defect: reproduced) | A — Security/Network | Local per-hop correction; publication and merged-main verification pending | [DEV-NET-001](DEVELOPMENT_ISSUES.md#dev-net-001--network-redirect-authorization); retained merged-main failure and [A2 contract](NETWORK_REDIRECT_AUTHORIZATION_CONTRACT.md); no duplicate GitHub issue created |
 | AUD-A02 | Effective isolation and profile guarantees need qualification (design decision) | A — Security/Runtime | Decide and document effective profile/isolation contract | Not yet mapped; deduplicate against the register and GitHub before publication |
 | AUD-A03 | Approval actor is not an authenticated principal (design decision) | A — Guardian/Hub | Retain explicit single-operator limitation; decide principal binding before shared-account use | Not yet mapped; deduplicate against the register and GitHub before publication |
 | AUD-A04 | Advice-only correction can be counted as fixed (defect: source-confirmed) | C — Homeostasis | Fix advice-only correction accounting | Not yet mapped; deduplicate against the register and GitHub before publication |

@@ -3,18 +3,23 @@
 
 # Standard library imports
 import json
-from dataclasses import dataclass
 
 # Third party imports
 import pytest
+import requests
 
 # Aetherra imports
 import Aetherra.security.net_policy as net_policy
 
 
-@dataclass
-class _Response:
-    status_code: int = 200
+def _response(request):
+    response = requests.Response()
+    response.status_code = 200
+    response._content = b"ok"
+    response._content_consumed = True
+    response.request = request
+    response.url = request.url
+    return response
 
 
 def write_net_policy(allow=None, deny=None):
@@ -53,13 +58,19 @@ def test_strict_blocks_unknown(monkeypatch):
 def test_deny_list_blocks(monkeypatch):
     monkeypatch.setenv("AETHERRA_NET_STRICT", "0")
     write_net_policy(allow=["example.com"], deny=["blocked.example"])
-    assert net_policy.is_domain_allowed("https://blocked.example/path", "unit:test") is False
+    assert (
+        net_policy.is_domain_allowed("https://blocked.example/path", "unit:test")
+        is False
+    )
 
 
 def test_allow_list_permits(monkeypatch):
     monkeypatch.setenv("AETHERRA_NET_STRICT", "1")
     write_net_policy(allow=["api.service.local"], deny=[])
-    assert net_policy.is_domain_allowed("https://api.service.local/v1", "unit:test") is True
+    assert (
+        net_policy.is_domain_allowed("https://api.service.local/v1", "unit:test")
+        is True
+    )
 
 
 def test_http_post_writes_guardian_audit(monkeypatch, tmp_path):
@@ -68,11 +79,11 @@ def test_http_post_writes_guardian_audit(monkeypatch, tmp_path):
     write_net_policy(allow=["api.service.local"], deny=[])
     calls = []
 
-    def _post(url, json, timeout, headers):
-        calls.append({"url": url, "json": json, "timeout": timeout, "headers": headers})
-        return _Response()
+    def _post(_adapter, request, **kwargs):
+        calls.append(request)
+        return _response(request)
 
-    monkeypatch.setattr(net_policy.requests, "post", _post)
+    monkeypatch.setattr(requests.adapters.HTTPAdapter, "send", _post)
 
     response = net_policy.http_post(
         "https://api.service.local/v1/hook",
@@ -86,8 +97,10 @@ def test_http_post_writes_guardian_audit(monkeypatch, tmp_path):
         if line.strip()
     ]
 
-    assert isinstance(response, _Response)
-    assert calls
+    assert isinstance(response, requests.Response)
+    assert len(calls) == 1
+    assert calls[0].method == "POST"
+    assert json.loads(calls[0].body) == {"ok": True}
     assert entries[-1]["event_type"] == "guardian_decision"
     assert entries[-1]["details"]["intent"]["action"] == "network.request"
     assert entries[-1]["details"]["intent"]["target"] == "network:api.service.local"
@@ -102,12 +115,12 @@ def test_http_get_blocked_by_guardian_missing_capability(monkeypatch, tmp_path):
     write_net_policy(allow=["api.service.local"], deny=[])
     called = False
 
-    def _get(url, timeout, headers):
+    def _get(_adapter, request, **kwargs):
         nonlocal called
         called = True
-        return _Response()
+        return _response(request)
 
-    monkeypatch.setattr(net_policy.requests, "get", _get)
+    monkeypatch.setattr(requests.adapters.HTTPAdapter, "send", _get)
 
     response = net_policy.http_get(
         "https://api.service.local/private",
@@ -124,9 +137,9 @@ def test_guardian_network_audit_omits_payload_headers_and_query(monkeypatch, tmp
     write_net_policy(allow=["api.service.local"], deny=[])
 
     monkeypatch.setattr(
-        net_policy.requests,
-        "post",
-        lambda url, json, timeout, headers: _Response(),
+        requests.adapters.HTTPAdapter,
+        "send",
+        lambda _adapter, request, **kwargs: _response(request),
     )
 
     response = net_policy.http_post(
@@ -138,7 +151,7 @@ def test_guardian_network_audit_omits_payload_headers_and_query(monkeypatch, tmp
     audit_path = tmp_path / ".aetherra" / "security" / "audit.jsonl"
     ledger_text = audit_path.read_text(encoding="utf-8")
 
-    assert isinstance(response, _Response)
+    assert isinstance(response, requests.Response)
     assert "payload-secret" not in ledger_text
     assert "header-secret" not in ledger_text
     assert "query-secret" not in ledger_text

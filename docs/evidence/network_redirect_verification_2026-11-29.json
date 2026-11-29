@@ -1,0 +1,1059 @@
+{
+  "schema": 1,
+  "date": "2026-11-29",
+  "status": "local implementation verified; uncommitted, CI/publication and merged-main verification pending",
+  "program": "../RECOVERY_INTEGRATION_AND_CLEANUP_PROGRAM.md",
+  "contract": "../NETWORK_REDIRECT_AUTHORIZATION_CONTRACT.md",
+  "issue": "DEV-NET-001",
+  "audit_id": "AUD-A01",
+  "base": "600ba4ecfb0ee7526910351f6f6443c9f26ce5de",
+  "branch": "codex/security-redirect-contract",
+  "baseline": "network_redirect_baseline_2026-11-29.json",
+  "acceptance_trace": [
+    {
+      "case": "GET302",
+      "source_hits": 1,
+      "denied_destination_hits": 0,
+      "result": null,
+      "evidence": "test_denied_redirect_never_reaches_destination[GET-302] real loopback assertions"
+    },
+    {
+      "case": "POST307",
+      "source_hits": 1,
+      "denied_destination_hits": 0,
+      "result": null,
+      "evidence": "test_denied_redirect_never_reaches_destination[POST-307] real loopback assertions; private cross-origin chain is denied before further authorization/send"
+    }
+  ],
+  "environment": {
+    "platform": "Windows",
+    "python": "3.13.7",
+    "requests": "2.34.2",
+    "network": "synthetic loopback for acceptance; adapter replaced only for TLS/clock/errors",
+    "authority": "A2 regression fixtures use real policy, enforcing Guardian, capabilities, approval and containment; existing full-suite cases retain their own configured modes",
+    "generation": "offline deterministic test-only responder; cached local MiniLM for continuity",
+    "release_signing": "synthetic disposable keys in tests; no production signing key accessed"
+  },
+  "source_sha256": {
+    "Aetherra/security/net_policy.py": "ea91368854189137e6e95aef630bfaf881edc3a0d3ab8cb8d79a0d1507722d9b",
+    "tests/unit/test_net_policy.py": "543d0e0c7fc2230a5ecafc4371b40ec02a64544dc4d2ad47816f57e2f471c73c",
+    "tests/unit/test_network_redirect_authorization.py": "932645667943936a6f25beac4fcbab448b8c0510d77c645cd0bc297290198d50"
+  },
+  "source_stages": {
+    "initial_red": {
+      "source_sha256": "cf59dfc7239c8674ae09768398f66dd12c416b4fd43eccf276d930273200999e",
+      "tests_sha256": "c9ccf7dabe9372be3f9c31b70300b4e0c736c1810ea687b81924c9490dde6eb5",
+      "result": "34 failed, 7 passed in 171.04s"
+    },
+    "first_implementation": {
+      "Aetherra/security/net_policy.py": "9cafcacc3aa5bc6c6c99869c6efc6983dbcbb7b876675d365d3e75a7073bf645",
+      "tests/unit/test_network_redirect_authorization.py": "d85c253d3a65a8611b618d36d6023108a08ab944f8e39d09b9adb1632815c09d"
+    },
+    "review_green_and_expanded_focused": {
+      "Aetherra/security/net_policy.py": "88d77ef8e4ca2c5eb690a5f5af3c6889ef6cd6413597ffce1dfcdcfc07457810",
+      "tests/unit/test_net_policy.py": "543d0e0c7fc2230a5ecafc4371b40ec02a64544dc4d2ad47816f57e2f471c73c",
+      "tests/unit/test_network_redirect_authorization.py": "3dc287539e2d844ccee3089e2f78c737ad25c29e16f1cdbb00e7d4c5c24c13c8"
+    },
+    "first_full_and_capabilities_continuity": {
+      "Aetherra/security/net_policy.py": "ea91368854189137e6e95aef630bfaf881edc3a0d3ab8cb8d79a0d1507722d9b",
+      "tests/unit/test_net_policy.py": "543d0e0c7fc2230a5ecafc4371b40ec02a64544dc4d2ad47816f57e2f471c73c",
+      "tests/unit/test_network_redirect_authorization.py": "a15f17af66f98724b00587cd6a2e55e4a57d2d011c6dcb27f103079373728837"
+    },
+    "final_source_note": "Final full suite uses audit-scoped source hashes; only test requester attribution changed after first full run. Expanded focused tests loaded the reviewed source before final style cleanup (error-class suffix, explicit content-read assignment, equivalent validated suffix loop, import headings, separated assertions); no authority change."
+  },
+  "unchanged_controls_sha256": {
+    ".github/workflows/ci.yml": "e4ba03cd621d25dc12ff495691a4436617fc2ac83d6f14493207a9d8adf8832e",
+    ".github/workflows/ci_quality_gates.yml": "c85cd6db48b9edbc1aafacc8f5121d5079158c4c9a29b9167793aef5211365f1",
+    ".github/workflows/release.yml": "2b729b0f32049b9dc3605f3cd9fa162922c32a09077f084da5826924a3049350",
+    ".github/workflows/release-artifacts.yml": "816225ffd5d4baa1b953147f75bfab92bae62b01109f60ee571c37532123117c",
+    ".github/workflows/publish_release.yml": "d0652fa396e5eccb1047b61f7a219dccbc76a2aa95f1e8ac1780d59a19947496",
+    "tools/sign_release_manifest.py": "ec5d501983a4995c7d44f3f73254fe9058ce45d0351e1253b3606711b8f34c78",
+    "tools/verify_release_manifest.py": "5911b9561521646a92bac589a9403f5a88b948e5878e685b60e083efb4065393",
+    "tools/ci_capabilities_diagnostics.py": "66e2db763600b754f24e030e4c03f7ebef6f701d0cd8ce85cbf53455f33cee7f",
+    "docs/MASTER_ROADMAP.md": "2ceba6730fd19467fa40f9ae288d7e521ed405aaee0b6310e50af3485e251399",
+    "docs/ALPHA_READINESS_DECISION.md": "6ce0f14f311ceb330e265da6d2ca9316986708839a73b3f5d3f3a51be3efd36b"
+  },
+  "negative_evidence": {
+    "baseline": "GET302 and POST307 each reached explicitly denied destination once; original failing receipts retained",
+    "a2-red": "34 failed, 7 passed before implementation",
+    "a2-red-transport": "13 failed, 1 passed before implementation",
+    "a2-green": "53 passed, 2 failed: hop fixture hit real 10s allowance on Windows localhost; TLS test inherited ambient CA bundle. Corrected fixture timeout to 30s only for hop-bound assertion and isolated CA environment; production timeout unchanged.",
+    "a2-red-cleanup": "5 failed, 2 passed: interrupted body/location handling and close errors. One RuntimeError/location assertion incorrectly observed raw.close on already-consumed content; corrected fixture observes Response.close. Four remaining failures represented actual missing cleanup/exception handling.",
+    "a2-review-red": "7 failures reproduced Unicode deny/allow mismatch and explicit-cookie rotation/replay; all seven passed after correction",
+    "a2-quality": "edited-file violations fixed with root configuration; no baseline or global ignores changed"
+  },
+  "checks": [
+    {
+      "label": "a2-audit-scope-green",
+      "exit_code": 0,
+      "seconds": 109.07,
+      "timed_out": false,
+      "survivors": [],
+      "summary": "69 passed in 107.62s (0:01:47)",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-o",
+        "addopts=",
+        "tests/unit/test_network_redirect_authorization.py",
+        "-o",
+        "cache_dir=D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-audit-scope-green\\cache",
+        "--basetemp",
+        "D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-audit-scope-green\\pytest-tmp",
+        "--junitxml=D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-audit-scope-green\\junit.xml"
+      ],
+      "receipt_sha256": "1b78bec939a6807f5fabc7ccf969a2153b5bb1a1ffb126c3d077edfd4fa9045f",
+      "log_sha256": "5bda911e0747abf73cb1196612ec0e0e18829134125965bef6d1947b1d00bc63",
+      "local_receipt": "D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-audit-scope-green\\receipt.json"
+    },
+    {
+      "label": "a2-audit-scope-red",
+      "exit_code": 1,
+      "seconds": 23.27,
+      "timed_out": false,
+      "survivors": [],
+      "summary": "6 failed, 63 deselected in 21.87s",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-o",
+        "addopts=",
+        "tests/unit/test_network_redirect_authorization.py",
+        "-k",
+        "same_origin_post_redirect or url_normalization",
+        "-o",
+        "cache_dir=D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-audit-scope-red\\cache",
+        "--basetemp",
+        "D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-audit-scope-red\\pytest-tmp",
+        "--junitxml=D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-audit-scope-red\\junit.xml"
+      ],
+      "receipt_sha256": "684b9cd0b6f66e84b9398cc9936fe328eba029daf488d7a8a9495a47c7f1d64e",
+      "log_sha256": "3523ad5b1190cfd9e39e3559394e60e76176986a9ce0befbee4f504110eca5c9",
+      "local_receipt": "D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-audit-scope-red\\receipt.json"
+    },
+    {
+      "label": "a2-capabilities",
+      "exit_code": 0,
+      "seconds": 189.88,
+      "timed_out": false,
+      "survivors": [],
+      "summary": "170 passed, 5 skipped in 182.77s (0:03:02)",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "-m",
+        "tools.ci_capabilities_diagnostics",
+        "--output",
+        "../a2-capabilities-diagnostics",
+        "--",
+        "tests/capabilities",
+        "-q",
+        "-o",
+        "addopts=",
+        "-o",
+        "cache_dir=../a2-capabilities-cache",
+        "--basetemp",
+        "../a2-capabilities-pytest",
+        "--junitxml=../a2-capabilities-junit.xml"
+      ],
+      "receipt_sha256": "d95e42813c983e05ac844554c3cc298b5df6bcd70fe67e16d94f4b93bdd1624f",
+      "log_sha256": "9ed0d6690f0c9fc283ac1155ba58e234edc8a0d082e384beb898420904eac663",
+      "local_receipt": "D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-capabilities\\receipt.json"
+    },
+    {
+      "label": "a2-continuity",
+      "exit_code": 0,
+      "seconds": 207.38,
+      "timed_out": false,
+      "survivors": [],
+      "summary": "3 passed in 206.05s (0:03:26)",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-o",
+        "addopts=",
+        "tests/acceptance/test_personal_continuity.py",
+        "-o",
+        "cache_dir=D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-continuity\\cache",
+        "--basetemp",
+        "D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-continuity\\pytest-tmp",
+        "--junitxml=D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-continuity\\junit.xml"
+      ],
+      "receipt_sha256": "85168780522466090a89a10fa52def40f122601c583bf159ca3e51481f93e8f7",
+      "log_sha256": "8d7f0004f8beaa0c5268e6e24ab6e138bf0622b7d97588e4e8f96c06bc9bb1fd",
+      "local_receipt": "D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-continuity\\receipt.json"
+    },
+    {
+      "label": "a2-doc-architecture",
+      "exit_code": 0,
+      "seconds": 0.56,
+      "timed_out": false,
+      "survivors": [],
+      "summary": "All required documents present ✅",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "-m",
+        "tools.verify_docs_architecture",
+        "--strict",
+        "--output",
+        "../a2-doc-architecture.json"
+      ],
+      "receipt_sha256": "aff52d01bc107e03f6302527ef728b7afaba1e8eaf0bfac85fc48a174ab1f3aa",
+      "log_sha256": "d1e83edd5d36a772c2904631fe5b325cf3884dda1695b327a96c50266f7c562e",
+      "local_receipt": "D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-doc-architecture\\receipt.json"
+    },
+    {
+      "label": "a2-doc-architecture-final",
+      "exit_code": 0,
+      "seconds": 0.55,
+      "timed_out": false,
+      "survivors": [],
+      "summary": "All required documents present ✅",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "-m",
+        "tools.verify_docs_architecture",
+        "--strict",
+        "--output",
+        "../a2-doc-architecture-final.json"
+      ],
+      "receipt_sha256": "8e7f84cdec8549307134df6579c174aafe9772c216f716354bfe9f8c95240772",
+      "log_sha256": "6db377238e4366ff601424631f1a28c2d63564394d4f9bb77674ce1451cb815f",
+      "local_receipt": "D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-doc-architecture-final\\receipt.json"
+    },
+    {
+      "label": "a2-doc-consistency",
+      "exit_code": 0,
+      "seconds": 6.31,
+      "timed_out": false,
+      "survivors": [],
+      "summary": "All required consciousness metrics documented.",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "-m",
+        "tools.verify_docs_consistency"
+      ],
+      "receipt_sha256": "df49250d1b4509a42bdac8a5e40304abe0d84a802545af0924f8d454b241dab0",
+      "log_sha256": "da0b7d7674289ea46414fb3c34b2c84c056713c631e1edb3f634868c332a5602",
+      "local_receipt": "D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-doc-consistency\\receipt.json"
+    },
+    {
+      "label": "a2-doc-consistency-final",
+      "exit_code": 0,
+      "seconds": 4.65,
+      "timed_out": false,
+      "survivors": [],
+      "summary": "All required consciousness metrics documented.",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "-c",
+        "from pathlib import Path; from tools import verify_docs_consistency as v; v.REPORT=Path(\"../a2-doc-consistency-final.md\"); raise SystemExit(v.main())"
+      ],
+      "receipt_sha256": "30252e4f52093b690c573fd38570d4ec3d32231d1591282d1565a21900db2aca",
+      "log_sha256": "da0b7d7674289ea46414fb3c34b2c84c056713c631e1edb3f634868c332a5602",
+      "local_receipt": "D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-doc-consistency-final\\receipt.json"
+    },
+    {
+      "label": "a2-focused",
+      "exit_code": 0,
+      "seconds": 141.11,
+      "timed_out": false,
+      "survivors": [],
+      "summary": "189 passed in 139.85s (0:02:19)",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-o",
+        "addopts=",
+        "tests/unit/test_network_redirect_authorization.py",
+        "tests/unit/test_net_policy.py",
+        "tests/unit/test_sdk_egress.py",
+        "tests/unit/test_federation_manager.py",
+        "tests/unit/test_federation_persistence.py",
+        "tests/integration/test_webhook_manager_security.py",
+        "tests/unit/test_guardian_approval.py",
+        "tests/unit/test_guardian_containment.py",
+        "tests/unit/test_guardian_preauthorization.py",
+        "-o",
+        "cache_dir=D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-focused\\cache",
+        "--basetemp",
+        "D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-focused\\pytest-tmp",
+        "--junitxml=D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-focused\\junit.xml"
+      ],
+      "receipt_sha256": "c9a9f6617df7e494c2b653530c46b9e9000626f9ad535c29c70d21adc43c1e66",
+      "log_sha256": "7e6418081efd456a2a3b8f86d798d5f71041e06441681181ce2059d19a2989d4",
+      "local_receipt": "D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-focused\\receipt.json"
+    },
+    {
+      "label": "a2-focused-final",
+      "exit_code": 0,
+      "seconds": 157.53,
+      "timed_out": false,
+      "survivors": [],
+      "summary": "255 passed in 155.51s (0:02:35)",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-o",
+        "addopts=",
+        "tests/unit/test_network_redirect_authorization.py",
+        "tests/unit/test_net_policy.py",
+        "tests/unit/test_sdk_egress.py",
+        "tests/unit/test_federation_manager.py",
+        "tests/unit/test_federation_persistence.py",
+        "tests/integration/test_webhook_manager_security.py",
+        "tests/unit/test_guardian_approval.py",
+        "tests/unit/test_guardian_containment.py",
+        "tests/unit/test_guardian_preauthorization.py",
+        "tests/unit/test_plugin_preimport_verification.py",
+        "tests/unit/test_prod_security_defaults.py",
+        "tests/tools/test_release_signing.py",
+        "-o",
+        "cache_dir=D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-focused-final\\cache",
+        "--basetemp",
+        "D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-focused-final\\pytest-tmp",
+        "--junitxml=D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-focused-final\\junit.xml"
+      ],
+      "receipt_sha256": "36ea1a6115cb06018b8abdbed7b72212a6dba333be9cbb04dbfaa8adacea3304",
+      "log_sha256": "11d46cc2649d8d2bcefa91a80e3bbd04c6f883202bb3ca47eb8ac0095fde4942",
+      "local_receipt": "D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-focused-final\\receipt.json"
+    },
+    {
+      "label": "a2-green",
+      "exit_code": 1,
+      "seconds": 106.17,
+      "timed_out": false,
+      "survivors": [],
+      "summary": "2 failed, 53 passed in 105.19s (0:01:45)",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-o",
+        "addopts=",
+        "tests/unit/test_network_redirect_authorization.py",
+        "-o",
+        "cache_dir=D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-green\\cache",
+        "--basetemp",
+        "D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-green\\pytest-tmp",
+        "--junitxml=D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-green\\junit.xml"
+      ],
+      "receipt_sha256": "65101509cc18f8d0a8762f1f88bdef51a62f911cf4b586cc71445c2959937a32",
+      "log_sha256": "ecdcb37e615cfda6e2a686b7597d090d0c6c23171583358fd56ad3abd08a0c64",
+      "local_receipt": "D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-green\\receipt.json"
+    },
+    {
+      "label": "a2-green-cleanup",
+      "exit_code": 0,
+      "seconds": 2.1,
+      "timed_out": false,
+      "survivors": [],
+      "summary": "14 passed, 55 deselected in 1.22s",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-o",
+        "addopts=",
+        "tests/unit/test_net_policy.py",
+        "tests/unit/test_network_redirect_authorization.py",
+        "-k",
+        "interrupted_response or cleanup_failure or explicit_ca_bundle or test_net_policy",
+        "-o",
+        "cache_dir=D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-green-cleanup\\cache",
+        "--basetemp",
+        "D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-green-cleanup\\pytest-tmp",
+        "--junitxml=D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-green-cleanup\\junit.xml"
+      ],
+      "receipt_sha256": "a41d78fb8d1650f7c7af4585e30fc5929cd10edba50160408e2272877a8db8a6",
+      "log_sha256": "0e04521c3f67bc7113157049a427850db1ef656422d552a16cb948cd1fa152c4",
+      "local_receipt": "D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-green-cleanup\\receipt.json"
+    },
+    {
+      "label": "a2-quality",
+      "exit_code": 1,
+      "seconds": 132.46,
+      "timed_out": false,
+      "survivors": [],
+      "summary": "Python quality: 2 new/edited violations; 938 unchanged legacy files; 94 resolved.",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "-m",
+        "tools.python_quality"
+      ],
+      "receipt_sha256": "83cfadd4951b6fc093e6ffa864d9babd41fff94bae24bedf7f04b215521e1dca",
+      "log_sha256": "a3925599811ab6fdfc765a14555eaf5b4c64b508f451c44d6edd7648288d87e3",
+      "local_receipt": "D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-quality\\receipt.json"
+    },
+    {
+      "label": "a2-quality-audit-scoped",
+      "exit_code": 0,
+      "seconds": 157.0,
+      "timed_out": false,
+      "survivors": [],
+      "summary": "Python quality: 0 new/edited violations; 938 unchanged legacy files; 95 resolved.",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "-m",
+        "tools.python_quality"
+      ],
+      "receipt_sha256": "0f3ab83c88a33763a6d9d48b73e331d164efe167d4d94e3740b79d5309b9916f",
+      "log_sha256": "cef8a65c11bc54cb35716ea8aa4bfe5c8366cc68ed3d1375b6a80c204d6fd01d",
+      "local_receipt": "D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-quality-audit-scoped\\receipt.json"
+    },
+    {
+      "label": "a2-quality-final",
+      "exit_code": 0,
+      "seconds": 149.55,
+      "timed_out": false,
+      "survivors": [],
+      "summary": "Python quality: 0 new/edited violations; 938 unchanged legacy files; 95 resolved.",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "-m",
+        "tools.python_quality"
+      ],
+      "receipt_sha256": "df44d415c35cdc06843abab9e9f4fd6880fbfb00f550daea9ffc1a1b16dc4c94",
+      "log_sha256": "cef8a65c11bc54cb35716ea8aa4bfe5c8366cc68ed3d1375b6a80c204d6fd01d",
+      "local_receipt": "D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-quality-final\\receipt.json"
+    },
+    {
+      "label": "a2-red",
+      "exit_code": 1,
+      "seconds": 172.2,
+      "timed_out": false,
+      "survivors": [],
+      "summary": "34 failed, 7 passed in 171.04s (0:02:51)",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-o",
+        "addopts=",
+        "tests/unit/test_network_redirect_authorization.py",
+        "-o",
+        "cache_dir=D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-red\\cache",
+        "--basetemp",
+        "D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-red\\pytest-tmp",
+        "--junitxml=D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-red\\junit.xml"
+      ],
+      "receipt_sha256": "a6f4d4670ec3b2e33451ab6aa929637c35038179a80c82f532742886a292fdc9",
+      "log_sha256": "f539da1a200b713ebcabe545d89e81d0d6f76c9be4f50532fa8f1cfa6293e24b",
+      "local_receipt": "D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-red\\receipt.json"
+    },
+    {
+      "label": "a2-red-cleanup",
+      "exit_code": 1,
+      "seconds": 2.09,
+      "timed_out": false,
+      "survivors": [],
+      "summary": "5 failed, 2 passed, 55 deselected in 0.96s",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-o",
+        "addopts=",
+        "tests/unit/test_network_redirect_authorization.py",
+        "-k",
+        "interrupted_response or cleanup_failure or explicit_ca_bundle",
+        "-o",
+        "cache_dir=D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-red-cleanup\\cache",
+        "--basetemp",
+        "D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-red-cleanup\\pytest-tmp",
+        "--junitxml=D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-red-cleanup\\junit.xml"
+      ],
+      "receipt_sha256": "4c1d6b940c2039b366522ce7d3958b1b935e968bff4309e6d9468660aa28b078",
+      "log_sha256": "78172a79db460558f727262a0cce1652eedd47c2500379aef675e217dfcf6a39",
+      "local_receipt": "D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-red-cleanup\\receipt.json"
+    },
+    {
+      "label": "a2-red-transport",
+      "exit_code": 1,
+      "seconds": 4.13,
+      "timed_out": false,
+      "survivors": [],
+      "summary": "13 failed, 1 passed, 41 deselected in 3.24s",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-o",
+        "addopts=",
+        "tests/unit/test_network_redirect_authorization.py",
+        "-k",
+        "downgrade or approval_required or missing_authority or timeout or exhausted or malformed_policy or normalization or netrc or ambient_proxy",
+        "-o",
+        "cache_dir=D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-red-transport\\cache",
+        "--basetemp",
+        "D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-red-transport\\pytest-tmp",
+        "--junitxml=D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-red-transport\\junit.xml"
+      ],
+      "receipt_sha256": "97fe799ee2997cfc546699869caaabc8515942c772253e564c672a64ab8ceeeb",
+      "log_sha256": "430d78f05f802d00e98768c568a1b63bd16b1d9c689edc9d318711bb8754a85e",
+      "local_receipt": "D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-red-transport\\receipt.json"
+    },
+    {
+      "label": "a2-review-green",
+      "exit_code": 0,
+      "seconds": 2.12,
+      "timed_out": false,
+      "survivors": [],
+      "summary": "7 passed, 62 deselected in 0.90s",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-o",
+        "addopts=",
+        "tests/unit/test_network_redirect_authorization.py",
+        "-k",
+        "unicode_policy or explicit_cookie",
+        "-o",
+        "cache_dir=D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-review-green\\cache",
+        "--basetemp",
+        "D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-review-green\\pytest-tmp",
+        "--junitxml=D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-review-green\\junit.xml"
+      ],
+      "receipt_sha256": "5981030e92a89385f86b8e8e739e87a140af6d32952cedb9c9f9f40789c747fe",
+      "log_sha256": "5caf7db97a032d39a5185a1a06c5d202710b512a8b3eda1aab8ac5e267b050c5",
+      "local_receipt": "D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-review-green\\receipt.json"
+    },
+    {
+      "label": "a2-review-red",
+      "exit_code": 1,
+      "seconds": 2.1,
+      "timed_out": false,
+      "survivors": [],
+      "summary": "7 failed, 62 deselected in 1.09s",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-o",
+        "addopts=",
+        "tests/unit/test_network_redirect_authorization.py",
+        "-k",
+        "unicode_policy or explicit_cookie",
+        "-o",
+        "cache_dir=D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-review-red\\cache",
+        "--basetemp",
+        "D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-review-red\\pytest-tmp",
+        "--junitxml=D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-review-red\\junit.xml"
+      ],
+      "receipt_sha256": "ab0f444dfcf55aaae68f67302a90cfc3d77cbb7515495fc5a2502d2838d264a6",
+      "log_sha256": "ed0cb32a0663be742a511bcc28107645a5e25cb9316c2ce401845c39ac42a653",
+      "local_receipt": "D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-review-red\\receipt.json"
+    },
+    {
+      "label": "a2-security-scan",
+      "exit_code": 0,
+      "seconds": 5.78,
+      "timed_out": false,
+      "survivors": [],
+      "summary": "[scan] findings=3186 high=0",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "-m",
+        "tools.repo_security_scan"
+      ],
+      "receipt_sha256": "cf13739926f00f891d43f8d063f25071d8907da288e480955544f535de7e3bec",
+      "log_sha256": "61aa6cf4c8efa2fa6a060135e6a68e6b16dfc02eba272e7c684437c52b239a7a",
+      "local_receipt": "D:\\Aetherra Labs\\.codex-network-contract-20261129\\test-results\\a2-security-scan\\receipt.json"
+    }
+  ],
+  "independent_review": {
+    "reviewer": "independent code reviewer /root/a2_redirect_review",
+    "base": "600ba4ecfb0ee7526910351f6f6443c9f26ce5de",
+    "findings": [
+      {
+        "issue": "Unicode policy entries did not match prepared IDNA URLs",
+        "disposition": "fixed; seven combined review regression failures became passes"
+      },
+      {
+        "issue": "Explicit Cookie overrode a response rotation",
+        "disposition": "fixed; redirected cookies now rebuilt through the Requests cookie jar"
+      },
+      {
+        "issue": "Docstring arrow encoding",
+        "disposition": "fixed"
+      }
+    ],
+    "recheck": "No remaining important findings; ready pending planned verification",
+    "limitation": "Reviewer pytest attempt could not write coverage in read-only context. Independent loopback and normalization probes reproduced findings; coordinator isolated tests supply suite evidence. No reviewer processes remained."
+  },
+  "first_full_windows_suite": {
+    "head": "600ba4ecfb0ee7526910351f6f6443c9f26ce5de",
+    "command": [
+      "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-p",
+      "tools.ci_capabilities_phase",
+      "--cov-report=term-missing",
+      "--cov-report=xml:../full-suite-final/coverage.xml",
+      "--cov-report=html:../full-suite-final/htmlcov",
+      "-o",
+      "faulthandler_timeout=60",
+      "-o",
+      "cache_dir=../full-final-cache",
+      "--basetemp",
+      "../full-final-pytest",
+      "--junitxml=../full-suite-final/junit.xml",
+      "-rs"
+    ],
+    "timeout_seconds": 3600.0,
+    "timed_out": false,
+    "exit_code": 1,
+    "seconds": 2621.64,
+    "survivors_after_cleanup": [],
+    "log_sha256": "213ea21c225b037e9682a52576f7c32bca09721ba3af1dda62abf63e68cc603a",
+    "phase_plugin": "existing tools.ci_capabilities_phase; diagnostics only, no source edits",
+    "last_phase": {
+      "pid": 56600,
+      "time": 1093798.9420671,
+      "phase": "unconfigure",
+      "nodeid": null,
+      "state": "start",
+      "flags": {
+        "AETHERRA_QUIET": "1",
+        "TESTING": "true",
+        "TEST_MODE": "true",
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1"
+      }
+    },
+    "junit": {
+      "tests": 4722,
+      "failed": [
+        "tests.unit.test_network_redirect_authorization::test_same_origin_post_redirect_preserves_method_body_and_audit[308-POST]"
+      ],
+      "errors": [],
+      "skipped_count": 47,
+      "skip_details_identical_to_final_run": true
+    },
+    "junit_sha256": "fc6a7dee44a534eaf6f5f36346b59cafbb49338e073116fdd269f5a79856b25c",
+    "summary": "= 1 failed, 4674 passed, 49 skipped, 5 subtests passed in 2595.92s (0:43:15) ==",
+    "receipt_sha256": "e85f8750303e72002721703eedfecc2a553abd67ce2613973bb76e0adac43236",
+    "outer_receipt": {
+      "head": "600ba4ecfb0ee7526910351f6f6443c9f26ce5de",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "D:\\Aetherra Labs\\.codex-network-contract-20261129\\supervise_full_review.py",
+        "full-suite-final",
+        "3600",
+        "-m",
+        "pytest",
+        "-p",
+        "tools.ci_capabilities_phase",
+        "--cov-report=term-missing",
+        "--cov-report=xml:../full-suite-final/coverage.xml",
+        "--cov-report=html:../full-suite-final/htmlcov",
+        "-o",
+        "faulthandler_timeout=60",
+        "-o",
+        "cache_dir=../full-final-cache",
+        "--basetemp",
+        "../full-final-pytest",
+        "--junitxml=../full-suite-final/junit.xml",
+        "-rs"
+      ],
+      "cwd": "D:\\Aetherra Labs\\.codex-network-contract-20261129\\repo",
+      "ambient_pythonpath_absent": true,
+      "offline_generation_configuration": true,
+      "exit_code": 1,
+      "timed_out": false,
+      "seconds": 2621.94,
+      "log_sha256": "5f64b883b7edb95c6448d7deeb13e25f74024db29410ae18c6fbd4d2d4eb8901"
+    }
+  },
+  "audit_scope_correction": {
+    "failed_test": "tests/unit/test_network_redirect_authorization.py::test_same_origin_post_redirect_preserves_method_body_and_audit[308-POST]",
+    "first_full_summary": "1 failed, 4674 passed, 49 skipped, 5 subtests passed in 2595.92s",
+    "observed_audit": [
+      {
+        "requester": "redirect:test",
+        "method": "POST"
+      },
+      {
+        "requester": "hub:federation:sync",
+        "method": "GET"
+      },
+      {
+        "requester": "redirect:test",
+        "method": "POST"
+      }
+    ],
+    "response_status": 200,
+    "cause": "Test counted every caller in a shared process audit ledger; actual tested request made two POST sends with correct data/history.",
+    "correction": "Assert exact methods/targets/counts only for the tested requester, deliberately insert unrelated real Guardian decisions and assert they remain present.",
+    "deterministic_red": "6 failed; five method-conversion cases plus normalization attribution",
+    "production_changed": false,
+    "review": "Independent read-only recheck approved; no findings.",
+    "limit": "Background federation decision is confirmed; its originating test lifecycle was not investigated or changed."
+  },
+  "full_windows_suite": {
+    "head": "600ba4ecfb0ee7526910351f6f6443c9f26ce5de",
+    "command": [
+      "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-p",
+      "tools.ci_capabilities_phase",
+      "--cov-report=term-missing",
+      "--cov-report=xml:../full-suite-audit-scoped/coverage.xml",
+      "--cov-report=html:../full-suite-audit-scoped/htmlcov",
+      "-o",
+      "faulthandler_timeout=60",
+      "-o",
+      "cache_dir=../full-audit-scoped-cache",
+      "--basetemp",
+      "../full-audit-scoped-pytest",
+      "--junitxml=../full-suite-audit-scoped/junit.xml",
+      "-rs"
+    ],
+    "timeout_seconds": 3600.0,
+    "timed_out": false,
+    "exit_code": 0,
+    "seconds": 2651.57,
+    "survivors_after_cleanup": [],
+    "log_sha256": "c8885694bb5141b368a3f7297b5b52943836756158e2bc655a9ece5b4069329f",
+    "phase_plugin": "existing tools.ci_capabilities_phase; diagnostics only, no source edits",
+    "last_phase": {
+      "pid": 63200,
+      "time": 1096755.0064399,
+      "phase": "unconfigure",
+      "nodeid": null,
+      "state": "start",
+      "flags": {
+        "AETHERRA_QUIET": "1",
+        "TESTING": "true",
+        "TEST_MODE": "true",
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1"
+      }
+    },
+    "junit": {
+      "tests": 4722,
+      "failed": [],
+      "errors": [],
+      "skipped": [
+        {
+          "test": "::tests.capabilities.test_reflection_memory_stability",
+          "reason": "collection skipped"
+        },
+        {
+          "test": "::tests.tools.test_release_bootstrap",
+          "reason": "collection skipped"
+        },
+        {
+          "test": "tests.ai.test_neural_interface.TestNeuralInterfaceCore::test_main_interface_initialization",
+          "reason": "GUI components not available"
+        },
+        {
+          "test": "tests.ai.test_neural_interface.TestNeuralInterfaceCore::test_tab_creation",
+          "reason": "GUI components not available"
+        },
+        {
+          "test": "tests.ai.test_neural_interface.TestChatInterface::test_chat_interface_initialization",
+          "reason": "GUI components not available"
+        },
+        {
+          "test": "tests.ai.test_neural_interface.TestChatInterface::test_message_sending",
+          "reason": "GUI components not available"
+        },
+        {
+          "test": "tests.ai.test_neural_interface.TestMemoryGraphVisualization::test_memory_graph_controls",
+          "reason": "GUI components not available"
+        },
+        {
+          "test": "tests.ai.test_neural_interface.TestMemoryGraphVisualization::test_memory_graph_initialization",
+          "reason": "GUI components not available"
+        },
+        {
+          "test": "tests.ai.test_neural_interface.TestMemoryGraphVisualization::test_memory_node_creation",
+          "reason": "GUI components not available"
+        },
+        {
+          "test": "tests.ai.test_neural_interface.TestPluginManagement::test_dependency_tree_display",
+          "reason": "GUI components not available"
+        },
+        {
+          "test": "tests.ai.test_neural_interface.TestPluginManagement::test_plugin_inspector_initialization",
+          "reason": "GUI components not available"
+        },
+        {
+          "test": "tests.ai.test_neural_interface.TestPluginManagement::test_plugin_status_display",
+          "reason": "GUI components not available"
+        },
+        {
+          "test": "tests.ai.test_neural_interface.TestAuraEffects::test_aura_animation_timer",
+          "reason": "GUI components not available"
+        },
+        {
+          "test": "tests.ai.test_neural_interface.TestAuraEffects::test_aura_state_updates",
+          "reason": "GUI components not available"
+        },
+        {
+          "test": "tests.ai.test_neural_interface.TestAuraEffects::test_aura_widget_initialization",
+          "reason": "GUI components not available"
+        },
+        {
+          "test": "tests.ai.test_neural_interface.TestLyrixaCore::test_cognitive_metrics_display",
+          "reason": "GUI components not available"
+        },
+        {
+          "test": "tests.ai.test_neural_interface.TestLyrixaCore::test_goals_list_display",
+          "reason": "GUI components not available"
+        },
+        {
+          "test": "tests.ai.test_neural_interface.TestLyrixaCore::test_lyrixa_core_initialization",
+          "reason": "GUI components not available"
+        },
+        {
+          "test": "tests.ai.test_neural_interface.TestCommandPalette::test_command_filtering",
+          "reason": "GUI components not available"
+        },
+        {
+          "test": "tests.ai.test_neural_interface.TestCommandPalette::test_command_palette_initialization",
+          "reason": "GUI components not available"
+        },
+        {
+          "test": "tests.ai.test_neural_interface.TestCommandPalette::test_command_population",
+          "reason": "GUI components not available"
+        },
+        {
+          "test": "tests.ai.test_neural_interface.TestAnalyticsDashboard::test_analytics_panel_initialization",
+          "reason": "GUI components not available"
+        },
+        {
+          "test": "tests.ai.test_neural_interface.TestAnalyticsDashboard::test_metrics_display",
+          "reason": "GUI components not available"
+        },
+        {
+          "test": "tests.ai.test_neural_interface.TestIntegrationFlow::test_live_updates",
+          "reason": "GUI components not available"
+        },
+        {
+          "test": "tests.ai.test_neural_interface.TestIntegrationFlow::test_status_bar_updates",
+          "reason": "GUI components not available"
+        },
+        {
+          "test": "tests.ai.test_neural_interface.TestIntegrationFlow::test_tab_switching",
+          "reason": "GUI components not available"
+        },
+        {
+          "test": "tests.ai.test_neural_interface.TestPerformanceMetrics::test_interface_load_time",
+          "reason": "GUI components not available"
+        },
+        {
+          "test": "tests.ai.test_neural_interface.TestPerformanceMetrics::test_memory_usage",
+          "reason": "GUI components not available"
+        },
+        {
+          "test": "tests.capabilities.test_perception_shutdown::test_journal_stop_reaps_idle_follower[ignores-terminate]",
+          "reason": "Windows terminate does not deliver SIGTERM"
+        },
+        {
+          "test": "tests.capabilities.test_storm_acceptance.TestSTORMAcceptanceCriteria::test_storm_sheaf_consistency_stable",
+          "reason": "STORM not enabled"
+        },
+        {
+          "test": "tests.capabilities.test_storm_acceptance.TestSTORMAcceptanceCriteria::test_storm_evidence_tags_present",
+          "reason": "STORM not enabled"
+        },
+        {
+          "test": "tests.capabilities.test_storm_acceptance.TestSTORMProductionReadiness::test_storm_full_lifecycle",
+          "reason": "Memory system not returning results - persistence issue"
+        },
+        {
+          "test": "tests.unit.test_ci_async_diagnostics::test_linux_signal_captures_wait_chain_and_late_signal_preserves_exit[0]",
+          "reason": "Linux SIGUSR1 lifecycle contract"
+        },
+        {
+          "test": "tests.unit.test_ci_async_diagnostics::test_linux_signal_captures_wait_chain_and_late_signal_preserves_exit[1]",
+          "reason": "Linux SIGUSR1 lifecycle contract"
+        },
+        {
+          "test": "tests.unit.test_ci_async_diagnostics::test_linux_plugin_preserves_custom_signal_handler[before]",
+          "reason": "Linux existing-handler ownership contract"
+        },
+        {
+          "test": "tests.unit.test_ci_async_diagnostics::test_linux_plugin_preserves_custom_signal_handler[during]",
+          "reason": "Linux existing-handler ownership contract"
+        },
+        {
+          "test": "tests.unit.test_ci_capabilities_diagnostics::test_normal_exit_records_owned_survivor_before_reaping[0]",
+          "reason": "Linux survivor evidence contract"
+        },
+        {
+          "test": "tests.unit.test_ci_capabilities_diagnostics::test_normal_exit_records_owned_survivor_before_reaping[7]",
+          "reason": "Linux survivor evidence contract"
+        },
+        {
+          "test": "tests.unit.test_ci_capabilities_diagnostics::test_success_allows_child_to_finish_after_parent_pipe_closes",
+          "reason": "Linux natural descendant exit"
+        },
+        {
+          "test": "tests.unit.test_ci_capabilities_diagnostics::test_linux_timeout_kills_owned_child_and_preserves_sibling",
+          "reason": "Linux process ownership contract"
+        },
+        {
+          "test": "tests.unit.test_ci_capabilities_diagnostics::test_linux_signal_exit_is_forwarded",
+          "reason": "Linux signal exit contract"
+        },
+        {
+          "test": "tests.unit.test_ci_capabilities_diagnostics::test_sampler_timeout_closes_inherited_pipes",
+          "reason": "Linux sampler process cleanup"
+        },
+        {
+          "test": "tests.unit.test_ci_capabilities_diagnostics::test_real_sampler_captures_parent_and_child_threads",
+          "reason": "Requires the isolated Linux CI stack sampler"
+        },
+        {
+          "test": "tests.unit.test_hub_quantum_and_chat_metrics::test_memory_status_endpoint_shape",
+          "reason": "Flask not available in test env"
+        },
+        {
+          "test": "tests.unit.test_hub_quantum_and_chat_metrics::test_prometheus_metrics_includes_memory_and_chat",
+          "reason": "Flask not available in test env"
+        },
+        {
+          "test": "tests.unit.test_signature_verifier.TestSignatureVerifierEdgeCases::test_symlink_handling",
+          "reason": "Symlinks not supported on this system"
+        },
+        {
+          "test": "tests.unit.test_sse_replay_gap_metric::test_replay_gap_metric_increments",
+          "reason": "Flask dependency or environment heavy; placeholder smoke"
+        }
+      ]
+    },
+    "junit_sha256": "1362ff344a9b0de8d62016403f4e7e0c369acf5ccc7ba564adb674fc007893eb",
+    "summary": "====== 4675 passed, 49 skipped, 5 subtests passed in 2625.48s (0:43:45) =======",
+    "receipt_sha256": "f7c78c1b4da0fc3bd501e41ed87ec1585244c108a497f11284879547ea73101c",
+    "outer_receipt": {
+      "head": "600ba4ecfb0ee7526910351f6f6443c9f26ce5de",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "D:\\Aetherra Labs\\.codex-network-contract-20261129\\supervise_full_review.py",
+        "full-suite-audit-scoped",
+        "3600",
+        "-m",
+        "pytest",
+        "-p",
+        "tools.ci_capabilities_phase",
+        "--cov-report=term-missing",
+        "--cov-report=xml:../full-suite-audit-scoped/coverage.xml",
+        "--cov-report=html:../full-suite-audit-scoped/htmlcov",
+        "-o",
+        "faulthandler_timeout=60",
+        "-o",
+        "cache_dir=../full-audit-scoped-cache",
+        "--basetemp",
+        "../full-audit-scoped-pytest",
+        "--junitxml=../full-suite-audit-scoped/junit.xml",
+        "-rs"
+      ],
+      "cwd": "D:\\Aetherra Labs\\.codex-network-contract-20261129\\repo",
+      "ambient_pythonpath_absent": true,
+      "offline_generation_configuration": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 2651.93,
+      "log_sha256": "283b4a63011ae7e31fae815f611f5673a29aaf9e54e1c3ba9d736786df102519"
+    }
+  },
+  "capability_supervisor": {
+    "events": [
+      {
+        "event": "start",
+        "pid": 60928
+      },
+      {
+        "event": "before_cleanup",
+        "child_returncode": 0,
+        "live_processes": [],
+        "failure_reason": null
+      },
+      {
+        "event": "exit",
+        "code": 0,
+        "reaped": true,
+        "failure_reason": null
+      }
+    ],
+    "junit": {
+      "tests": 175,
+      "failed": [],
+      "errors": [],
+      "skipped": [
+        {
+          "test": "::tests.capabilities.test_reflection_memory_stability",
+          "reason": "collection skipped"
+        },
+        {
+          "test": "tests.capabilities.test_perception_shutdown::test_journal_stop_reaps_idle_follower[ignores-terminate]",
+          "reason": "Windows terminate does not deliver SIGTERM"
+        },
+        {
+          "test": "tests.capabilities.test_storm_acceptance.TestSTORMAcceptanceCriteria::test_storm_sheaf_consistency_stable",
+          "reason": "STORM not enabled"
+        },
+        {
+          "test": "tests.capabilities.test_storm_acceptance.TestSTORMAcceptanceCriteria::test_storm_evidence_tags_present",
+          "reason": "STORM not enabled"
+        },
+        {
+          "test": "tests.capabilities.test_storm_acceptance.TestSTORMProductionReadiness::test_storm_full_lifecycle",
+          "reason": "Memory system not returning results - persistence issue"
+        }
+      ]
+    },
+    "five_minute_deadline_unchanged": true
+  },
+  "integrity": {
+    "unchanged_control_files": 10,
+    "source_frozen": true,
+    "source_manifest": "a2-audit-scoped-source.json",
+    "local_link_targets_checked": 69,
+    "missing_targets": []
+  },
+  "preservation": {
+    "checkouts": 47,
+    "changed": [],
+    "trainer_pending_files": 18,
+    "checks": "HEAD, status, index, staged diff and pending-file SHA-256",
+    "before_sha256": "5dce51b8e2b3eb0df3b3e2a3e7564d5924709f24889fb37a24ada25a7c2d3720",
+    "after_sha256": "5dce51b8e2b3eb0df3b3e2a3e7564d5924709f24889fb37a24ada25a7c2d3720",
+    "limit": "Four pre-existing inaccessible .tmp-ci-* directories in a prior checkout are outside file-hash coverage; same warnings before and after."
+  },
+  "limits": [
+    "Local uncommitted overlay, not a CI or merged-main pass; DEV-NET-001 remains INVESTIGATING.",
+    "Hostname policy, not resolved-IP/DNS-rebinding or OS egress enforcement; trusted endpoint operating restriction remains.",
+    "Direct transport ignores ambient proxies/netrc; configured CA bundles retained. No external TLS handshake or corporate proxy qualification.",
+    "Requests connect/read allowances are not a hard total wall-clock bound for DNS or slowly delivered bodies.",
+    "Cross-origin privacy classifies bodies, queries, cookies and non-public headers; no claim to infer secrets in paths or allowed public headers.",
+    "Privacy assertions cover wrapper warnings and Guardian audit, not all consumer/third-party DEBUG output.",
+    "Direct webhook fallback and federation qualified; arbitrary Kernel net:http_post plugins are not.",
+    "Personal continuity uses real persistence/retrieval/restart with a context-derived test responder, not a live model.",
+    "No fresh install, browser/keyboard, production signing or expanded Stage 21 acceptance claim.",
+    "Prior Temporal stale-monitor failure, unknown checkpoint delay and seven audit-policy failures remain historical unresolved evidence; passing reruns do not resolve them.",
+    "Existing broad coverage configuration excludes Security and other subsystems; full-suite coverage is not a security-coverage claim."
+  ]
+}
