@@ -1,6 +1,14 @@
 # CHANGELOG
 
 
+## v0.5.0-beta.28 (2026-11-29)
+
+### Bug Fixes
+
+- **qfac**: Preserve validator metric evidence
+  ([`b4de30d`](https://github.com/AetherraLabs/Aetherra/commit/b4de30d58109d973581b8cb90dab475646828bb1))
+
+
 ## v0.5.0-beta.27 (2026-11-28)
 
 ### Bug Fixes
