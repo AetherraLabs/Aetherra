@@ -1,8 +1,92 @@
 # Aetherra Plugin System
 
-Updated: 2025-09-06
+Updated: 2026-11-29 (strict PluginManager contract); historical overview retained below.
 
 This document describes the Aetherra Plugin System: the facilities that allow the Aetherra OS and Lyrixa to discover, load, execute, evaluate, and evolve pluggable cognitive, memory, workflow and tooling modules. It follows the common system‑document structure used across the repository.
+
+## Current strict loading contract — 2026-11-29
+
+The supported boundary for this correction is
+`Aetherra.aetherra_core.plugins.plugin_manager.PluginManager` (`load_plugin`,
+`execute_plugin`, `execute_chain`, reload and strict unload). Track it as
+[AUD-I09 / DEV-PLUGIN-001](DEVELOPMENT_ISSUES.md#dev-plugin-001--plugin-verification-before-import)
+under [program Milestone A](RECOVERY_INTEGRATION_AND_CLEANUP_PROGRAM.md).
+This does not qualify every discovery tool, alternate manager or package installer.
+
+Strict mode is enabled by a production profile or `AETHERRA_PLUGIN_SIGNING_STRICT=1`.
+The existing `AETHERRA_PROD_UNSAFE_ALLOW=1` override disables that requirement; it is
+outside the verified strict profile. Non-strict development loading remains legacy
+behavior. Do not use either bypass to make an unsigned plugin appear production-ready.
+
+Configure `PluginManager(plugins_dir=...)` with a single-file artifact directory:
+
+```text
+approved-artifact/
+  sample.py
+  plugin.json          # alternatively manifest.json; never both
+```
+
+The data-only JSON manifest must contain `name: "sample"`,
+`code_files: ["sample.py"]`, and `code_hash` equal to the SHA-256 of those exact
+source bytes, plus the `pubkey` and `signature` produced by the existing
+`Aetherra.security.plugin_signing.sign_manifest(manifest, approved_secret)` API.
+Sign the completed manifest with an approved plugin key through the existing key
+handling process; never place the private key in a manifest, source, log or test fixture.
+The tests use disposable synthetic keys. This procedure neither creates a new publisher
+identity nor reuses or changes the release signing key.
+
+Guardian load admission runs first. Security then reads the adjacent JSON without
+importing the plugin, validates its name and in-directory single-file binding, and
+performs strict Ed25519 and revocation checks. Missing, malformed, ambiguous, tampered
+or revoked evidence, or unavailable cryptography, denies loading before module code or
+constructors execute. An in-module `MANIFEST` cannot authorize its own import.
+Strict loading never falls back to an importable `lyrixa.plugins` package or cached object.
+Multi-file manifests and package-only artifacts need a separately reviewed contract;
+the legacy aggregate hash does not establish each file's identity.
+
+The manager retains an immutable source receipt and executes the captured verified bytes.
+A process worker receives those same bytes rather than reopening the file or bytecode cache.
+Before each invocation, current source/manifest evidence and revocations are checked again,
+and must match the loaded receipt. Previously unsigned cached objects cannot become trusted
+merely by switching policy or adding a manifest. An explicit verified reload is required.
+Message chaining shares execution admission, quotas and the configured isolation mode.
+Safe mode and Guardian execution denials precede implicit loading and dynamic attribute access.
+
+Strict reload discards the old module without running cleanup hooks, then uses the verified
+replacement. Rejected artifacts and containment also discard objects without hooks.
+For graceful replacement, explicitly unload while the original artifact is still valid
+and authorized, confirm its cleanup outcome, then replace and reload it. Explicit
+strict unload checks execution admission and evidence before authorized cleanup, using the
+original instance in the existing timeout-thread helper so its resources remain accessible.
+Unload success means registry removal; audit evidence separately reports cleanup errors or
+quota denial and must not be interpreted as successful resource cleanup.
+That timeout reports an overrun; it cannot forcibly terminate a running Python thread.
+Imports and constructors still execute in the parent process after admission. These semantics
+are not an OS sandbox or a promise that signed code is harmless or that all its imports are signed.
+Operators must restrict admission to approved artifacts; cryptographic integrity and revocation
+alone do not enroll a publisher or grant capabilities. Resource cleanup skipped on containment
+or rejected reload is a deliberate fail-closed limit and may require stopping the host process.
+
+Verification audit events expose denial codes or source/manifest SHA-256 digests, not source bytes, private
+keys or message content. Existing signed-audit interfaces and best-effort caller behavior are
+unchanged; this correction does not resolve [DEV-AUDIT-001](DEVELOPMENT_ISSUES.md#dev-audit-001--signed-audit-scalability).
+
+Verification commands from the repository root, using the supported installed environment:
+
+```powershell
+python -m pytest -q -o addopts= tests/unit/test_plugin_preimport_verification.py tests/unit/test_plugin_manager_audit.py tests/unit/test_sandbox_isolation.py tests/unit/test_prod_security_defaults.py tests/security/test_plugin_signing_fallback.py tests/unit/test_selfinc_artifact_evidence.py
+python -m pytest -q -o addopts= tests/tools/test_release_signing.py tests/acceptance/test_personal_continuity.py
+python -m tools.python_quality
+```
+
+The [source-bound receipt](evidence/plugin_preimport_verification_2026-11-29.json) records
+expanded commands, initial failures, reruns and limits. The subsequent
+[pre-publication review receipt](evidence/plugin_preimport_review_2026-11-29.json) records
+attribute-free disposal, its regression and later verification. It is local Windows evidence, not
+remote CI, a new full-suite qualification, live-model verification or an alpha promotion.
+
+The following overview and inventories originated in 2025; their broad status summaries
+are historical descriptions, not additional acceptance evidence for this correction.
 
 ## Purpose and scope
 

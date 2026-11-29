@@ -1,0 +1,323 @@
+{
+  "schema": 1,
+  "date": "2026-11-29",
+  "issue": "DEV-PLUGIN-001",
+  "audit_id": "AUD-I09",
+  "base": "d4abb43c1dde8a37aa59c4f7cc7c1f4a808424b6",
+  "branch": "codex/security-plugin-preimport",
+  "status": "pre-publication review passed; complete Windows suite running at publication",
+  "historical_evidence": "plugin_preimport_verification_2026-11-29.json",
+  "reviewed_source_sha256": {
+    "Aetherra/aetherra_core/plugins/plugin_manager.py": "bd897f36973b3424dbe4f7f094e26242386cc86dbae2df2fa2e7155a6dd4f5a4",
+    "Aetherra/security/plugin_signing.py": "9c650df8b20eb6b48842b016946e154822e9217db040f241cd474f7b55cd54dd",
+    "Aetherra/security/sandbox.py": "8054f253c85df96536ebb62ae5668c4381d6ab1a5769edadb783a051d9279e4d",
+    "tests/unit/test_plugin_manager_audit.py": "5a7545ea29f7bcf9f55adc8c5ad6f9cd73aa1f03c6e4d41bb7ed9342c0f81c0d",
+    "tests/unit/test_plugin_preimport_verification.py": "47b0c7341c968b84ebfe52351f6a5d2ffd667366a49dbc490f045a3edd6eae2c"
+  },
+  "finding": "Rejected-code disposal dynamically read module.__name__, allowing a module attribute hook during revocation/containment.",
+  "correction": "Store generated registration names in manager-owned state and discard by key/module identity without consulting rejected attributes. Remove prior registrations before strict or legacy replacement.",
+  "review": "Independent static re-review: no remaining blockers in corrected scope; runtime and CI results are recorded separately.",
+  "checks": [
+    {
+      "label": "publish-red-discard",
+      "base": "d4abb43c1dde8a37aa59c4f7cc7c1f4a808424b6",
+      "source": "isolated plugin-verification worktree; sanitized offline test environment",
+      "started_local": "2026-11-29T02:06:14.683062-07:00",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-o",
+        "addopts=",
+        "tests/unit/test_plugin_preimport_verification.py",
+        "-k",
+        "discard_uses",
+        "-o",
+        "cache_dir=D:\\Aetherra Labs\\.codex-security-plugin-20261129\\test-results\\publish-red-discard\\cache",
+        "--basetemp",
+        "D:\\Aetherra Labs\\.codex-security-plugin-20261129\\test-results\\publish-red-discard\\pytest-tmp",
+        "--junitxml=D:\\Aetherra Labs\\.codex-security-plugin-20261129\\test-results\\publish-red-discard\\junit.xml"
+      ],
+      "cwd": "D:\\Aetherra Labs\\.codex-security-plugin-20261129\\repo",
+      "timeout_seconds": 300,
+      "timed_out": false,
+      "return_code": 1,
+      "exit_code": 1,
+      "seconds": 2.6,
+      "owned_survivors_before_cleanup": [],
+      "log_sha256": "f6040b9b4211a4ad7036b8c9b10e3ba361bfa1cf9ba05e2977e746d90b01105a",
+      "summary": "4 failed, 45 deselected in 1.34s"
+    },
+    {
+      "label": "publish-green-discard",
+      "base": "d4abb43c1dde8a37aa59c4f7cc7c1f4a808424b6",
+      "source": "isolated plugin-verification worktree; sanitized offline test environment",
+      "started_local": "2026-11-29T02:06:57.074716-07:00",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-o",
+        "addopts=",
+        "tests/unit/test_plugin_preimport_verification.py",
+        "tests/unit/test_plugin_manager_audit.py",
+        "tests/unit/test_sandbox_isolation.py",
+        "tests/unit/test_prod_security_defaults.py",
+        "tests/security/test_plugin_signing_fallback.py",
+        "tests/unit/test_selfinc_artifact_evidence.py",
+        "tests/unit/test_plugin_signature_path.py",
+        "tests/tools/test_release_signing.py",
+        "tests/unit/test_hub_plugin_control_security.py",
+        "tests/unit/test_hub_plugin_registration_guardian.py",
+        "tests/unit/test_agent_legacy_plugin_guardian.py",
+        "tests/unit/test_lyrixa_plugin_system_guardian.py",
+        "tests/unit/test_guardian_containment.py",
+        "tests/unit/test_launcher_readiness.py",
+        "tests/unit/test_engine_generation_readiness.py",
+        "tests/unit/test_hub_readiness.py",
+        "-o",
+        "cache_dir=D:\\Aetherra Labs\\.codex-security-plugin-20261129\\test-results\\publish-green-discard\\cache",
+        "--basetemp",
+        "D:\\Aetherra Labs\\.codex-security-plugin-20261129\\test-results\\publish-green-discard\\pytest-tmp",
+        "--junitxml=D:\\Aetherra Labs\\.codex-security-plugin-20261129\\test-results\\publish-green-discard\\junit.xml"
+      ],
+      "cwd": "D:\\Aetherra Labs\\.codex-security-plugin-20261129\\repo",
+      "timeout_seconds": 300,
+      "timed_out": false,
+      "return_code": 0,
+      "exit_code": 0,
+      "seconds": 28.01,
+      "owned_survivors_before_cleanup": [],
+      "log_sha256": "8cba143340622b82f52d1749f5b8c326864b291b9df7d40d3e3054ff8b983612",
+      "summary": "213 passed in 26.09s"
+    },
+    {
+      "label": "publish-quality",
+      "base": "d4abb43c1dde8a37aa59c4f7cc7c1f4a808424b6",
+      "source": "isolated plugin-verification worktree; sanitized offline test environment",
+      "started_local": "2026-11-29T02:09:12.109685-07:00",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "-m",
+        "tools.python_quality"
+      ],
+      "cwd": "D:\\Aetherra Labs\\.codex-security-plugin-20261129\\repo",
+      "timeout_seconds": 300,
+      "timed_out": false,
+      "return_code": 0,
+      "exit_code": 0,
+      "seconds": 152.16,
+      "owned_survivors_before_cleanup": [],
+      "log_sha256": "9349f9def61cc7b5e8cb6695247510bcc4974b6b985c6ea6495add83b72680d3"
+    }
+  ],
+  "superseded_full_attempt": {
+    "status": "cancelled for confirmed review correction before implementation edits",
+    "reason": "module attribute lookup during rejected-code disposal",
+    "supervisor_pid": 50840,
+    "owned_descendants": [
+      47168,
+      13928,
+      60020,
+      61796
+    ],
+    "prior_log_retained": "D:\\Aetherra Labs\\.codex-security-plugin-20261129\\full-suite-review\\pytest.log"
+  },
+  "full_suite": {
+    "status": "running",
+    "log_location": "D:\\Aetherra Labs\\.codex-security-plugin-20261129\\full-suite-reviewed\\pytest.log",
+    "supervisor_limit_seconds": 3600,
+    "capability_ci_timeout_minutes": 5,
+    "note": "Separate local full-suite bound; no workflow timeout changed.",
+    "source_sha256": {
+      "Aetherra/aetherra_core/plugins/plugin_manager.py": "bd897f36973b3424dbe4f7f094e26242386cc86dbae2df2fa2e7155a6dd4f5a4",
+      "Aetherra/security/plugin_signing.py": "9c650df8b20eb6b48842b016946e154822e9217db040f241cd474f7b55cd54dd",
+      "Aetherra/security/sandbox.py": "8054f253c85df96536ebb62ae5668c4381d6ab1a5769edadb783a051d9279e4d",
+      "tests/unit/test_plugin_manager_audit.py": "5a7545ea29f7bcf9f55adc8c5ad6f9cd73aa1f03c6e4d41bb7ed9342c0f81c0d",
+      "tests/unit/test_plugin_preimport_verification.py": "47b0c7341c968b84ebfe52351f6a5d2ffd667366a49dbc490f045a3edd6eae2c"
+    },
+    "base_at_start": "d4abb43c1dde8a37aa59c4f7cc7c1f4a808424b6",
+    "source_note": "Full suite started before publication. During it only sandbox review annotations and evidence documents changed; sandbox executable AST is identical (digest in ci_followup). This is not a fresh immutable-checkout Windows run of the second commit. Final GitHub CI runs against that commit."
+  },
+  "preservation": {
+    "existing_worktrees": 45,
+    "pending_trainer_files": 18,
+    "unchanged_since_initial_implementation": true
+  },
+  "limits": [
+    "Original source-bound evidence is historical, not overwritten.",
+    "Current remote CI and full-suite outcomes will be added after completion.",
+    "No full-alpha promotion, publisher enrollment, alternate-manager qualification or OS confinement.",
+    "No release signing key accessed or signing policy changed."
+  ],
+  "documentation_checks": [
+    {
+      "command": [
+        "D:/Aetherra Labs/.codex-c2b-execution-20261125/runtime/Scripts/python.exe",
+        "-X",
+        "utf8",
+        "tools/verify_docs_architecture.py",
+        "--strict",
+        "--output",
+        "D:\\Aetherra Labs\\.codex-security-plugin-20261129\\publish-docs-architecture.json"
+      ],
+      "exit_code": 0,
+      "log_sha256": "1cc1bc1996028f584ff2094a8fc4853cf5471196cdf9ad613bee7e92026c8ba5"
+    },
+    {
+      "command": [
+        "D:/Aetherra Labs/.codex-c2b-execution-20261125/runtime/Scripts/python.exe",
+        "-X",
+        "utf8",
+        "-c",
+        "from pathlib import Path; from tools import verify_docs_consistency as v; v.REPORT=Path(r\"D:/Aetherra Labs/.codex-security-plugin-20261129/publish-docs-consistency.md\"); raise SystemExit(v.main())"
+      ],
+      "exit_code": 0,
+      "log_sha256": "e8b9a8a5894dee254c20b5e520eeeae7e23a26010fe6b3d85aecef783c46a429"
+    }
+  ],
+  "ci_followup": {
+    "original_head": "5fca9afe51ea67700e485999d3e2f8849c6534f3",
+    "failed_job": "https://github.com/AetherraLabs/Aetherra/actions/runs/46246426034/job/141294499951",
+    "observed_high_findings": [
+      {
+        "file": "Aetherra\\security\\sandbox.py",
+        "line": 228,
+        "type": "eval",
+        "code": "    return eval(  # noqa: S307"
+      },
+      {
+        "file": "Aetherra\\security\\sandbox.py",
+        "line": 460,
+        "type": "exec",
+        "code": "        exec(compile(source, module_path, \"exec\"), module.__dict__)  # noqa: S102"
+      }
+    ],
+    "file": "Aetherra/security/sandbox.py",
+    "before_sha256": "8054f253c85df96536ebb62ae5668c4381d6ab1a5769edadb783a051d9279e4d",
+    "after_sha256": "b4d10824cecd87e275b558f0eb7ec943b136f81a2262d7d3d2a34a7c57375e5e",
+    "ast_unchanged": true,
+    "normalized_ast_sha256": "627cd1ca72807e6d00d2c0401c4d5099eb28b07937f7db075179858d8acdaa60",
+    "correction": "Restore existing eval review annotation adjacent to call; document deliberate captured-source module evaluation using the existing per-call exception syntax. Scanner implementation, signing/Guardian behavior and workflow thresholds unchanged.",
+    "unreviewed_eval_exec_still_flagged": true,
+    "failed_ci_tests": "415 passed, 5 skipped; heuristic scanner subsequently reported two high findings",
+    "review": "Independent static review: no blockers in the annotation-only correction.",
+    "style_checks": [
+      {
+        "command": [
+          "D:/Aetherra Labs/.codex-c2b-execution-20261125/runtime/Scripts/python.exe",
+          "-m",
+          "ruff",
+          "check",
+          "--no-cache",
+          "--config",
+          "pyproject.toml",
+          "Aetherra/security/sandbox.py"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "D:/Aetherra Labs/.codex-c2b-execution-20261125/runtime/Scripts/python.exe",
+          "-m",
+          "ruff",
+          "format",
+          "--no-cache",
+          "--check",
+          "--config",
+          "pyproject.toml",
+          "Aetherra/security/sandbox.py"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "D:/Aetherra Labs/.codex-c2b-execution-20261125/runtime/Scripts/python.exe",
+          "-m",
+          "black",
+          "--check",
+          "--config",
+          "pyproject.toml",
+          "Aetherra/security/sandbox.py"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "D:/Aetherra Labs/.codex-c2b-execution-20261125/runtime/Scripts/python.exe",
+          "-m",
+          "isort",
+          "--profile",
+          "black",
+          "--check-only",
+          "--settings-path",
+          "pyproject.toml",
+          "Aetherra/security/sandbox.py"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "checks": [
+      {
+        "label": "publish-security-scan",
+        "base": "d4abb43c1dde8a37aa59c4f7cc7c1f4a808424b6",
+        "source": "isolated plugin-verification worktree; sanitized offline test environment",
+        "started_local": "2026-11-29T02:22:07.043075-07:00",
+        "command": [
+          "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+          "-m",
+          "tools.repo_security_scan"
+        ],
+        "cwd": "D:\\Aetherra Labs\\.codex-security-plugin-20261129\\repo",
+        "timeout_seconds": 300,
+        "timed_out": false,
+        "return_code": 0,
+        "exit_code": 0,
+        "seconds": 5.2,
+        "owned_survivors_before_cleanup": [],
+        "log_sha256": "61aa6cf4c8efa2fa6a060135e6a68e6b16dfc02eba272e7c684437c52b239a7a"
+      },
+      {
+        "label": "publish-annotation-tests",
+        "base": "d4abb43c1dde8a37aa59c4f7cc7c1f4a808424b6",
+        "source": "isolated plugin-verification worktree; sanitized offline test environment",
+        "started_local": "2026-11-29T02:22:38.027354-07:00",
+        "command": [
+          "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+          "-m",
+          "pytest",
+          "-q",
+          "-o",
+          "addopts=",
+          "tests/unit/test_plugin_preimport_verification.py",
+          "tests/unit/test_sandbox_isolation.py",
+          "tests/tools/test_quality_gate_controls.py",
+          "-o",
+          "cache_dir=D:\\Aetherra Labs\\.codex-security-plugin-20261129\\test-results\\publish-annotation-tests\\cache",
+          "--basetemp",
+          "D:\\Aetherra Labs\\.codex-security-plugin-20261129\\test-results\\publish-annotation-tests\\pytest-tmp",
+          "--junitxml=D:\\Aetherra Labs\\.codex-security-plugin-20261129\\test-results\\publish-annotation-tests\\junit.xml"
+        ],
+        "cwd": "D:\\Aetherra Labs\\.codex-security-plugin-20261129\\repo",
+        "timeout_seconds": 300,
+        "timed_out": false,
+        "return_code": 0,
+        "exit_code": 0,
+        "seconds": 10.91,
+        "owned_survivors_before_cleanup": [],
+        "log_sha256": "9dcbebb7fb56f6db2bdfc84f4c0e4c3f841f6641ba83698b37de7274b2d1f681"
+      }
+    ],
+    "annotation_test_result": "89 passed in 9.63s",
+    "scanner_result": "3186 findings, zero high; existing heuristic scan unchanged"
+  },
+  "ci_corrected_source_sha256": {
+    "Aetherra/aetherra_core/plugins/plugin_manager.py": "bd897f36973b3424dbe4f7f094e26242386cc86dbae2df2fa2e7155a6dd4f5a4",
+    "Aetherra/security/plugin_signing.py": "9c650df8b20eb6b48842b016946e154822e9217db040f241cd474f7b55cd54dd",
+    "Aetherra/security/sandbox.py": "b4d10824cecd87e275b558f0eb7ec943b136f81a2262d7d3d2a34a7c57375e5e",
+    "tests/unit/test_plugin_manager_audit.py": "5a7545ea29f7bcf9f55adc8c5ad6f9cd73aa1f03c6e4d41bb7ed9342c0f81c0d",
+    "tests/unit/test_plugin_preimport_verification.py": "47b0c7341c968b84ebfe52351f6a5d2ffd667366a49dbc490f045a3edd6eae2c"
+  }
+}

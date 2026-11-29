@@ -5,6 +5,11 @@
 
 Status: Active Build Dashboard
 
+Current engineering coordination: [Recovery, Integration and Cleanup Program](RECOVERY_INTEGRATION_AND_CLEANUP_PROGRAM.md)
+(adopted 2026-11-29), starting with pre-import plugin verification. Earlier foundation-complete labels below are not
+current security or end-to-end acceptance evidence. Stage 21 — Supervised Internal Alpha remains active; official roadmap
+stages and the separate readiness decision are unchanged.
+
 This document defines the current build sequence for Aetherra. It exists to
 protect the project from uncontrolled pivots, duplicated systems, and unclear
 completion claims.

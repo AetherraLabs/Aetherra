@@ -1,5 +1,9 @@
 # Runtime Evidence Integrity and Simulation Isolation Plan
 
+> Current delivery coordination: [Recovery, Integration and Cleanup Program](RECOVERY_INTEGRATION_AND_CLEANUP_PROGRAM.md)
+> (adopted 2026-11-29). This document remains a technical and historical input; its requirements and receipts are retained.
+> Program milestones do not replace official roadmap stages or expand supervised-alpha authority.
+
 Status: **PROPOSED — investigation and staged implementation, not a readiness decision**
 Initial source review: `main@64d5d5ccecbf2c445eac80902aad537e34d30ebf` (2026-11-27).
 Clarification review: `main@c2857944cef872e01694958a66befac9ed4a003b` (2026-11-27, America/Denver).

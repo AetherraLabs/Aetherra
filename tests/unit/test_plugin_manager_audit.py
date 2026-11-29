@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2025 Aetherra Labs and Contributors
 
 # Standard library imports
-import importlib.util
+import hashlib
 import json
 import os
 import time
@@ -500,41 +500,54 @@ def test_lockdown_recovery_fails_closed_when_audit_is_tampered(monkeypatch, tmp_
     assert (workspace_root / ".aetherra" / "security" / "safe_mode.json").exists()
 
 
-def _load_test_plugin(module_path, module_name):
-    spec = importlib.util.spec_from_file_location(module_name, module_path)
-    assert spec is not None
-    assert spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+def _sign_test_plugin(module_path):
+    # Aetherra imports
+    from Aetherra.security.plugin_signing import generate_keypair, sign_manifest
+
+    _, private = generate_keypair(bytes(range(32)))
+    manifest = sign_manifest(
+        {
+            "name": module_path.stem,
+            "code_files": [module_path.name],
+            "code_hash": hashlib.sha256(module_path.read_bytes()).hexdigest(),
+        },
+        private,
+    )
+    (module_path.parent / "plugin.json").write_text(
+        json.dumps(manifest), encoding="utf-8"
+    )
 
 
 def test_production_plugin_execution_uses_process_isolation(monkeypatch, tmp_path):
     module_path = tmp_path / "isolated_plugin.py"
     module_path.write_text(
+        '"""Signed process-isolation fixture."""\n'
+        "import os\n"
         "class IsolatedPlugin:\n"
         "    def execute(self, value):\n"
-        "        return {'result': value + 1}\n",
+        "        return {'result': value + 1, 'pid': os.getpid()}\n",
         encoding="utf-8",
     )
-    module = _load_test_plugin(module_path, "isolated_plugin_success")
     monkeypatch.setenv("AETHERRA_PROFILE", "prod")
     monkeypatch.setenv("AETHERRA_PLUGIN_ISOLATION", "process")
     monkeypatch.setenv("AETHERRA_WORKSPACE_ROOT", str(tmp_path))
     monkeypatch.delenv("AETHERRA_SAFE_MODE", raising=False)
     monkeypatch.setattr(plugin_manager_module, "has_capability", lambda *_args: True)
 
-    manager = plugin_manager_module.PluginManager()
-    manager.plugins["isolated"] = module.IsolatedPlugin()
-    manager._plugin_modules["isolated"] = module
-
-    assert manager.execute_plugin("isolated", 4) == {"result": 5}
+    monkeypatch.setenv("AETHERRA_STATE_DIR", str(tmp_path / "state"))
+    _sign_test_plugin(module_path)
+    manager = plugin_manager_module.PluginManager(str(tmp_path))
+    assert manager.load_plugin("isolated_plugin")
+    result = manager.execute_plugin("isolated_plugin", 4)
+    assert result["result"] == 5
+    assert result["pid"] != os.getpid()
 
 
 def test_production_plugin_timeout_terminates_process(monkeypatch, tmp_path):
     module_path = tmp_path / "slow_isolated_plugin.py"
     marker_path = tmp_path / "late-side-effect.txt"
     module_path.write_text(
+        '"""Signed timeout fixture."""\n'
         "from pathlib import Path\n"
         "import time\n"
         "class SlowIsolatedPlugin:\n"
@@ -543,7 +556,6 @@ def test_production_plugin_timeout_terminates_process(monkeypatch, tmp_path):
         "        Path(marker).write_text('late', encoding='utf-8')\n",
         encoding="utf-8",
     )
-    module = _load_test_plugin(module_path, "isolated_plugin_timeout")
     monkeypatch.setenv("AETHERRA_PROFILE", "prod")
     monkeypatch.setenv("AETHERRA_PLUGIN_ISOLATION", "process")
     monkeypatch.setenv("AETHERRA_PLUGIN_MAX_RUNTIME_SEC", "0.1")
@@ -551,10 +563,13 @@ def test_production_plugin_timeout_terminates_process(monkeypatch, tmp_path):
     monkeypatch.delenv("AETHERRA_SAFE_MODE", raising=False)
     monkeypatch.setattr(plugin_manager_module, "has_capability", lambda *_args: True)
 
-    manager = plugin_manager_module.PluginManager()
-    manager.plugins["slow"] = module.SlowIsolatedPlugin()
-    manager._plugin_modules["slow"] = module
-
-    assert manager.execute_plugin("slow", str(marker_path)) is None
+    monkeypatch.setenv("AETHERRA_STATE_DIR", str(tmp_path / "state"))
+    _sign_test_plugin(module_path)
+    manager = plugin_manager_module.PluginManager(str(tmp_path))
+    assert manager.load_plugin("slow_isolated_plugin")
+    assert manager.execute_plugin("slow_isolated_plugin", str(marker_path)) is None
+    audit_path = tmp_path / ".aetherra" / "security" / "plugin_audit.jsonl"
+    entries = [json.loads(line) for line in audit_path.read_text().splitlines()]
+    assert any(entry.get("reason") == "quota_exceeded" for entry in entries)
     time.sleep(0.6)
     assert not marker_path.exists()
