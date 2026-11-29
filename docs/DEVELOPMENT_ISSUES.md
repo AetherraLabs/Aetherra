@@ -730,6 +730,15 @@ caller/unsigned/invalid/valid-signature tests plus denial before mutation. Closu
 reviewed evidence for supported artifact types, persistence and action boundaries.
 No passing rerun, fallback, planning success or release signature closes this record.
 
+P1 follow-up (2026-11-28, implementation awaiting publication review): existing Security verifiers now
+provide current supported artifact evidence; planning refreshes eligible decisions and preserves quarantine.
+Strict execution rechecks evidence and denies loaders without an exact artifact binding. The
+[bounded implementation and verification](RUNTIME_EVIDENCE_P1_SELFINC.md) retain original observations,
+unsupported formats, policy convergence, publisher enrollment, review limits and broader #67 requirements.
+This correction does not close the defect, establish native Linux behavior or change alpha acceptance.
+Publication review also retains the pre-existing `PlanAction`/dictionary ethics-interface mismatch;
+successful normal incorporation is not established by the positive CoreIntegrator fixture.
+
 ## DEV-SELFINC-002 — Startup ownership and opt-in
 
 **Status: OPEN — launcher and kernel opt-in defaults disagree.**

@@ -28,6 +28,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 import sqlite3
 import time
 from dataclasses import asdict, dataclass, field
@@ -1634,10 +1635,13 @@ class PolicyEngine:
             if self.config.capabilities_policy_path.exists():
                 with open(self.config.capabilities_policy_path, encoding="utf-8") as f:
                     return cast(dict[str, Any], json.load(f))
-        except Exception as e:
-            logger.debug(f"[POLICY] Failed to load capability policies: {e}")
+        except Exception:
+            logger.debug("[POLICY] Capability policy unavailable")
 
-        # Default policy - be permissive but flag risky capabilities
+        if self.config.strict_mode or self.config.trust_mode == "strict":
+            return {}  # Unavailable is not an explicit empty capability grant.
+
+        # Development policy retains its historical non-strict behavior.
         return {
             "version": "1.0",
             "allowed_capabilities": [
@@ -1742,7 +1746,28 @@ class PolicyEngine:
 
     def evaluate_capabilities(self, capabilities: list[str]) -> tuple[bool, list[str]]:
         """Evaluate if capabilities are allowed by policy."""
+        self.capability_policies = self._load_capability_policies()
         policy = self.capability_policies
+        strict = self.config.strict_mode or self.config.trust_mode == "strict"
+        if (
+            (
+                strict
+                and (
+                    not isinstance(policy, dict) or "allowed_capabilities" not in policy
+                )
+            )
+            or not isinstance(policy, dict)
+            or any(
+                not isinstance(policy.get(name, []), list)
+                or any(not isinstance(value, str) for value in policy.get(name, []))
+                for name in (
+                    "allowed_capabilities",
+                    "restricted_capabilities",
+                    "denied_capabilities",
+                )
+            )
+        ):
+            return False, ["capability_policy_invalid"]
         reasons = []
         allowed = True
 
@@ -1751,7 +1776,7 @@ class PolicyEngine:
                 allowed = False
                 reasons.append(f"denied_capability: {capability}")
             elif capability in policy.get("restricted_capabilities", []):
-                if self.config.strict_mode:
+                if strict:
                     allowed = False
                     reasons.append(
                         f"restricted_capability_in_strict_mode: {capability}"
@@ -1759,7 +1784,7 @@ class PolicyEngine:
                 else:
                     reasons.append(f"restricted_capability_flagged: {capability}")
             elif capability not in policy.get("allowed_capabilities", []):
-                if self.config.strict_mode:
+                if strict:
                     allowed = False
                     reasons.append(f"unknown_capability_in_strict_mode: {capability}")
                 else:
@@ -1783,8 +1808,10 @@ class SecurityGate:
         """Perform comprehensive security evaluation."""
         decision = SafetyDecision(file_id=file_item.id)
 
-        # Step 1: Signature verification (placeholder for now)
-        decision.verified, signing_info = self._verify_signatures(file_item)
+        # Only current supported artifact evidence can establish verification.
+        decision.verified, signing_info = self._verify_signatures(
+            file_item, classification
+        )
         decision.signing = signing_info
 
         # Step 2: Static security scans
@@ -1806,6 +1833,12 @@ class SecurityGate:
             file_item, classification, decision.verified, capability_ok, risk_level
         )
 
+        if any(value.startswith("ERROR") for value in scan_results.values()):
+            decision.trust_tier = TrustTier.QUARANTINED
+            decision.reasons.append("static_scan_unavailable")
+        if not decision.verified:
+            decision.reasons.append(str(signing_info.get("reason", "unverified")))
+
         # Step 6: Final decision reasoning
         decision.reasons.extend(
             self._generate_decision_reasons(file_item, classification, decision)
@@ -1813,26 +1846,104 @@ class SecurityGate:
 
         return decision
 
-    def _verify_signatures(self, file_item: FileItem) -> tuple[bool, dict[str, Any]]:
-        """Verify file signatures (placeholder implementation)."""
-        # TODO: Implement actual signature verification
-        # For now, check if file is in trusted locations or has known patterns
-
-        path = Path(file_item.path)
-        trusted_paths = ["Aetherra/core", "Aetherra/aetherra_core", "src/lyrixa"]
-
-        is_trusted_location = any(
-            trusted_path in str(path) for trusted_path in trusted_paths
-        )
-
-        signing_info = {
-            "method": "path_based_trust",
-            "trusted_location": is_trusted_location,
-            "signature_present": False,  # Would check for actual signatures
+    def _verify_signatures(
+        self, file_item: FileItem, classification: ClassificationResult | None = None
+    ) -> tuple[bool, dict[str, Any]]:
+        """Adapt existing verifiers; paths and development allowances are not evidence."""
+        info: dict[str, Any] = {
+            "schema": 1,
+            "method": "unsupported",
+            "signature_present": False,
             "signature_valid": False,
+            "reason": "unsupported_artifact",
         }
+        try:
+            path = Path(file_item.path)
+            limit = self.config.max_file_mb * 1024 * 1024
+            if not path.is_file() or path.stat().st_size > limit:
+                info["reason"] = "artifact_unavailable"
+                return False, info
+            payload = path.read_bytes()
+            digest = hashlib.sha256(payload).hexdigest()
+            info["artifact_sha256"] = digest
+            if digest != file_item.hash:
+                info["reason"] = "artifact_changed_rescan_required"
+                return False, info
+            kind = classification.type if classification else file_item.type
+            if path.suffix.lower() == ".aether":
+                # Aetherra imports
+                from Aetherra.security import script_signing
 
-        return is_trusted_location, signing_info
+                info["method"] = "hmac_sha256"
+                text = payload.decode("utf-8")
+                info["signature_present"] = text.startswith(
+                    script_signing.SIGNATURE_MARKER
+                )
+                valid, _ = script_signing.verify_embedded_signature(
+                    text, require_configured_secret=True
+                )
+            elif kind == ItemType.PLUGIN:
+                # Aetherra imports
+                from Aetherra.security import plugin_signing
+
+                info["method"] = "ed25519_manifest"
+                candidates = [
+                    p
+                    for p in (
+                        path.parent / "plugin.json",
+                        path.parent / "manifest.json",
+                    )
+                    if p.is_file()
+                ]
+                if len(candidates) != 1 or candidates[0].stat().st_size > limit:
+                    info["reason"] = "plugin_manifest_unavailable"
+                    return False, info
+                manifest_bytes = candidates[0].read_bytes()
+                manifest = json.loads(manifest_bytes)
+                if not isinstance(manifest, dict):
+                    raise ValueError
+                info["signature_present"] = bool(manifest.get("signature"))
+                # The legacy aggregate hash has no per-file framing. Only a
+                # single bound file proves these individual artifact bytes.
+                names = manifest.get("code_files")
+                if (
+                    not isinstance(names, list)
+                    or len(names) != 1
+                    or any(not isinstance(n, str) or not n for n in names)
+                ):
+                    info["reason"] = "plugin_code_binding_required"
+                    return False, info
+                parent = path.parent.resolve()
+                files = [(parent / name).resolve() for name in names]
+                if path.resolve() not in files or any(
+                    not f.is_relative_to(parent) or not f.is_file() for f in files
+                ):
+                    info["reason"] = "plugin_code_binding_invalid"
+                    return False, info
+                code_hash = manifest.get("code_hash")
+                if (
+                    sum(f.stat().st_size for f in files) > limit
+                    or not isinstance(code_hash, str)
+                    or re.fullmatch(r"[0-9a-f]{64}", code_hash) is None
+                    or code_hash != digest
+                ):
+                    info["reason"] = "plugin_code_binding_invalid"
+                    return False, info
+                info["manifest_sha256"] = hashlib.sha256(manifest_bytes).hexdigest()
+                valid = plugin_signing.verify_plugin_signature(
+                    manifest, strict=True, base_dir=parent
+                )
+            else:
+                return False, info
+            if path.read_bytes() != payload:
+                info["reason"] = "artifact_changed_rescan_required"
+                return False, info
+            info["signature_valid"] = bool(valid)
+            info["reason"] = "verified" if valid else "signature_unavailable_or_invalid"
+            return bool(valid), info
+        except Exception:
+            info["reason"] = "verification_error"
+            return False, info
 
     def _run_static_scans(
         self, file_item: FileItem, classification: ClassificationResult
@@ -1874,8 +1985,8 @@ class SecurityGate:
                 except Exception:
                     results["risk_patterns"] = "ERROR: Could not scan"
 
-        except Exception as e:
-            results["scan_error"] = f"ERROR: {str(e)[:100]}"
+        except Exception:
+            results["scan_error"] = "ERROR: scan_unavailable"
 
         return results
 
@@ -1924,8 +2035,8 @@ class SecurityGate:
             else:
                 results["complexity"] = "PASS"
 
-        except Exception as e:
-            results["python_scan_error"] = f"ERROR: {str(e)[:50]}"
+        except Exception:
+            results["python_scan_error"] = "ERROR: python_scan_unavailable"
 
         return results
 
@@ -1950,8 +2061,8 @@ class SecurityGate:
             else:
                 results["aether_safety"] = "PASS"
 
-        except Exception as e:
-            results["aether_scan_error"] = f"ERROR: {str(e)[:50]}"
+        except Exception:
+            results["aether_scan_error"] = "ERROR: aether_scan_unavailable"
 
         return results
 
@@ -1992,13 +2103,16 @@ class SecurityGate:
     ) -> TrustTier:
         """Assign trust tier based on all security factors."""
 
+        if not capability_ok:
+            return TrustTier.QUARANTINED
+        if (
+            self.config.strict_mode or self.config.trust_mode == "strict"
+        ) and not verified:
+            return TrustTier.QUARANTINED
+
         # Verified files get higher trust
         if verified and capability_ok and risk_level == "low":
             return TrustTier.VERIFIED
-
-        # Files in core system paths with good capabilities
-        if "aetherra_core" in file_item.path.lower() and capability_ok:
-            return TrustTier.TRUSTED
 
         # Standard files that pass basic checks
         if capability_ok and risk_level in ["low", "medium"]:
@@ -2999,8 +3113,27 @@ class CoreIntegrator:
                 ],
             }
 
+        def evidence_denied(reason: str) -> dict[str, Any]:
+            return {
+                "ok": False,
+                "applied": applied,
+                "skipped": skipped,
+                "errors": errors + 1,
+                "status": "evidence_unavailable",
+                "reason": reason,
+                "results": results,
+            }
+
+        evidence_error = self.service._plan_evidence_error(plan)
+        if evidence_error:
+            return evidence_denied(evidence_error)
+
         actions = plan.get("actions", [])
         for act in actions:
+            # Earlier actions may await or change an artifact, key, or policy.
+            evidence_error = self.service._plan_evidence_error({"actions": [act]})
+            if evidence_error:
+                return evidence_denied(evidence_error)
             try:
                 # Accept both PlanAction dataclass and dict
                 if hasattr(act, "action"):
@@ -3054,6 +3187,10 @@ class CoreIntegrator:
                 except Exception as exc:
                     # Never fail plan execution due to audit logging, but record it
                     logger.debug(f"[SELFINC][AUDIT] append failed: {exc}")
+                if res.get("status") == "evidence_unavailable":
+                    return evidence_denied(
+                        res.get("reason", "current_artifact_evidence_required")
+                    )
                 if res.get("status") == "applied":
                     applied += 1
                 elif res.get("status") == "skipped":
@@ -3226,6 +3363,34 @@ class CoreIntegrator:
                     "reason": "aether_script_service_missing",
                     "action": action,
                     "path": path,
+                }
+            # Service resolution may have yielded after the plan/action checks.
+            # Content-derived IDs can be rediscovered at another path. Evidence
+            # for that new row must not authorize execution of our captured path.
+            if (
+                self.service.config.strict_mode
+                or self.service.config.trust_mode == "strict"
+            ):
+                current = self.service.code_index.get_file(file_id)
+                if (
+                    current is None
+                    or file_item is None
+                    or Path(current.path).resolve() != Path(path).resolve()
+                    or current.hash != file_item.hash
+                ):
+                    return {
+                        "status": "evidence_unavailable",
+                        "action": action,
+                        "reason": "artifact_scope_changed",
+                    }
+            evidence_error = self.service._plan_evidence_error(
+                {"actions": [{"action": action, "target": target}]}
+            )
+            if evidence_error:
+                return {
+                    "status": "evidence_unavailable",
+                    "action": action,
+                    "reason": evidence_error,
                 }
             try:
                 result = await svc.execute_script_file(path)
@@ -4639,40 +4804,13 @@ class SelfIncorporationService:
 
         for classification in classified_files:
             try:
-                # Check if already evaluated (skip if up to date)
                 existing = self.safety_index.get_decision(classification.file_id)
-                if (
-                    existing
-                    and existing.trust_tier != TrustTier.QUARANTINED
-                    and (not trust_filter or trust_filter == existing.trust_tier.value)
+                if trust_filter and (
+                    not existing or trust_filter != existing.trust_tier.value
                 ):
-                    # Skip unless trust filter specifically requested
                     continue
-
-                # Get file info for evaluation
-                file_item = self.code_index.get_file(classification.file_id)
-                if not file_item:
-                    continue
-
-                # Run security evaluation
-                decision = self.security_gate.evaluate_security(
-                    file_item, classification
-                )
-                self.safety_index.store_decision(decision)
+                self._refresh_safety_decision(classification)
                 evaluated += 1
-
-                # Log significant decisions and quarantine if needed
-                if decision.trust_tier == TrustTier.QUARANTINED:
-                    logger.info(
-                        f"[SELFINC] {file_item.path} -> QUARANTINED. Triggering quarantine workflow."
-                    )
-                    self.quarantine_file(
-                        classification.file_id,
-                        reason="Security evaluation: high risk/quarantined",
-                        context={"path": file_item.path},
-                    )
-                elif decision.trust_tier == TrustTier.VERIFIED:
-                    logger.info(f"[SELFINC] {file_item.path} -> VERIFIED")
 
                 # Yield control periodically
                 if evaluated % 25 == 0:
@@ -4684,6 +4822,71 @@ class SelfIncorporationService:
                 )
 
         return evaluated
+
+    def _refresh_safety_decision(
+        self, classification: ClassificationResult
+    ) -> SafetyDecision:
+        """Persist a new point-in-time assessment; old rows are never authority."""
+        item = self.code_index.get_file(classification.file_id)
+        if item is None:
+            decision = SafetyDecision(
+                classification.file_id,
+                trust_tier=TrustTier.QUARANTINED,
+                reasons=["artifact_unavailable"],
+            )
+        else:
+            decision = self.security_gate.evaluate_security(item, classification)
+        self.safety_index.store_decision(decision)
+        if decision.trust_tier == TrustTier.QUARANTINED:
+            self.quarantine_file(
+                classification.file_id,
+                "Artifact evidence denied; supply supported signatures and explicit capability policy, then reevaluate.",
+                context={
+                    "reason_code": decision.signing.get(
+                        "reason", "evidence_unavailable"
+                    )
+                },
+            )
+        return decision
+
+    def _plan_evidence_error(self, plan: dict[str, Any]) -> str | None:
+        """Recheck strict evidence without granting approval or releasing quarantine."""
+        if not (self.config.strict_mode or self.config.trust_mode == "strict"):
+            return None
+        try:
+            for action in plan.get("actions", []):
+                canonical = CoreIntegrator._action_to_canonical_dict(action)
+                target = canonical["target"]
+                classification = self.classification_index.get_classification(
+                    target.get("file_id")
+                )
+                if classification is None:
+                    return "classification_unavailable"
+                previous = self.safety_index.get_decision(classification.file_id)
+                if previous is None or previous.trust_tier == TrustTier.QUARANTINED:
+                    return "artifact_not_eligible"
+                if (
+                    target.get("type") != classification.type.value
+                    or target.get("capabilities")
+                    != classification.declared_capabilities
+                    or canonical["action"]
+                    != self.integration_planner._determine_action_type(classification)
+                ):
+                    return "classification_scope_changed"
+                decision = self._refresh_safety_decision(classification)
+                if (
+                    not decision.verified
+                    or not decision.capability_ok
+                    or decision.trust_tier == TrustTier.QUARANTINED
+                ):
+                    return "current_artifact_evidence_required"
+                # Name-based plugin imports/HMR cannot bind the executed module to
+                # these verified bytes. Retain verification, deny strict dispatch.
+                if canonical["action"] != "load_aether_script":
+                    return "strict_dispatch_unbound"
+            return None
+        except Exception:
+            return "evidence_check_error"
 
     async def get_trust_summary(self) -> dict[str, Any]:
         """Get summary of trust tier distributions."""
@@ -4748,9 +4951,13 @@ class SelfIncorporationService:
         if include_experimental:
             trust_tiers.append(TrustTier.EXPERIMENTAL)
 
-        for tier in trust_tiers:
-            decisions = self.safety_index.list_by_trust_tier(tier)
-            all_decisions.extend(decisions)
+        for classification in classifications:
+            previous = self.safety_index.get_decision(classification.file_id)
+            if previous is None or previous.trust_tier == TrustTier.QUARANTINED:
+                continue  # Planning cannot enroll artifacts or release quarantines.
+            decision = self._refresh_safety_decision(classification)
+            if decision.trust_tier in trust_tiers:
+                all_decisions.append(decision)
 
         logger.info(
             f"[SELFINC] Planning for {len(classifications)} classifications, "
@@ -5067,8 +5274,8 @@ class SelfIncorporationService:
             "errors": exec_result.get("errors", 0),
             "duration": time.time() - start_time,
         }
-        if exec_result.get("status") == "scope_mismatch":
-            result["status"] = "scope_mismatch"
+        if exec_result.get("status") in {"scope_mismatch", "evidence_unavailable"}:
+            result["status"] = exec_result["status"]
             result["reason"] = exec_result.get("reason")
         if rollback_tokens:
             result["rollback_tokens"] = rollback_tokens

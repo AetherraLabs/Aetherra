@@ -41,22 +41,26 @@ def _is_production_profile() -> bool:
 def _strict_signature_verification_enabled() -> bool:
     if os.getenv("AETHERRA_PROD_UNSAFE_ALLOW", "0") == "1":
         return False
-    return os.getenv("AETHERRA_SCRIPT_VERIFY_STRICT", "0") == "1" or _is_production_profile()
+    return (
+        os.getenv("AETHERRA_SCRIPT_VERIFY_STRICT", "0") == "1"
+        or _is_production_profile()
+    )
 
 
-def _get_secret_bytes() -> bytes:
+def _get_secret_bytes(*, require_configured: bool = False) -> bytes:
     if get_key:
         key = get_key(DEFAULT_KEY_NAME)
-        if key:
+        if key and (not require_configured or key != "aetherra-dev-signing-secret"):
             return key.encode("utf-8")
+    if require_configured:
+        raise ValueError("configured signing key unavailable")
     # Fallback dev secret. Replace in production via api_keys store.
     return b"aetherra-dev-signing-secret"
 
 
-def _compute_signature(payload: bytes) -> str:
-    secret = _get_secret_bytes()
-    mac = hmac.new(secret, payload, hashlib.sha256).hexdigest()
-    return mac
+def _compute_signature(payload: bytes, *, require_configured: bool = False) -> str:
+    secret = _get_secret_bytes(require_configured=require_configured)
+    return hmac.new(secret, payload, hashlib.sha256).hexdigest()
 
 
 def _split_header_and_body(script_content: str) -> tuple[str, str]:
@@ -90,7 +94,10 @@ def embed_signature(script_content: str) -> str:
     return f"{signed_header}\n{body}"
 
 
-def verify_embedded_signature(script_content: str) -> tuple[bool, str]:
+def verify_embedded_signature(
+    script_content: str, *, require_configured_secret: bool = False
+) -> tuple[bool, str]:
+    """Verify exact source; optionally reject the historical development secret."""
     header, body = _split_header_and_body(script_content)
     if not header:
         if _strict_signature_verification_enabled():
@@ -101,7 +108,12 @@ def verify_embedded_signature(script_content: str) -> tuple[bool, str]:
         provided = provided.strip()
     except ValueError:
         return False, "invalid signature header format"
-    expected = _compute_signature(body.encode("utf-8"))
+    try:
+        expected = _compute_signature(
+            body.encode("utf-8"), require_configured=require_configured_secret
+        )
+    except Exception:
+        return False, "configured signing key unavailable"
     if hmac.compare_digest(provided, expected):
         return True, "ok"
     return False, "signature mismatch"
