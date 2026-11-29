@@ -1,0 +1,185 @@
+{
+  "schema": 1,
+  "date": "2026-11-29",
+  "issue": "DEV-NET-001",
+  "audit_id": "AUD-A01",
+  "source": "87de32af96bc045e9d4624060bae4efa8174103c",
+  "status": "reproduced; contract design only; runtime correction not implemented",
+  "environment": {
+    "platform": "Windows",
+    "python": "3.13.7",
+    "requests": "2.34.2",
+    "traffic": "two synthetic loopback servers; no external destination",
+    "guardian": "enabled/enforcing",
+    "network_policy": "strict; allow localhost; deny 127.0.0.1",
+    "capability": "audit_probe granted network:outbound",
+    "state": "isolated temporary profile"
+  },
+  "source_sha256": {
+    "Aetherra/security/net_policy.py": "cf59dfc7239c8674ae09768398f66dd12c416b4fd43eccf276d930273200999e",
+    "Aetherra/core/webhook_manager.py": "3d0098f7cb6a024312701d9bae653af3188c4656d918cc507414b88685a45fa4",
+    "Aetherra/hub/federation.py": "a8f686e6cdb7039530c8ce6020d469f1fa3a2f43dd8e838db3474dc8111ab8a5",
+    "Aetherra/security/sdk_egress.py": "a1c17d66045bea13ab8e614053f994f73d1955a25ef0040e05dbe3e04ac17d18"
+  },
+  "checks": [
+    {
+      "label": "redirect-baseline",
+      "receipt": {
+        "label": "redirect-baseline",
+        "base": "87de32af96bc045e9d4624060bae4efa8174103c",
+        "source": "fresh detached main checkout; sanitized offline test environment",
+        "started_local": "2026-11-29T10:55:53.712916-07:00",
+        "command": [
+          "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+          "D:\\Aetherra Labs\\.codex-plugin-main-20261129\\probe_net_redirect.py"
+        ],
+        "cwd": "D:\\Aetherra Labs\\.codex-plugin-main-20261129\\repo",
+        "timeout_seconds": 300,
+        "timed_out": false,
+        "return_code": 1,
+        "exit_code": 1,
+        "seconds": 3.66,
+        "owned_survivors_before_cleanup": [],
+        "external_network_denials": 0,
+        "log_sha256": "546245197d5f855b73fcd02bdc27b583e3af07481912a6feef43c78a7fe981a3"
+      },
+      "observation": {
+        "source": "87de32af96bc045e9d4624060bae4efa8174103c",
+        "scope": "loopback only, synthetic policy; existing http_get and Guardian",
+        "initial_allowed": true,
+        "destination_allowed_directly": false,
+        "http_status": 200,
+        "redirect_count": 1,
+        "destination_hit_count": 1
+      },
+      "disposition": "failed acceptance check: denied destination received a request",
+      "probe_path": "D:\\Aetherra Labs\\.codex-plugin-main-20261129\\probe_net_redirect.py",
+      "probe_sha256": "a60fecdd4d3ed6e08f1b78468f955ebda740c0a89fbaf1f50a8997c87e4892b0",
+      "probe_source": "\"\"\"Loopback-only redirect diagnostic, rerun on merged main; known unsafe behavior is a failed acceptance check.\nWrites synthetic policy/state only in audit/output. No credentials or external hosts.\n\"\"\"\nimport json\nimport os\nfrom pathlib import Path\nimport sys\nimport tempfile\nimport threading\nfrom http.server import BaseHTTPRequestHandler, ThreadingHTTPServer\nAUDIT = Path(__file__).resolve().parent\nSOURCE = AUDIT / \"repo\"\nOUTPUT = AUDIT / \"redirect-baseline\"\nOUTPUT.mkdir(exist_ok=True)\nsys.dont_write_bytecode = True\nsys.path.insert(0, str(SOURCE))\nfor name in tuple(os.environ):\n    if name.lower().endswith(\"_proxy\") or name.startswith(\"AETHERRA_\"):\n        os.environ.pop(name, None)\nos.environ[\"NO_PROXY\"] = \"localhost,127.0.0.1\"\nos.environ[\"PYTHONDONTWRITEBYTECODE\"] = \"1\"\nstate = Path(tempfile.mkdtemp(prefix=\"net-redirect-\", dir=OUTPUT))\npolicy = state / \"policy\"\npolicy.mkdir()\nos.environ.update({\n    \"AETHERRA_PROFILE\": \"test\", \"AETHERRA_NET_STRICT\": \"1\",\n    \"AETHERRA_REQUIRE_CAPABILITIES\": \"1\", \"AETHERRA_GUARDIAN_ENABLED\": \"1\",\n    \"AETHERRA_GUARDIAN_MODE\": \"enforcing\", \"AETHERRA_POLICY_HOME\": str(policy),\n    \"AETHERRA_GUARDIAN_POLICY_HOME\": str(policy), \"AETHERRA_GUARDIAN_STATE_DIR\": str(state / \"guardian\"),\n    \"AETHERRA_STATE_DIR\": str(state / \"state\"), \"AETHERRA_WORKSPACE_ROOT\": str(state),\n})\n(policy / \"capabilities.json\").write_text(json.dumps({\"allow\": {\"audit_probe\": [\"network:outbound\"]}}))\n(policy / \"net_policy.json\").write_text(json.dumps({\"allow_domains\": [\"localhost\"], \"deny_domains\": [\"127.0.0.1\"]}))\n(policy / \"policy.json\").write_text(json.dumps({\"default\": \"allow\"}))\nfrom Aetherra.security.net_policy import http_get, is_domain_allowed\nhits = []\nclass Destination(BaseHTTPRequestHandler):\n    def do_GET(self):\n        hits.append(self.path)\n        self.send_response(200)\n        self.end_headers()\n        self.wfile.write(b\"synthetic-loopback-result\")\n    def log_message(self, *args):\n        pass\ndestination = ThreadingHTTPServer((\"127.0.0.1\", 0), Destination)\nredirect_url = f\"http://127.0.0.1:{destination.server_port}/synthetic\"\nclass Origin(BaseHTTPRequestHandler):\n    def do_GET(self):\n        self.send_response(302)\n        self.send_header(\"Location\", redirect_url)\n        self.end_headers()\n    def log_message(self, *args):\n        pass\norigin = ThreadingHTTPServer((\"127.0.0.1\", 0), Origin)\norigin_url = f\"http://localhost:{origin.server_port}/redirect\"\nthreads = [threading.Thread(target=s.serve_forever, daemon=True) for s in (origin, destination)]\nfor thread in threads:\n    thread.start()\ntry:\n    initial_allowed = is_domain_allowed(origin_url, \"audit_probe\")\n    destination_allowed = is_domain_allowed(redirect_url, \"audit_probe\")\n    assert initial_allowed is True and destination_allowed is False\n    response = http_get(origin_url, requester=\"audit_probe\", timeout=3)\n    print(json.dumps({\"source\": \"87de32af96bc045e9d4624060bae4efa8174103c\", \"scope\": \"loopback only, synthetic policy; existing http_get and Guardian\", \"initial_allowed\": initial_allowed, \"destination_allowed_directly\": destination_allowed, \"http_status\": response.status_code if response is not None else None, \"redirect_count\": len(response.history) if response is not None else None, \"destination_hit_count\": len(hits), \"state\": str(state)}, indent=2))\n    assert len(hits) == 0, \"denied redirected destination received an HTTP request\"\nfinally:\n    for server in (origin, destination):\n        server.shutdown()\n        server.server_close()\n    for thread in threads:\n        thread.join(timeout=2)\n\n"
+    },
+    {
+      "label": "redirect-post-baseline",
+      "receipt": {
+        "label": "redirect-post-baseline",
+        "base": "87de32af96bc045e9d4624060bae4efa8174103c",
+        "source": "fresh detached main checkout; sanitized offline test environment",
+        "started_local": "2026-11-29T10:57:25.588683-07:00",
+        "command": [
+          "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+          "D:\\Aetherra Labs\\.codex-plugin-main-20261129\\probe_net_redirect_post.py"
+        ],
+        "cwd": "D:\\Aetherra Labs\\.codex-plugin-main-20261129\\repo",
+        "timeout_seconds": 300,
+        "timed_out": false,
+        "return_code": 0,
+        "exit_code": 0,
+        "seconds": 3.66,
+        "owned_survivors_before_cleanup": [],
+        "external_network_denials": 0,
+        "log_sha256": "dc9fc659f7b3d883b9c4144b3ad632f2339199cd4d64c69016bca515209adb58"
+      },
+      "observation": {
+        "source": "87de32af96bc045e9d4624060bae4efa8174103c",
+        "scope": "loopback only, synthetic policy; existing http_post and Guardian; 307 preserves POST",
+        "initial_allowed": true,
+        "destination_allowed_directly": false,
+        "http_status": 501,
+        "redirect_count": 1,
+        "destination_hit_count": 0
+      },
+      "disposition": "incomplete probe: destination lacked POST handler; HTTP 501, not a product pass",
+      "probe_path": "D:\\Aetherra Labs\\.codex-plugin-main-20261129\\probe_net_redirect_post.py",
+      "probe_sha256": "7bf20b619fb030e1485de24ee738b660825f393b837795167b39826b2c7a4a5c",
+      "probe_source": "\"\"\"Loopback-only redirect diagnostic, rerun on merged main; known unsafe behavior is a failed acceptance check.\nWrites synthetic policy/state only in audit/output. No credentials or external hosts.\n\"\"\"\nimport json\nimport os\nfrom pathlib import Path\nimport sys\nimport tempfile\nimport threading\nfrom http.server import BaseHTTPRequestHandler, ThreadingHTTPServer\nAUDIT = Path(__file__).resolve().parent\nSOURCE = AUDIT / \"repo\"\nOUTPUT = AUDIT / \"redirect-baseline\"\nOUTPUT.mkdir(exist_ok=True)\nsys.dont_write_bytecode = True\nsys.path.insert(0, str(SOURCE))\nfor name in tuple(os.environ):\n    if name.lower().endswith(\"_proxy\") or name.startswith(\"AETHERRA_\"):\n        os.environ.pop(name, None)\nos.environ[\"NO_PROXY\"] = \"localhost,127.0.0.1\"\nos.environ[\"PYTHONDONTWRITEBYTECODE\"] = \"1\"\nstate = Path(tempfile.mkdtemp(prefix=\"net-redirect-\", dir=OUTPUT))\npolicy = state / \"policy\"\npolicy.mkdir()\nos.environ.update({\n    \"AETHERRA_PROFILE\": \"test\", \"AETHERRA_NET_STRICT\": \"1\",\n    \"AETHERRA_REQUIRE_CAPABILITIES\": \"1\", \"AETHERRA_GUARDIAN_ENABLED\": \"1\",\n    \"AETHERRA_GUARDIAN_MODE\": \"enforcing\", \"AETHERRA_POLICY_HOME\": str(policy),\n    \"AETHERRA_GUARDIAN_POLICY_HOME\": str(policy), \"AETHERRA_GUARDIAN_STATE_DIR\": str(state / \"guardian\"),\n    \"AETHERRA_STATE_DIR\": str(state / \"state\"), \"AETHERRA_WORKSPACE_ROOT\": str(state),\n})\n(policy / \"capabilities.json\").write_text(json.dumps({\"allow\": {\"audit_probe\": [\"network:outbound\"]}}))\n(policy / \"net_policy.json\").write_text(json.dumps({\"allow_domains\": [\"localhost\"], \"deny_domains\": [\"127.0.0.1\"]}))\n(policy / \"policy.json\").write_text(json.dumps({\"default\": \"allow\"}))\nfrom Aetherra.security.net_policy import http_post, is_domain_allowed\nhits = []\nclass Destination(BaseHTTPRequestHandler):\n    def do_GET(self):\n        hits.append(self.path)\n        self.send_response(200)\n        self.end_headers()\n        self.wfile.write(b\"synthetic-loopback-result\")\n    def log_message(self, *args):\n        pass\ndestination = ThreadingHTTPServer((\"127.0.0.1\", 0), Destination)\nredirect_url = f\"http://127.0.0.1:{destination.server_port}/synthetic\"\nclass Origin(BaseHTTPRequestHandler):\n    def do_POST(self):\n        self.send_response(307)\n        self.send_header(\"Location\", redirect_url)\n        self.end_headers()\n    def log_message(self, *args):\n        pass\norigin = ThreadingHTTPServer((\"127.0.0.1\", 0), Origin)\norigin_url = f\"http://localhost:{origin.server_port}/redirect\"\nthreads = [threading.Thread(target=s.serve_forever, daemon=True) for s in (origin, destination)]\nfor thread in threads:\n    thread.start()\ntry:\n    initial_allowed = is_domain_allowed(origin_url, \"audit_probe\")\n    destination_allowed = is_domain_allowed(redirect_url, \"audit_probe\")\n    assert initial_allowed is True and destination_allowed is False\n    response = http_post(origin_url, {\"synthetic\": True}, requester=\"audit_probe\", timeout=3)\n    print(json.dumps({\"source\": \"87de32af96bc045e9d4624060bae4efa8174103c\", \"scope\": \"loopback only, synthetic policy; existing http_post and Guardian; 307 preserves POST\", \"initial_allowed\": initial_allowed, \"destination_allowed_directly\": destination_allowed, \"http_status\": response.status_code if response is not None else None, \"redirect_count\": len(response.history) if response is not None else None, \"destination_hit_count\": len(hits), \"state\": str(state)}, indent=2))\n    assert len(hits) == 0, \"denied redirected destination received an HTTP request\"\nfinally:\n    for server in (origin, destination):\n        server.shutdown()\n        server.server_close()\n    for thread in threads:\n        thread.join(timeout=2)\n\n"
+    },
+    {
+      "label": "redirect-post-reviewed",
+      "receipt": {
+        "label": "redirect-post-reviewed",
+        "base": "87de32af96bc045e9d4624060bae4efa8174103c",
+        "source": "fresh detached main checkout; sanitized offline test environment",
+        "started_local": "2026-11-29T10:58:06.730282-07:00",
+        "command": [
+          "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+          "D:\\Aetherra Labs\\.codex-plugin-main-20261129\\probe_net_redirect_post_reviewed.py"
+        ],
+        "cwd": "D:\\Aetherra Labs\\.codex-plugin-main-20261129\\repo",
+        "timeout_seconds": 300,
+        "timed_out": false,
+        "return_code": 1,
+        "exit_code": 1,
+        "seconds": 4.21,
+        "owned_survivors_before_cleanup": [],
+        "external_network_denials": 0,
+        "log_sha256": "4a8c72df7c79bbebd152966055df8605df8191a6da58afe92973f14e585cfe4b"
+      },
+      "observation": {
+        "source": "87de32af96bc045e9d4624060bae4efa8174103c",
+        "scope": "loopback only, synthetic policy; existing http_post and Guardian; 307 preserves POST",
+        "initial_allowed": true,
+        "destination_allowed_directly": false,
+        "http_status": 200,
+        "redirect_count": 1,
+        "destination_hit_count": 1
+      },
+      "disposition": "failed acceptance check: denied destination received a request",
+      "probe_path": "D:\\Aetherra Labs\\.codex-plugin-main-20261129\\probe_net_redirect_post_reviewed.py",
+      "probe_sha256": "d136e166712a3971235ca541c238d5e77605ec5357916d50002153f9d07330ef",
+      "probe_source": "\"\"\"Loopback-only redirect diagnostic, rerun on merged main; known unsafe behavior is a failed acceptance check.\nWrites synthetic policy/state only in audit/output. No credentials or external hosts.\n\"\"\"\nimport json\nimport os\nfrom pathlib import Path\nimport sys\nimport tempfile\nimport threading\nfrom http.server import BaseHTTPRequestHandler, ThreadingHTTPServer\nAUDIT = Path(__file__).resolve().parent\nSOURCE = AUDIT / \"repo\"\nOUTPUT = AUDIT / \"redirect-baseline\"\nOUTPUT.mkdir(exist_ok=True)\nsys.dont_write_bytecode = True\nsys.path.insert(0, str(SOURCE))\nfor name in tuple(os.environ):\n    if name.lower().endswith(\"_proxy\") or name.startswith(\"AETHERRA_\"):\n        os.environ.pop(name, None)\nos.environ[\"NO_PROXY\"] = \"localhost,127.0.0.1\"\nos.environ[\"PYTHONDONTWRITEBYTECODE\"] = \"1\"\nstate = Path(tempfile.mkdtemp(prefix=\"net-redirect-\", dir=OUTPUT))\npolicy = state / \"policy\"\npolicy.mkdir()\nos.environ.update({\n    \"AETHERRA_PROFILE\": \"test\", \"AETHERRA_NET_STRICT\": \"1\",\n    \"AETHERRA_REQUIRE_CAPABILITIES\": \"1\", \"AETHERRA_GUARDIAN_ENABLED\": \"1\",\n    \"AETHERRA_GUARDIAN_MODE\": \"enforcing\", \"AETHERRA_POLICY_HOME\": str(policy),\n    \"AETHERRA_GUARDIAN_POLICY_HOME\": str(policy), \"AETHERRA_GUARDIAN_STATE_DIR\": str(state / \"guardian\"),\n    \"AETHERRA_STATE_DIR\": str(state / \"state\"), \"AETHERRA_WORKSPACE_ROOT\": str(state),\n})\n(policy / \"capabilities.json\").write_text(json.dumps({\"allow\": {\"audit_probe\": [\"network:outbound\"]}}))\n(policy / \"net_policy.json\").write_text(json.dumps({\"allow_domains\": [\"localhost\"], \"deny_domains\": [\"127.0.0.1\"]}))\n(policy / \"policy.json\").write_text(json.dumps({\"default\": \"allow\"}))\nfrom Aetherra.security.net_policy import http_post, is_domain_allowed\nhits = []\nclass Destination(BaseHTTPRequestHandler):\n    def do_POST(self):\n        hits.append(self.path)\n        self.send_response(200)\n        self.end_headers()\n        self.wfile.write(b\"synthetic-loopback-result\")\n    def log_message(self, *args):\n        pass\ndestination = ThreadingHTTPServer((\"127.0.0.1\", 0), Destination)\nredirect_url = f\"http://127.0.0.1:{destination.server_port}/synthetic\"\nclass Origin(BaseHTTPRequestHandler):\n    def do_POST(self):\n        self.send_response(307)\n        self.send_header(\"Location\", redirect_url)\n        self.end_headers()\n    def log_message(self, *args):\n        pass\norigin = ThreadingHTTPServer((\"127.0.0.1\", 0), Origin)\norigin_url = f\"http://localhost:{origin.server_port}/redirect\"\nthreads = [threading.Thread(target=s.serve_forever, daemon=True) for s in (origin, destination)]\nfor thread in threads:\n    thread.start()\ntry:\n    initial_allowed = is_domain_allowed(origin_url, \"audit_probe\")\n    destination_allowed = is_domain_allowed(redirect_url, \"audit_probe\")\n    assert initial_allowed is True and destination_allowed is False\n    response = http_post(origin_url, {\"synthetic\": True}, requester=\"audit_probe\", timeout=3)\n    print(json.dumps({\"source\": \"87de32af96bc045e9d4624060bae4efa8174103c\", \"scope\": \"loopback only, synthetic policy; existing http_post and Guardian; 307 preserves POST\", \"initial_allowed\": initial_allowed, \"destination_allowed_directly\": destination_allowed, \"http_status\": response.status_code if response is not None else None, \"redirect_count\": len(response.history) if response is not None else None, \"destination_hit_count\": len(hits), \"state\": str(state)}, indent=2))\n    assert response is not None and response.status_code == 200, \"probe destination handler did not return its control response\"\n    assert len(hits) == 0, \"denied redirected destination received an HTTP request\"\nfinally:\n    for server in (origin, destination):\n        server.shutdown()\n        server.server_close()\n    for thread in threads:\n        thread.join(timeout=2)\n\n"
+    }
+  ],
+  "collision_check": {
+    "register": "no DEV-NET-001 on merged main",
+    "github_queries": [
+      "redirect network",
+      "\"net_policy\"",
+      "\"redirect\"",
+      "\"DEV-NET-001\""
+    ],
+    "results": "no matches returned on 2026-11-29",
+    "new_github_issue_created": false
+  },
+  "limits": [
+    "GET/302 and POST/307 tested; remaining redirect status codes not yet tested.",
+    "No DNS rebinding, proxy, external deployment or exploitability verification.",
+    "An initial POST probe omitted a destination handler; retain its 501 result as inconclusive, not a safety pass.",
+    "No Guardian, Security, signing, timeout, approval or runtime authority changes."
+  ],
+  "existing_regressions": {
+    "summary": "106 passed in 31.98s",
+    "receipt": {
+      "label": "network-existing-baseline",
+      "base": "87de32af96bc045e9d4624060bae4efa8174103c",
+      "source": "fresh detached main checkout; sanitized offline test environment",
+      "started_local": "2026-11-29T11:06:20.920991-07:00",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-o",
+        "addopts=",
+        "tests/unit/test_net_policy.py",
+        "tests/unit/test_federation_manager.py",
+        "tests/unit/test_federation_persistence.py",
+        "tests/integration/test_webhook_manager_security.py",
+        "tests/unit/test_sdk_egress.py",
+        "-o",
+        "cache_dir=D:\\Aetherra Labs\\.codex-plugin-main-20261129\\test-results\\network-existing-baseline\\cache",
+        "--basetemp",
+        "D:\\Aetherra Labs\\.codex-plugin-main-20261129\\test-results\\network-existing-baseline\\pytest-tmp",
+        "--junitxml=D:\\Aetherra Labs\\.codex-plugin-main-20261129\\test-results\\network-existing-baseline\\junit.xml"
+      ],
+      "cwd": "D:\\Aetherra Labs\\.codex-plugin-main-20261129\\repo",
+      "timeout_seconds": 300,
+      "timed_out": false,
+      "return_code": 0,
+      "exit_code": 0,
+      "seconds": 33.61,
+      "owned_survivors_before_cleanup": [],
+      "external_network_denials": 0,
+      "log_sha256": "cb83039c18f243b355120d5204add8954d30f0118a17f90ca7231e66f3b9b272"
+    },
+    "interpretation": "Existing tests pass; they do not cover the denied redirected send reproduced by the two failed probes."
+  }
+}

@@ -106,6 +106,7 @@ this document establishes development practice only.
 | [DEV-SELFINC-001](#dev-selfinc-001--verification-and-planning-trust) | OPEN | Security/Runtime maintainers | How will strict artifact evidence govern persisted planning trust? |
 | [DEV-SELFINC-002](#dev-selfinc-002--startup-ownership-and-opt-in) | OPEN | Runtime/Kernel maintainers | Which configured instance owns Self-Incorporation startup and status? |
 | [DEV-PLUGIN-001](#dev-plugin-001--plugin-verification-before-import) | INVESTIGATING | Security/Plugin maintainers | Review pre-import verification and governed cached-plugin lifecycle correction. |
+| [DEV-NET-001](#dev-net-001--network-redirect-authorization) | INVESTIGATING | Network Security/Guardian maintainers | Local correction reviewed and verified; PR/CI and merged-main evidence required. |
 
 ## ALPHA-CKPT-001 — Checkpoint stop delay
 
@@ -883,3 +884,64 @@ blocker within the bounded manager contract. The first full-suite attempt was st
 source edits and retained as superseded evidence; the corrected-source attempt and CI remain
 separate verification gates. See the [review receipt](evidence/plugin_preimport_review_2026-11-29.json).
 This append does not replace the initial 209-test receipt or close DEV-PLUGIN-001.
+
+## DEV-NET-001 — Network redirect authorization
+
+**Status: INVESTIGATING — local correction reviewed and verified; PR/CI and merged-main verification pending.**
+Owner: Network Security/Guardian maintainers. Opened/updated: 2026-11-29.
+Audit mapping: AUD-A01. Source: `87de32af96bc045e9d4624060bae4efa8174103c`.
+Register and GitHub searches found no identifier or matching redirect issue; no new
+GitHub issue has been created. This is separate from plugin loading and SDK egress.
+
+**Observed/expected:** Allowed localhost requests followed redirects to denied
+127.0.0.1. Real loopback GET/302 and POST/307 destinations each received one request;
+expected zero. The controlled acceptance probes exited 1 and retained the failure.
+The first POST fixture returned 501 because its handler was missing; this incomplete
+probe is retained and is not a pass. See the [source-bound baseline receipt](evidence/network_redirect_baseline_2026-11-29.json).
+
+**Established cause:** `http_get`/`http_post` check policy and Guardian before the
+initial Requests call; automatic redirect sends do not return to those checks.
+Direct webhook fallback and federation use these wrappers. DNS rebinding, proxy
+behavior and external exploitability have not been established by this loopback test.
+
+**Containment/limits:** Restrict affected calls to trusted endpoints until corrected;
+no automatic containment or accepted risk is claimed. Preserve existing Security,
+Guardian, approval and signing boundaries. No environment override, deadline
+extension, new authority or alpha-readiness expansion is authorized by this record.
+
+**Next action/closure:** Publish the local [A2 contract](NETWORK_REDIRECT_AUTHORIZATION_CONTRACT.md)
+implementation for PR review, CI and merged-main verification. Require zero sends to denied hops, compatible
+allowed redirects, bounded loops, method/body/header protections and private-log
+handling. Review and pass CI/merged-main verification before closure. Preserve all
+historical failures and the narrower hostname-policy/DNS limitations.
+
+### 2026-11-29 local A2 correction
+
+One shared Requests loop now admits each prepared URL and actual method through
+current policy and Guardian before sending. It bounds redirects, blocks private
+cross-origin chains and TLS downgrades, disables implicit proxy/netrc authority,
+retains CA trust, and cleans up interrupted response processing. Public signatures
+and the separate governed HTTPX SDK path are preserved. Malformed present network
+policy denies instead of falling back to optional defaults.
+
+[Verification receipt](evidence/network_redirect_verification_2026-11-29.json) retains
+RED regressions and subsequent results, including fixture corrections. Original
+GET/302 and POST/307 failures are not overwritten. This is a local, uncommitted
+correction; DEV-NET-001 remains INVESTIGATING until review, CI and clean-main
+verification. No authenticated-account, DNS-rebinding, external TLS, live-model or
+new alpha-readiness claim follows. Pending Trainer work remains separate.
+
+Final local checks: 69 redirect regressions; expanded security selection 255 passed;
+capabilities 170 passed/five skipped with clean exit in 189.88 seconds under the
+unchanged 300-second supervisor; continuity three passed; final full Windows suite
+4,675 passed, 49 skipped and five subtests passed, exit 0 with no owned survivors.
+Style, security scan (zero high findings) and documentation checks passed.
+
+Retain the first full run's failure in
+`test_same_origin_post_redirect_preserves_method_body_and_audit[308-POST]`:
+the response was 200 and both tested sends were POST, but the test counted another
+requester's federation GET in the shared audit ledger. Six deterministic RED cases
+reproduced the attribution error. Reviewed requester-scoped assertions and the full
+rerun passed without another production change. The background decision's origin
+lifecycle was not investigated or changed. This test correction does not close any
+historical runtime incident, change the hostname-policy limits or promote alpha.
