@@ -1,6 +1,14 @@
 # CHANGELOG
 
 
+## v0.5.0-beta.30 (2026-11-29)
+
+### Bug Fixes
+
+- **tests**: Isolate nested diagnostic coverage output
+  ([`945bd66`](https://github.com/AetherraLabs/Aetherra/commit/945bd66d1bd95beb82abbcdcebccc69758e63191))
+
+
 ## v0.5.0-beta.29 (2026-11-29)
 
 ### Bug Fixes
