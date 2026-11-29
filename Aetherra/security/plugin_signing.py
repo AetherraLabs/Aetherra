@@ -102,10 +102,18 @@ def _manifest_bytes(manifest: dict) -> bytes:
     return json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode("utf-8")
 
 
+def _public_key_bytes(value: str) -> bytes:
+    key = base64.b64decode(value, validate=True)
+    if len(key) != 32 or base64.b64encode(key).decode("ascii") != value:
+        raise ValueError("noncanonical_public_key")
+    return key
+
+
 def _is_revoked(
     pubkey_b64: str | None, key_id: str | None = None, *, strict: bool = False
 ) -> bool:
     try:
+        key = _public_key_bytes(pubkey_b64) if strict and pubkey_b64 else None
         revocations_file = _revocations_file()
         if revocations_file.exists():
             data = json.loads(revocations_file.read_text(encoding="utf-8"))
@@ -120,6 +128,10 @@ def _is_revoked(
                 return True
             revoked_keys = set(data.get("pubkeys", []))
             revoked_ids = set(data.get("key_ids", []))
+            if strict and any(
+                key == _public_key_bytes(value) for value in revoked_keys
+            ):
+                return True
             if pubkey_b64 and pubkey_b64 in revoked_keys:
                 return True
             if key_id and key_id in revoked_ids:

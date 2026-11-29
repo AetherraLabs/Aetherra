@@ -1,6 +1,7 @@
 """Artifact trust must come from current supported evidence, never file location."""
 
 # Standard library imports
+import base64
 import hashlib
 import hmac
 import json
@@ -612,6 +613,38 @@ def test_legacy_hash_fallback_cannot_prove_selected_plugin_bytes(service, monkey
     monkeypatch.setattr(
         plugin_signing, "compute_files_hash", lambda paths: unavailable_hash
     )
+    decision = service.security_gate.evaluate_security(item, classification)
+    assert decision.verified is False
+    assert decision.trust_tier is TrustTier.QUARANTINED
+
+
+@pytest.mark.parametrize("backend", ["nacl", "cryptography"])
+@pytest.mark.parametrize("field", ["manifest", "revocations"])
+@pytest.mark.parametrize("encoding", ["newline", "ignored_character", "pad_bits"])
+def test_revocation_cannot_be_escaped_by_key_encoding(
+    service, monkeypatch, backend, field, encoding
+):
+    item, classification, public = plugin(service)
+    monkeypatch.setattr(plugin_signing, "NACL", backend == "nacl")
+    path = Path.cwd() / "plugin.json"
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    assert plugin_signing.verify_plugin_signature(manifest, strict=True)
+    alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+    alternate = {
+        "newline": public + "\n",
+        "ignored_character": public + "!",
+        "pad_bits": public[:-2] + alphabet[alphabet.index(public[-2]) ^ 1] + "=",
+    }[encoding]
+    assert alternate != public
+    assert base64.b64decode(alternate) == base64.b64decode(public)
+    if field == "manifest":
+        manifest["pubkey"] = alternate
+        path.write_text(json.dumps(manifest), encoding="utf-8")
+    (Path.cwd() / "state/revocations.json").write_text(
+        json.dumps({"pubkeys": [alternate if field == "revocations" else public]}),
+        encoding="utf-8",
+    )
+    assert plugin_signing.verify_plugin_signature(manifest, strict=True) is False
     decision = service.security_gate.evaluate_security(item, classification)
     assert decision.verified is False
     assert decision.trust_tier is TrustTier.QUARANTINED

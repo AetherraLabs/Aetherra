@@ -9,6 +9,10 @@
     "tests/unit/test_selfinc_artifact_evidence.py": "cd6eddd6e2b4ace3b7cdf6319f94b18025a4656a859a6ed04e79d62edd751bb3",
     "tools/inspect_runtime_evidence_p0.py": "d83de292cb082e64938c05bf1716f60c698360887253288e05eb2db2c1082bd9"
   },
+  "merge_review_followup": {
+    "base_head": "cec34fde72e4776f7cfb42e392c11a488fc3e021", "source_sha256": {"Aetherra/security/plugin_signing.py": "385cbac4efd97cb279c95769c3f2fb81ef22ead771bb3db693b1f614bca823b7", "tests/unit/test_selfinc_artifact_evidence.py": "50fa77c471509819403da8754491115cc6a46110338dbf2f31a2a9498970d0d8"},
+    "runs": {"revocation-red": {"exit_code": 1, "seconds": 3.23, "log_sha256": "2a0c813679ece6f192dfa06c79ff8ddc370d63567028881505f7e223cbc0517d"}, "revocation-final": {"exit_code": 0, "seconds": 6.66, "log_sha256": "371e58cd998149a1a6edcf602fd61a8546f6716367c74c53c214dfa6797d2e21"}, "review-combined": {"exit_code": 0, "seconds": 40.35, "log_sha256": "9dc8518e63736431ecaf50cc84b8c602d5e0dcd71cdb08394295f91016b56504"}, "review-style-final": {"exit_code": 0, "seconds": 3.04, "log_sha256": "72b95b4cfff2b78140a392ea42e30b03d9b1e5d6715dbeebd597ccb2dd1e35a3"}}
+  },
   "runs": {
     "baseline-focused": {"exit_code": 0, "seconds": 5.53, "log_sha256": "d5734543e38c71f964137da4c6d7a84056a9aff28a55c560c4615836f66237b9"},
     "artifact-red": {"exit_code": 1, "seconds": 3.53, "log_sha256": "bbc173daf44f85884d3450c2fbadb0653b25f23e65a2f7892c121df8d4976fe0"},

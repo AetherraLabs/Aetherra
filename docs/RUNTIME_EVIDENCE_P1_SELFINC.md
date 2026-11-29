@@ -133,3 +133,7 @@ are unverified in this local slice. Existing signing enforcement and five-minute
 limits are unchanged. Historical failures and unknown causes remain in the Development Issue Register.
 DEV-SELFINC-002 / #42 startup ownership and broader synthetic telemetry remain separate P1 obligations;
 P2 embedding migration and any alpha expansion are not authorized by these results.
+
+Merge review reproduced a revoked-key encoding bypass (12 failing cases). Strict verification now requires
+canonical 32-byte public keys in manifests and revocation entries; malformed entries fail closed.
+Both backends and the adapter are covered: 52 focused / 163 combined tests passed; follow-up hashes are in the receipt.
