@@ -1,0 +1,298 @@
+{
+  "id": "DEV-CI-004",
+  "date": "2026-11-28",
+  "timezone": "America/Denver",
+  "base_commit": "3d7d80487df9b3f834a8dddbe2e579234e571bf5",
+  "scope": "Nested diagnostic pytest coverage-file isolation; no runtime or workflow change",
+  "environment": {
+    "platform": "Windows-10-10.0.19045-SP0",
+    "python": "3.13.7",
+    "pytest": "9.1.0",
+    "pytest_cov": "7.1.0",
+    "coverage": "7.14.1",
+    "pytest_asyncio": "1.4.0",
+    "generation": "offline; synthetic fixtures",
+    "profiles": "isolated HOME/USERPROFILE/state and fresh test temporary directories",
+    "embedding_cache": "existing pinned model cache; HF_HUB_OFFLINE=1, TRANSFORMERS_OFFLINE=1",
+    "fresh_install": false
+  },
+  "original_incomplete_run": {
+    "git_head": "7c7e0403171e003dbfa6b72cf563d5a63a3cf7be",
+    "source_scope": "P1 working tree before final corrections, not clean-main runtime bytes",
+    "outer_budget_seconds": 900,
+    "exit_code": 124,
+    "completed_calls": 31,
+    "final_call_start_after_collection_seconds": 852.8,
+    "last_active_test": "tests/acceptance/test_personal_continuity.py::test_personal_fact_survives_full_runtime_restart",
+    "sampled_active_tests": [
+      {
+        "seconds": 60.07,
+        "active_test": "tests/acceptance/test_consciousness_continuity.py::test_selected_checkpoint_restores_before_ticks_and_stays_out_of_chat"
+      },
+      {
+        "seconds": 300.1,
+        "active_test": "tests/acceptance/test_consciousness_stream_processes.py::test_kill_at_real_transaction_boundary[before_insert]"
+      },
+      {
+        "seconds": 600.17,
+        "active_test": "tests/acceptance/test_consciousness_stream_processes.py::test_two_live_launchers_fence_old_writer_while_ticks_and_chat_continue"
+      },
+      {
+        "seconds": 850.19,
+        "active_test": "tests/acceptance/test_launcher_active_shutdown.py::test_normal_cli_sigint_keeps_memory_owned_after_drain_timeout[/api/ai/stream]"
+      }
+    ],
+    "log_sha256": "3356dd13454d248971146aa7411ec3c563e62376d50c417eec9251678070955c",
+    "finding": "Outer observation budget stopped a progressing suite; no retained stack samples the final personal-continuity test."
+  },
+  "isolated_personal_continuity": {
+    "passed": 1,
+    "pytest_seconds": 140.35,
+    "receipt": {
+      "head": "3d7d80487df9b3f834a8dddbe2e579234e571bf5",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-p",
+        "tools.ci_capabilities_phase",
+        "tests/acceptance/test_personal_continuity.py::test_personal_fact_survives_full_runtime_restart",
+        "-o",
+        "addopts=",
+        "-v",
+        "-o",
+        "faulthandler_timeout=60",
+        "-o",
+        "cache_dir=../pytest-cache",
+        "--basetemp",
+        "../pytest-isolated-personal",
+        "--junitxml=../isolated-personal/junit.xml",
+        "-rs"
+      ],
+      "timeout_seconds": 600.0,
+      "timed_out": false,
+      "exit_code": 0,
+      "seconds": 141.48,
+      "survivors_after_cleanup": [],
+      "log_sha256": "64593f687c9f6f76d906010ca1f27288ba59e12203e9270e52150313d2c06ba5",
+      "phase_plugin": "existing tools.ci_capabilities_phase; diagnostics only, no source edits",
+      "last_phase": {
+        "pid": 55704,
+        "time": 1037290.5096198,
+        "phase": "unconfigure",
+        "nodeid": null,
+        "state": "start",
+        "flags": {
+          "TESTING": "true",
+          "TEST_MODE": "true",
+          "HF_HUB_OFFLINE": "1",
+          "TRANSFORMERS_OFFLINE": "1"
+        }
+      }
+    },
+    "limitation": "This isolated check cleared addopts; the later full baseline retained default coverage."
+  },
+  "unchanged_full_baseline": {
+    "passed": 4556,
+    "skipped": 49,
+    "subtests_passed": 5,
+    "pytest_seconds": 2391.81,
+    "receipt": {
+      "head": "3d7d80487df9b3f834a8dddbe2e579234e571bf5",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-p",
+        "tools.ci_capabilities_phase",
+        "--cov-report=term-missing",
+        "--cov-report=xml:../baseline-full/coverage.xml",
+        "--cov-report=html:../baseline-full/htmlcov",
+        "-o",
+        "faulthandler_timeout=60",
+        "-o",
+        "cache_dir=../pytest-cache",
+        "--basetemp",
+        "../pytest-baseline-full",
+        "--junitxml=../baseline-full/junit.xml",
+        "-rs"
+      ],
+      "timeout_seconds": 3600.0,
+      "timed_out": false,
+      "exit_code": 3,
+      "seconds": 2413.38,
+      "survivors_after_cleanup": [],
+      "log_sha256": "9f285c6fe6c9b30f8cea3470bff85f6514f3933aa19d3db26f9370f0d7516557",
+      "phase_plugin": "existing tools.ci_capabilities_phase; diagnostics only, no source edits",
+      "last_phase": {
+        "pid": 66484,
+        "time": 1039715.5381954,
+        "phase": "unconfigure",
+        "nodeid": null,
+        "state": "start",
+        "flags": {
+          "AETHERRA_QUIET": "1",
+          "TESTING": "true",
+          "TEST_MODE": "true",
+          "HF_HUB_OFFLINE": "1",
+          "TRANSFORMERS_OFFLINE": "1"
+        }
+      }
+    },
+    "error": "coverage.exceptions.DataError: Can't combine branch coverage data with statement data",
+    "coverage_gate_pass": false,
+    "coverage_databases": {
+      "main": {
+        "has_arcs": false,
+        "measured_files": [
+          "tools/ci_capabilities_phase.py"
+        ]
+      },
+      "parent_parallel": {
+        "has_arcs": true,
+        "measured_scope": "default aetherra_script_service and Aetherra.core"
+      }
+    }
+  },
+  "minimal_unchanged_reproduction": {
+    "passed_before_internal_error": 1,
+    "receipt": {
+      "head": "3d7d80487df9b3f834a8dddbe2e579234e571bf5",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "tests/tools/test_quality_gate_diagnostics.py::test_selected_pytest_loads_phase_plugin_without_infecting_nested_pytest",
+        "--cov-fail-under=0",
+        "--cov-report=term",
+        "--cov-report=xml:../collision-baseline.xml",
+        "--cov-report=html:../collision-baseline-html",
+        "-o",
+        "cache_dir=D:\\Aetherra Labs\\.codex-windows-fullsuite-20261128\\pytest-cache",
+        "--basetemp",
+        "D:\\Aetherra Labs\\.codex-windows-fullsuite-20261128\\pytest-coverage-collision-baseline"
+      ],
+      "cwd": "D:\\Aetherra Labs\\.codex-windows-fullsuite-20261128\\repo",
+      "ambient_pythonpath_absent": true,
+      "offline_generation_configuration": true,
+      "exit_code": 3,
+      "timed_out": false,
+      "seconds": 3.49,
+      "log_sha256": "c53e5b295e4a96e3283b93f5e268d6d2dfb252c694caf5f70da5558791a883d4"
+    },
+    "note": "Only the implicated test; focused fail-under=0 avoids an unrelated coverage-threshold result. Default branch collection retained; exit3 proves combination failure."
+  },
+  "regression_red": {
+    "failed": 2,
+    "pytest_seconds": 4.27,
+    "failure": "Child changed parent coverage for statement and branch parent databases",
+    "receipt": {
+      "head": "3d7d80487df9b3f834a8dddbe2e579234e571bf5",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "tests/tools/test_quality_gate_diagnostics.py::test_selected_pytest_loads_phase_plugin_without_infecting_nested_pytest",
+        "-q",
+        "-o",
+        "addopts=",
+        "-o",
+        "cache_dir=D:\\Aetherra Labs\\.codex-windows-fullsuite-20261128\\pytest-cache",
+        "--basetemp",
+        "D:\\Aetherra Labs\\.codex-windows-fullsuite-20261128\\pytest-coverage-isolation-red"
+      ],
+      "cwd": "D:\\Aetherra Labs\\.codex-windows-fullsuite-20261128\\repo",
+      "ambient_pythonpath_absent": true,
+      "offline_generation_configuration": true,
+      "exit_code": 1,
+      "timed_out": false,
+      "seconds": 5.14,
+      "log_sha256": "4e53f7cf92afcd8fdfe9b9ab4012c1b16ec45c2e703118cd355a6b51b565805a"
+    }
+  },
+  "regression_green": {
+    "passed": 7,
+    "pytest_seconds": 7.52,
+    "receipt": {
+      "head": "3d7d80487df9b3f834a8dddbe2e579234e571bf5",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "tests/tools/test_quality_gate_diagnostics.py",
+        "-q",
+        "-o",
+        "addopts=",
+        "-o",
+        "cache_dir=D:\\Aetherra Labs\\.codex-windows-fullsuite-20261128\\pytest-cache",
+        "--basetemp",
+        "D:\\Aetherra Labs\\.codex-windows-fullsuite-20261128\\pytest-coverage-isolation-green"
+      ],
+      "cwd": "D:\\Aetherra Labs\\.codex-windows-fullsuite-20261128\\repo",
+      "ambient_pythonpath_absent": true,
+      "offline_generation_configuration": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 8.37,
+      "log_sha256": "d2988b9f906e200481b529b3e6aaeff4704e24bdd7679224305b15f0e22a91b2"
+    }
+  },
+  "combined_branch_coverage": {
+    "passed": 104,
+    "skipped": 11,
+    "pytest_seconds": 23.12,
+    "receipt": {
+      "head": "3d7d80487df9b3f834a8dddbe2e579234e571bf5",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "tests/tools/test_quality_gate_diagnostics.py",
+        "tests/tools/test_quality_gates_pr_description.py",
+        "tests/tools/test_quality_gate_controls.py",
+        "tests/unit/test_ci_capabilities_diagnostics.py",
+        "tests/unit/test_ci_async_diagnostics.py",
+        "tests/tools/test_release_signing.py",
+        "--cov-fail-under=0",
+        "--cov-report=term",
+        "--cov-report=xml:../combined-coverage.xml",
+        "--cov-report=html:../combined-html",
+        "-o",
+        "cache_dir=D:\\Aetherra Labs\\.codex-windows-fullsuite-20261128\\pytest-cache",
+        "--basetemp",
+        "D:\\Aetherra Labs\\.codex-windows-fullsuite-20261128\\pytest-coverage-branch-combined"
+      ],
+      "cwd": "D:\\Aetherra Labs\\.codex-windows-fullsuite-20261128\\repo",
+      "ambient_pythonpath_absent": true,
+      "offline_generation_configuration": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 24.34,
+      "log_sha256": "0f902750e6b4cf63b016b79f6a70174da507d5f3b025d36b47fbc1729178f46e"
+    },
+    "scope": "Diagnostics, quality-gate controls/reports and release signing; Linux-only skips",
+    "limitation": "Focused --cov-fail-under=0 with no default application modules measured (No data to report); successful finalization, not application coverage or the full default22% gate."
+  },
+  "corrected_source": {
+    "file": "tests/tools/test_quality_gate_diagnostics.py",
+    "raw_sha256": "67fcef082e01ef96deeb3e786a71c6304b809d94002ec545fc189d06fb4f266d",
+    "lf_sha256": "67fcef082e01ef96deeb3e786a71c6304b809d94002ec545fc189d06fb4f266d"
+  },
+  "control_sha256_git_head_lf": {
+    ".github/workflows/ci.yml": "90a5ce2902469a3a7c9e8c3a24c1b9ad7eb6c958cd4a2ef2a553c91d77ecc1ac",
+    ".github/workflows/ci_quality_gates.yml": "95ceab22ac6cac5ecd7f60afc6c0df318e04007b6e4ae4a25f010f03d767fd9b",
+    ".github/workflows/release.yml": "672381b42ae38b0b38f3303ad56bce25201b77afb8ae959201290482bc679aa6",
+    "tools/ci_capabilities_diagnostics.py": "ea198243715091941d2dd60f2b9c7efb497b37e210050de031f20e5ac59a2bd0",
+    "tools/quality_gates.py": "5fe45b76898ac28fd571e1deb0b8a94b1b57cbecb00ddbff2880961c310185fa",
+    "tools/verify_phase5_manifest_policy.py": "b28c9df734d717b13688a240ca8ae6120064d42357b677b18f021d43aa39fed8",
+    "pyproject.toml": "613e2a7e07bc06c354dfbee14c8215ae45e4eccabb203a06fed92acf8b10be54"
+  },
+  "final_full_suite_and_ci": "Recorded in the associated follow-up PR, separately from these pre-publication results.",
+  "limits": [
+    "No cause assigned to historical DEV-CI-001, DEV-CI-002 or checkpoint incidents.",
+    "No native Linux result inferred from Windows; hosted CI is separate.",
+    "No live-model, browser, physical-keyboard, fresh-install or broader alpha GO claim.",
+    "Production release signing runs on main push, not PR; no private release key read or repurposed.",
+    "Raw synthetic logs and diagnostic stacks retained outside repository; hashes bind the receipts."
+  ]
+}

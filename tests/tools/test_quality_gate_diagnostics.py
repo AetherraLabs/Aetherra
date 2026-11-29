@@ -9,6 +9,7 @@ from pathlib import Path
 
 # Third party imports
 import pytest
+from coverage import CoverageData
 
 # Aetherra imports
 from tools import quality_gates
@@ -69,9 +70,22 @@ def test_opt_in_preserves_selection_timeout_and_autoload_environment(
     assert os.environ["PYTEST_PLUGINS"] == "existing_plugin"
 
 
+@pytest.mark.parametrize(
+    "parent_branches", [False, True], ids=["statements", "branches"]
+)
 def test_selected_pytest_loads_phase_plugin_without_infecting_nested_pytest(
-    monkeypatch, tmp_path
+    monkeypatch, tmp_path, parent_branches
 ):
+    parent_file = tmp_path / "parent.coverage"
+    parent = CoverageData(basename=str(parent_file))
+    parent_source = str(tmp_path / "parent.py")
+    if parent_branches:
+        parent.add_arcs({parent_source: [(1, 2), (2, -1)]})
+    else:
+        parent.add_lines({parent_source: [1, 2]})
+    parent.write()
+    original_parent = parent_file.read_bytes()
+    monkeypatch.setenv("COVERAGE_FILE", str(parent_file))
     monkeypatch.setenv("AETHERRA_CI_DIAGNOSTICS", str(tmp_path / "diagnostics"))
     for name in ("PYTEST_ADDOPTS", "PYTEST_PLUGINS", "PYTHONPATH"):
         monkeypatch.delenv(name, raising=False)
@@ -96,15 +110,19 @@ def test_selected_pytest_loads_phase_plugin_without_infecting_nested_pytest(
     command[command.index("--cov=.")] = "--cov=tools.ci_capabilities_phase"
     coverage_report = tmp_path / "selected-coverage.json"
     command[command.index("--cov-report") + 1] = f"json:{coverage_report}"
+    # This independent probe must not replace the enclosing suite's coverage.
+    child_coverage = tmp_path / "selected.coverage"
     result = subprocess.run(
         command,
         cwd=REPO,
-        env=os.environ.copy(),
+        env={**os.environ, "COVERAGE_FILE": str(child_coverage)},
         capture_output=True,
         text=True,
         timeout=30,
     )
     assert result.returncode == 0, result.stdout + result.stderr
+    assert parent_file.read_bytes() == original_parent, "Child changed parent coverage"
+    assert child_coverage.is_file()
     assert (tmp_path / "diagnostics" / "phases.jsonl").exists()
     coverage_data = json.loads(coverage_report.read_text(encoding="utf-8"))
     measured = {

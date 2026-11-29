@@ -101,6 +101,7 @@ this document establishes development practice only.
 | [DEV-CI-001](#dev-ci-001--capabilities-job-timeout-before-a-result-summary) | OPEN | CI/Runtime maintainers | Which operation prevented the Linux capability job from completing? |
 | [DEV-CI-002](#dev-ci-002--personal-continuity-write-session-http-503) | OPEN | Hub/Engine and CI maintainers | Why did a personal-continuity write turn return HTTP 503? |
 | [DEV-CI-003](#dev-ci-003--windows-capability-suite-implicit-daemon-delays) | INVESTIGATING | CI/Test infrastructure maintainers | Review the collection-isolation correction and verify merged main. |
+| [DEV-CI-004](#dev-ci-004--nested-diagnostic-coverage-file-collision) | INVESTIGATING | CI/Test infrastructure maintainers | Review child coverage isolation and verify full-suite finalization on merged main. |
 | [DEV-QFAC-001](#dev-qfac-001--validator-metric-provenance) | OPEN | Hub/QFAC and Runtime maintainers | Why do full-mode validator metrics discard source values and availability? |
 | [DEV-SELFINC-001](#dev-selfinc-001--verification-and-planning-trust) | OPEN | Security/Runtime maintainers | How will strict artifact evidence govern persisted planning trust? |
 | [DEV-SELFINC-002](#dev-selfinc-002--startup-ownership-and-opt-in) | OPEN | Runtime/Kernel maintainers | Which configured instance owns Self-Incorporation startup and status? |
@@ -666,6 +667,33 @@ no common cause with older Linux or checkpoint records is asserted. No broader G
 Next: maintainers review the focused PR and its final CI, verify merged main, and
 record disposition against this narrow mechanism. Reopen investigation on recurrence;
 historical DEV-CI-001 attribution limits and DEV-STORM-001 remain separate and OPEN.
+
+## DEV-CI-004 — Nested diagnostic coverage-file collision
+
+**Status: INVESTIGATING — cause reproduced and local correction verified; final review pending.**
+Owner: CI/Test infrastructure maintainers. Opened/reviewed: 2026-11-28.
+Scope: nested diagnostic test output during the Windows default suite on main `3d7d8048`.
+Review gate: the focused follow-up PR linked from this entry's commit history, final CI and merged-main verification.
+
+Expected: nested diagnostic coverage must preserve the enclosing suite's data and allow its
+unchanged coverage gate to finish. Observed: 4,556 tests / five subtests passed and 49 skipped,
+then pytest exited 3 while combining branch and statement data. This is not a successful suite.
+The child inherited `COVERAGE_FILE` and overwrote the parent database with statement-only probe
+measurements. The [source-bound diagnosis and receipt](WINDOWS_FULL_SUITE_COVERAGE.md) retain the
+failure, one-test reproduction, two failing parent-preservation regressions and focused green checks.
+
+Containment: only the existing synthetic probe receives a private coverage path. Real child pytest,
+plugin-scope and measured-file assertions remain. Both statement and branch parent databases must
+remain byte-identical. No runtime source, production coverage command/threshold, child timeout,
+five-minute CI gate, Guardian, Security or signing policy changes. Final full-suite and CI results
+are recorded in the associated PR; the focused low-threshold run is not a full coverage-gate pass.
+
+The earlier P1 Windows run was stopped by an external 900-second aggregate observation budget
+before finalization. Its samples show progression and do not sample the final personal-continuity
+call. Neither observation establishes a cause for DEV-CI-001, DEV-CI-002 or checkpoint incidents.
+Next: review the focused correction, verify full default coverage completion and current-head CI,
+then verify merged main before disposition. Reopen on recurrence or evidence of other nested
+writers. No broader alpha GO or accepted risk is implied.
 
 ## DEV-QFAC-001 — Validator metric provenance
 

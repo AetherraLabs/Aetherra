@@ -137,3 +137,8 @@ P2 embedding migration and any alpha expansion are not authorized by these resul
 Merge review reproduced a revoked-key encoding bypass (12 failing cases). Strict verification now requires
 canonical 32-byte public keys in manifests and revocation entries; malformed entries fail closed.
 Both backends and the adapter are covered: 52 focused / 163 combined tests passed; follow-up hashes are in the receipt.
+
+The [Windows full-suite follow-up](WINDOWS_FULL_SUITE_COVERAGE.md) retains the 900-second incomplete
+run above and diagnoses that local observation cutoff separately from a later, reproduced nested
+coverage-file collision (DEV-CI-004). Its correction does not establish a personal-continuity hang
+or resolve historical runtime incidents; final full-suite and CI results are recorded in its PR.
