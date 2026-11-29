@@ -223,8 +223,7 @@ def safe_eval(expr: str, variables: dict[str, Any] | None = None) -> Any:
 
     # Safe evaluation: use eval with restricted globals and provided variables
     safe_globals = {"__builtins__": SAFE_BUILTINS}
-    # nosec B307: eval used in controlled sandbox with restricted globals/builtins
-    # The AST and variables were validated above; retain the expression API.
+    # nosec B307: AST, variables and resources validated; restricted builtins.
     return eval(  # noqa: S307
         compile(tree, "<sandbox>", "eval"), safe_globals, safe_locals
     )
@@ -456,7 +455,7 @@ def load_captured_source(module_name: str, module_path: str, source: bytes):
     previous = sys.modules.get(module_name)
     sys.modules[module_name] = module
     try:
-        # Plugin evaluation is intentional; admission belongs to the caller.
+        # nosec B102: intentional module load; caller admits captured source.
         exec(compile(source, module_path, "exec"), module.__dict__)  # noqa: S102
     except BaseException:
         if previous is None:
