@@ -1,6 +1,17 @@
 # CHANGELOG
 
 
+## v0.5.0-beta.31 (2026-11-29)
+
+### Bug Fixes
+
+- **security**: Document reviewed plugin evaluation sites
+  ([`db121a2`](https://github.com/AetherraLabs/Aetherra/commit/db121a21d3d3468d3d5fb6d0660f4469a5c86b30))
+
+- **security**: Verify plugin artifacts before import
+  ([`5fca9af`](https://github.com/AetherraLabs/Aetherra/commit/5fca9afe51ea67700e485999d3e2f8849c6534f3))
+
+
 ## v0.5.0-beta.30 (2026-11-29)
 
 ### Bug Fixes
