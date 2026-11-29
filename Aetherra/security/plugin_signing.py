@@ -8,7 +8,8 @@ Plugin signing and verification utilities.
 - Sign manifests (dict) and attach signature+pubkey fields.
 - Verify signatures on manifests and hub-catalog entries.
 
-Never fail closed in dev; callers can enforce strict mode via AETHERRA_SIGNING_STRICT=1.
+Legacy development calls remain permissive; callers can require strict verification
+per call or via AETHERRA_SIGNING_STRICT=1.
 """
 
 from __future__ import annotations
@@ -101,11 +102,22 @@ def _manifest_bytes(manifest: dict) -> bytes:
     return json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode("utf-8")
 
 
-def _is_revoked(pubkey_b64: str | None, key_id: str | None = None) -> bool:
+def _is_revoked(
+    pubkey_b64: str | None, key_id: str | None = None, *, strict: bool = False
+) -> bool:
     try:
         revocations_file = _revocations_file()
         if revocations_file.exists():
             data = json.loads(revocations_file.read_text(encoding="utf-8"))
+            if strict and (
+                not isinstance(data, dict)
+                or any(
+                    not isinstance(data.get(name, []), list)
+                    or any(not isinstance(value, str) for value in data.get(name, []))
+                    for name in ("pubkeys", "key_ids")
+                )
+            ):
+                return True
             revoked_keys = set(data.get("pubkeys", []))
             revoked_ids = set(data.get("key_ids", []))
             if pubkey_b64 and pubkey_b64 in revoked_keys:
@@ -113,7 +125,7 @@ def _is_revoked(pubkey_b64: str | None, key_id: str | None = None) -> bool:
             if key_id and key_id in revoked_ids:
                 return True
     except Exception:
-        return False
+        return strict
     return False
 
 
@@ -211,16 +223,25 @@ def sign_manifest(manifest: dict, secret_b64: str | None) -> dict:
     return out
 
 
-def verify_plugin_signature(manifest: dict) -> bool:
+def verify_plugin_signature(
+    manifest: dict, *, strict: bool = False, base_dir: Path | None = None
+) -> bool:
+    """Verify manifest evidence; strict cannot be weakened by ambient dev settings.
+
+    base_dir anchors optional code_files without changing the signed manifest.
+    The caller still owns publisher approval and required content-binding policy.
+    """
     sig = manifest.get("signature")
     pub = manifest.get("pubkey")
-    strict = _strict_signing_enabled()
+    strict = strict or _strict_signing_enabled()
     if not sig or not pub:
         return not strict  # allow if not strict
     # revocation check
-    if _is_revoked(pub, manifest.get("key_id")):
+    if _is_revoked(pub, manifest.get("key_id"), strict=strict):
         return False
-    msg = _manifest_bytes({k: v for k, v in manifest.items() if k not in ("signature", "pubkey")})
+    msg = _manifest_bytes(
+        {k: v for k, v in manifest.items() if k not in ("signature", "pubkey")}
+    )
     # Try PyNaCl, then cryptography
     if NACL:
         try:
@@ -240,14 +261,16 @@ def verify_plugin_signature(manifest: dict) -> bool:
             ok_v = False
     else:
         # No crypto libs available: in strict mode, fail closed when a signature is present
-        return not _strict_signing_enabled()
+        return not strict
     if not ok_v:
         return False
     # optional code hash verification when provided
     code_hash = manifest.get("code_hash")
     code_files = manifest.get("code_files")
     if code_hash and isinstance(code_hash, str) and isinstance(code_files, list):
-        calculated = compute_files_hash([str(p) for p in code_files])
+        calculated = compute_files_hash(
+            [str(base_dir / p) if base_dir is not None else str(p) for p in code_files]
+        )
         if calculated != code_hash:
             return False
     return True

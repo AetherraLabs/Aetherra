@@ -177,6 +177,14 @@ still required before P2 embedding migration. No official roadmap stage or alpha
   `NO_FAKE_DATA`/QFAC flags and no-runtime-mocks enforcement.
 - Acceptance: zero **unclassified reachable** synthetic success/health/telemetry paths, not zero words matching mock.
 
+### Next bounded P1 implementation — 2026-11-28
+
+[Self-Incorporation artifact evidence](RUNTIME_EVIDENCE_P1_SELFINC.md) implements current supported
+verification and persisted-decision freshness under DEV-SELFINC-001 / #67. Strict execution denies
+unsupported artifact binding; this is pending publication review, not full incorporation readiness.
+Canonical policy convergence, publisher authorization, remaining artifact types and broader P1/P0 work
+remain open. No roadmap stage, P2 migration gate or supervised alpha boundary changes.
+
 ### P1 — Stop fabricated readiness/success and unsafe telemetry (first code changes)
 
 - Prioritize any source-confirmed false verification or authorization evidence from RI-013. A reachable false

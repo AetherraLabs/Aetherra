@@ -1,0 +1,290 @@
+{
+  "date": "2026-11-28",
+  "base_main": "7c7e0403171e003dbfa6b72cf563d5a63a3cf7be",
+  "scope": "pre-publication Windows Python 3.13.7 working tree; no merged-main, live provider or CI claim",
+  "source_sha256": {
+    "aetherra_self_incorporation.py": "fa52279954e6af3fba3f884317c556c0856f627899fc455da380c777ac1f18e9",
+    "Aetherra/security/script_signing.py": "bad4e2002461d02aaaec179763bd3d140d855c7842d660ee8bdc0175b47bc723",
+    "Aetherra/security/plugin_signing.py": "5e02b7c39f296fa5a2c324db938d06e26a1e09c777a61ed5ecadb30e69417e37",
+    "tests/unit/test_selfinc_artifact_evidence.py": "cd6eddd6e2b4ace3b7cdf6319f94b18025a4656a859a6ed04e79d62edd751bb3",
+    "tools/inspect_runtime_evidence_p0.py": "d83de292cb082e64938c05bf1716f60c698360887253288e05eb2db2c1082bd9"
+  },
+  "runs": {
+    "baseline-focused": {"exit_code": 0, "seconds": 5.53, "log_sha256": "d5734543e38c71f964137da4c6d7a84056a9aff28a55c560c4615836f66237b9"},
+    "artifact-red": {"exit_code": 1, "seconds": 3.53, "log_sha256": "bbc173daf44f85884d3450c2fbadb0653b25f23e65a2f7892c121df8d4976fe0"},
+    "artifact-edge-red": {"exit_code": 1, "seconds": 4.49, "log_sha256": "fd6edc87331517a2b037314a5d3896ccfdfc640194435bbbecba25b73b97bc3a"},
+    "artifact-review-red": {"exit_code": 1, "seconds": 5.38, "log_sha256": "685fa9dd66975d6b880d880ddcbf440a50ed35198f35a75aa53a34965faa3408"},
+    "artifact-loader-red": {"exit_code": 1, "seconds": 1.83, "log_sha256": "63acbfa27f27c6a27aa664111c627861cb77411fe8e88439acc3401e8246b008"},
+    "artifact-loader-red-corrected": {"exit_code": 1, "seconds": 1.78, "log_sha256": "5f08850628a9498004dc22c9aa9e64d2eb4c49d825105e64b7f4a54e67e69ffb"},
+    "artifact-path-red": {"exit_code": 1, "seconds": 2.09, "log_sha256": "a1460a39d3f5b9af6bc84743f7f36e182539364e03165772441f5bf572a4af3f"},
+    "artifact-multifile-red": {"exit_code": 1, "seconds": 1.71, "log_sha256": "2b6176d8a011f0697aaaeb32106829d313a07ed09e383cdadb5a773190221988"},
+    "artifact-binding-final": {"exit_code": 0, "seconds": 5.8, "log_sha256": "a62b9da37ac31edabf735075fe41f0964c7da3d95b1f7d2bec2731cfa2d1ae74"},
+    "compatibility-binding-final": {"exit_code": 0, "seconds": 41.46, "log_sha256": "f3f8b6baf6d08fd0a6c2451ec3f40d37bd39a8bcd51d9fa2bf07629991efaf23"},
+    "artifact-fallback-red": {"exit_code": 1, "seconds": 1.85, "log_sha256": "26af569a323f15c29e6ee4989870fcef43261f421b1d83424cde2e8e09688331"},
+    "touched-style-final": {"exit_code": 0, "seconds": 2.84, "log_sha256": "72b95b4cfff2b78140a392ea42e30b03d9b1e5d6715dbeebd597ccb2dd1e35a3"},
+    "response-reason-red": {"exit_code": 1, "seconds": 1.89, "log_sha256": "916644171b21e261057afa37b4b6398f39d7e38faf70c10f17f1553301d0495b"},
+    "response-mapping-red": {"exit_code": 1, "seconds": 2.28, "log_sha256": "6d286c7dccf58ededbc70fea32eca28c2967d4ae3e638b9d2b040effc090bdb5"},
+    "docs-consistency-final": {"exit_code": 0, "seconds": 5.34, "log_sha256": "9cfad6d22f54d5d7acb45aeb4c194a5500716594f6f92a1749ef5e0be4546a31"},
+    "python-quality-final": {"exit_code": 0, "seconds": 130.8, "log_sha256": "2b02526dd066c26cfea044fef1a5c46b1feb6d3296a66860f46da73b608aac73"},
+    "spec-tests-final": {"exit_code": 0, "seconds": 0.18, "log_sha256": "ce781a2c4565e0a235a32f8de968aa9b4177e2057c14d08fce3ca1436f146952"},
+    "markdown-final": {"exit_code": 0, "seconds": 0.66, "log_sha256": "55281253d71bbded2e6321480cababb58392d3dfe1cd23a956aa507a33d3159d"},
+    "launch-binding-final": {"exit_code": 0, "seconds": 62.97, "log_sha256": "542f17953eb859a42823243f9707afbc940b2cb18babc11d022b99c3e9bd927d"}
+  },
+  "launch_profiles": {
+    "full-default": {
+      "exit_code": 0,
+      "seconds": 37.97,
+      "probe_sha256": "d89a1766538d639bf6408d02a4bbbe706d553e292e688b034586b05f41b86d3a",
+      "receipt_sha256": "09b3727addf136e268ed6b530e79acc5910c3266f383b7fb9d95dae1b372879e",
+      "runtime_log_sha256": "801d7863320cfee28b95b0805c699e22256eabb3c614e74b83fc94e44746eedb",
+      "strict_flags_enforced": true,
+      "unauthenticated_apply": 401,
+      "file_id": "sha256:ae416f1cd9dfc11105959301cfec9348b4144f7bda7a13d35bf57bb385cc85b4",
+      "before": {
+        "tier": "TRUSTED",
+        "planned_actions": 1,
+        "repeat_evaluated": 0
+      },
+      "after": {
+        "tier": "QUARANTINED",
+        "verified": false,
+        "planned_actions": 0,
+        "repeat_evaluated": 1
+      },
+      "sqlite_reopen_tier": "TrustTier.QUARANTINED",
+      "execute_calls": 0,
+      "authenticated_apply": 403,
+      "guardian": "denied"
+    },
+    "full-selfinc-opt-in": {
+      "exit_code": 0,
+      "seconds": 14.73,
+      "probe_sha256": "757bb5f48c8a41129dd58822094276523d4a29efde2fd0170c2bec33752735c7",
+      "receipt_sha256": "0c7fb0860a62de90a5b0cd9088a9eb1d045690e0bbccffddcb4d29dfb7f710f7",
+      "runtime_log_sha256": "1fc108c3a2f07a4aaf25767976c64af9f27111d6be46800214d5298c32794da7",
+      "strict_flags_enforced": true,
+      "unauthenticated_apply": 401,
+      "file_id": "sha256:ae416f1cd9dfc11105959301cfec9348b4144f7bda7a13d35bf57bb385cc85b4",
+      "before": {
+        "tier": "TRUSTED",
+        "planned_actions": 1,
+        "repeat_evaluated": 0
+      },
+      "after": {
+        "tier": "QUARANTINED",
+        "verified": false,
+        "planned_actions": 0,
+        "repeat_evaluated": 1
+      },
+      "sqlite_reopen_tier": "TrustTier.QUARANTINED",
+      "execute_calls": 0,
+      "authenticated_apply": 403,
+      "guardian": "denied"
+    },
+    "full-explicit-disable": {
+      "exit_code": 0,
+      "seconds": 9.9,
+      "probe_sha256": "80f994939784761c6b20431e3086a4721be69fc56fde50b63087cf7433e2676a",
+      "receipt_sha256": "ea868777d543af515843b3751c7196d78d21607422988e1a0f1f505d1d14ac9a",
+      "runtime_log_sha256": "73e52dc1c1dab4c6aeb2f275e0fd9edc8ebb3776cd486a64d241da88ffc92bbc",
+      "strict_flags_enforced": true,
+      "unauthenticated_apply": 401
+    }
+  },
+  "red_evidence_note": "Initial 23 assertion failures establish baseline. Later plugin fixture API setup errors retained separately; they are not runtime defect evidence. Final targeted path and multifile failures preceded correction.",
+  "passed_tests": {
+    "focused": 40,
+    "compatibility": 111
+  },
+  "verification_commands": {
+    "artifact-binding-final": [
+      "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-q",
+      "-o",
+      "addopts=",
+      "tests/unit/test_selfinc_artifact_evidence.py",
+      "-o",
+      "cache_dir=D:\\Aetherra Labs\\.codex-p1-selfinc-20261128\\pytest-cache",
+      "--basetemp",
+      "D:\\Aetherra Labs\\.codex-p1-selfinc-20261128\\pytest-artifact-binding-final"
+    ],
+    "compatibility-binding-final": [
+      "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-q",
+      "-o",
+      "addopts=",
+      "tests/security/test_plugin_signing_fallback.py",
+      "tests/tools/test_release_signing.py",
+      "tests/unit/test_aether_script_signing.py",
+      "tests/unit/test_capabilities_policy.py",
+      "tests/unit/test_hub_plugin_registration_signed_strict.py",
+      "tests/unit/test_hub_signing_fixture_isolation.py",
+      "tests/unit/test_kernel_loop_self_incorporation.py",
+      "tests/unit/test_launcher_selfinc_modes.py",
+      "tests/unit/test_policy_bootstrap_selfinc.py",
+      "tests/unit/test_self_incorporation_security.py",
+      "tests/unit/test_selfinc_audit_api.py",
+      "tests/unit/test_selfinc_ethics_audit_lookup.py",
+      "tests/unit/test_selfinc_ethics_future.py",
+      "tests/unit/test_selfinc_ethics_overview.py",
+      "tests/unit/test_selfinc_integration_guardian.py",
+      "tests/unit/test_selfinc_proposal_consumer.py",
+      "tests/unit/test_selfinc_readiness_generator.py",
+      "tests/unit/test_signature_verifier_audit_privacy.py",
+      "tests/capabilities/test_selfinc_proposal_consumer.py",
+      "-rs",
+      "-o",
+      "cache_dir=D:\\Aetherra Labs\\.codex-p1-selfinc-20261128\\pytest-cache",
+      "--basetemp",
+      "D:\\Aetherra Labs\\.codex-p1-selfinc-20261128\\pytest-compatibility-binding-final"
+    ],
+    "launch-binding-final": [
+      "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+      "tools/inspect_runtime_evidence_p0.py",
+      "--output",
+      "../launch-binding-final"
+    ]
+  },
+  "capabilities-final": {
+    "command": [
+      "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-p",
+      "tools.ci_capabilities_phase",
+      "-q",
+      "-o",
+      "addopts=",
+      "-o",
+      "faulthandler_timeout=60",
+      "-o",
+      "cache_dir=D:\\Aetherra Labs\\.codex-p1-selfinc-20261128\\pytest-cache",
+      "--basetemp",
+      "D:\\Aetherra Labs\\.codex-p1-selfinc-20261128\\pytest-capabilities-final",
+      "tests/capabilities",
+      "-rs"
+    ],
+    "timeout_seconds": 290,
+    "timed_out": false,
+    "exit_code": 0,
+    "seconds": 186.28,
+    "survivors_after_cleanup": [],
+    "log_sha256": "1a99c65be7f1addb782bda5acf9fa56b007d97ab27f4ce7bb92d06702b76dddb",
+    "last_phase": {
+      "pid": 39208,
+      "time": 1030125.56739,
+      "phase": "unconfigure",
+      "nodeid": null,
+      "state": "start",
+      "flags": {
+        "AETHERRA_QUIET": "1",
+        "TESTING": "true",
+        "TEST_MODE": "true",
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1"
+      }
+    },
+    "phase_sha256": "0d25e6c9250c0dceeaf215782a49018aed8a5dddb5c8100bde4568c527577bc6",
+    "samples_sha256": "1043ed31a05063674fea568fc275f44b745419ec6e7bba40393a4f2e9d25d053",
+    "passed": 170,
+    "skipped": 5,
+    "source_timing": "Before final one-line direct-hash guard; 40 focused and 111 related tests plus launch and touched-file style checks rerun after it."
+  },
+  "full-suite": {
+    "command": [
+      "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-p",
+      "tools.ci_capabilities_phase",
+      "--cov-report=term-missing",
+      "--cov-report=xml:D:\\Aetherra Labs\\.codex-p1-selfinc-20261128\\full-suite\\coverage.xml",
+      "--cov-report=html:D:\\Aetherra Labs\\.codex-p1-selfinc-20261128\\full-suite\\htmlcov",
+      "-o",
+      "faulthandler_timeout=60",
+      "-o",
+      "cache_dir=D:\\Aetherra Labs\\.codex-p1-selfinc-20261128\\pytest-cache",
+      "--basetemp",
+      "D:\\Aetherra Labs\\.codex-p1-selfinc-20261128\\pytest-full",
+      "-rs"
+    ],
+    "timeout_seconds": 900,
+    "timed_out": true,
+    "exit_code": 124,
+    "seconds": 900.38,
+    "survivors_after_cleanup": [],
+    "log_sha256": "3356dd13454d248971146aa7411ec3c563e62376d50c417eec9251678070955c",
+    "last_phase": {
+      "pid": 44632,
+      "time": 1029701.4740525,
+      "phase": "call",
+      "nodeid": "tests/acceptance/test_personal_continuity.py::test_personal_fact_survives_full_runtime_restart",
+      "state": "start",
+      "flags": {
+        "TESTING": "true",
+        "TEST_MODE": "true",
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1"
+      }
+    },
+    "phase_sha256": "20754cc34ec6a3824143d0feb31f6666ddcafcf79c9944fb81f10f6183fcdbcf",
+    "samples_sha256": "f38969acb5a992293bf87938716e0eb44d897c6f02f0436e28698fd6953d88cb",
+    "source_timing": "Before final denial-response mapping and direct-hash guard; later checks are recorded separately.",
+    "completed_pass_lines": 31
+  },
+  "preservation": {
+    "checkouts": 38,
+    "accessible_pending_files": 38,
+    "head_index_staged_status_files_unchanged": true,
+    "historical_inaccessible_directories_untouched": 4
+  },
+  "unchanged_controls": {
+    ".github/workflows/ci.yml": "90a5ce2902469a3a7c9e8c3a24c1b9ad7eb6c958cd4a2ef2a553c91d77ecc1ac",
+    ".github/workflows/ci_quality_gates.yml": "95ceab22ac6cac5ecd7f60afc6c0df318e04007b6e4ae4a25f010f03d767fd9b",
+    ".ci/python-quality-baseline.json": "058268dbc4e8f61ec212bcf6552c23fab4e5bf0a75ae41f765cd1eb92cf31414",
+    "tools/ci_capabilities_diagnostics.py": "ea198243715091941d2dd60f2b9c7efb497b37e210050de031f20e5ac59a2bd0",
+    "keys/release_signing_ed25519.pub": "fd5099d8d5ba0c27dcbe64f98bdebfbb7105e07debd2aa3a9b45cc33e2944b0c"
+  },
+  "limits": [
+    "DEV-SELFINC-001 / #67 remains OPEN",
+    "Strict plugin dispatch and legacy multi-file evidence unsupported",
+    "Canonical policy/publisher enrollment/full scanning incomplete",
+    "Cross-process cached key rotation and atomic external filesystem mutation unproven",
+    "Earlier implementation review follow-up did not complete; publication source review now has no blocking findings",
+    "Native Linux, live model, browser, keyboard, installation and CI/release signing unverified",
+    "Prior unknown shutdown causes and incomplete Windows suite not closed",
+    "Pre-existing PlanAction/dictionary ethics interface mismatch; successful normal incorporation unverified"
+  ],
+  "unchanged_controls_encoding": "Git HEAD blob bytes (LF); working-tree equality verified after CRLF normalization.",
+  "publication_review": {
+    "source_review": "No Critical or Important finding within bounded P1 contract; minor hash-encoding note resolved",
+    "test_count": 151,
+    "selection": "verification_commands.compatibility-binding-final selection plus tests/unit/test_selfinc_artifact_evidence.py; -q -o addopts= -rs",
+    "test_exit_code": 0,
+    "test_seconds": 35.2,
+    "test_log_sha256": "0c65fdd595c2a04c5742d77e214be28b5cd3d5c2917e0c8846658fe771e80926",
+    "launch_exit_code": 0,
+    "launch_log_sha256": "78b440d6a611121abcd52eceaf5b8ee603991ba27816284c75fe22d735e6aee3",
+    "profiles": {
+      "full-default": {
+        "exit_code": 0,
+        "seconds": 9.34,
+        "probe_sha256": "0d4dc0b6f41cf8e1b8639d9c83d562bcb66295fe767c1b0199a78878f44707e4"
+      },
+      "full-selfinc-opt-in": {
+        "exit_code": 0,
+        "seconds": 9.35,
+        "probe_sha256": "a7989c6d04e4b7722ee841fb1a210ba66d10c276a60a5e02d540de7e262ced98"
+      },
+      "full-explicit-disable": {
+        "exit_code": 0,
+        "seconds": 9.41,
+        "probe_sha256": "80f994939784761c6b20431e3086a4721be69fc56fde50b63087cf7433e2676a"
+      }
+    }
+  }
+}
