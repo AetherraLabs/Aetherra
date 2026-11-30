@@ -1,6 +1,14 @@
 # CHANGELOG
 
 
+## v0.5.0-beta.33 (2026-11-30)
+
+### Bug Fixes
+
+- **security**: Fail closed on dry-run startup errors
+  ([`82b9de0`](https://github.com/AetherraLabs/Aetherra/commit/82b9de039ed928c9d8632e6696df903b2c074b75))
+
+
 ## v0.5.0-beta.32 (2026-11-29)
 
 ### Bug Fixes
