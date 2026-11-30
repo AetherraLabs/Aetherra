@@ -100,7 +100,7 @@ jobs:
           .venv/Scripts/python tools/alpha_boot_validation.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           .venv/Scripts/python -m Aetherra.integration_validation
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: '22.18.0'
       - name: Fresh Runtime Observatory build
