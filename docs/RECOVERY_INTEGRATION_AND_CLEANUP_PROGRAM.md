@@ -1,8 +1,9 @@
 # Aetherra Recovery, Integration and Cleanup Program
 
 Adopted: **2026-11-29**. Status: **active engineering program**.
-First focused plugin correction verified locally and under review; not yet merged.
-A2 per-hop redirect authorization is implemented, independently reviewed and locally verified; CI, publication and clean-main verification remain pending.
+A1 plugin verification has merged; its separate pending documentation closeout remains outside A3.
+A2 per-hop redirect authorization merged in [PR #400](https://github.com/AetherraLabs/Aetherra/pull/400); main `1060b5a3` is verified, with production signing and release `0.5.0-beta.32` passed.
+A3 now addresses requested standalone dry-run setup refusal; broader AUD-I08 remains open. The separate pending A1 documentation closeout and Trainer files remain preserved.
 Owner: Aetherra runtime, Security/Guardian, Memory, interface, release and architecture maintainers.
 
 This is the canonical coordination program for the approved recovery, evidence-integrity, integration and safe-reduction
@@ -89,6 +90,17 @@ verification. Missing/invalid metadata, missing verifier dependencies, tampering
 covered. Track the focused correction as `DEV-PLUGIN-001` in the [register](DEVELOPMENT_ISSUES.md); related #67 remains
 separate Self-Incorporation authority work.
 
+**Next focused security task — A3:** [standalone dry-run startup safety](STANDALONE_DRY_RUN_SAFETY.md)
+(AUD-I08 / [DEV-SAFETY-001](DEVELOPMENT_ISSUES.md#dev-safety-001--standalone-safety-envelope)).
+Requested dry-run setup must fail before bus/adapters/core startup and never select
+live capabilities. Preserve successful dry-run, observe/disabled and explicit live
+selection semantics without adding authority. The wider unmeasured verification and
+rollback claims remain unresolved; this startup slice cannot close all of AUD-I08.
+Callable Coding authority (AUD-I11) and the pending Trainer correction stay separate.
+Local A3 checks pass; the full Windows suite retains one independently reproduced
+main discovery defect, [DEV-SELFINC-003 / #44](DEVELOPMENT_ISSUES.md#dev-selfinc-003--discovery-ignore-substring).
+A neutral-path rerun is containment evidence, not closure or a full-suite pass.
+
 ### B — Eliminate false operational success
 
 Reconcile/review the pending Trainer unsupported-state correction (AUD-I12), then canonical agent completion
@@ -157,8 +169,9 @@ changes only through a separate readiness review, not a successful test rerun or
 
 | Lane | First PR-sized task | Boundary |
 | --- | --- | --- |
-| Security | A1 pre-import manifest/signature verification | Active first implementation; separate from Trainer and agent work |
-| Network Security | [A2 redirect authorization contract](NETWORK_REDIRECT_AUTHORIZATION_CONTRACT.md) | GET/302 and POST/307 baseline retained; local per-hop correction reviewed and verified; CI/merged-main pending, DNS limits explicit |
+| Security | A1 pre-import manifest/signature verification | Merged implementation; separate pending documentation closeout preserved |
+| Network Security | [A2 redirect authorization contract](NETWORK_REDIRECT_AUTHORIZATION_CONTRACT.md) | Merged #400; clean main and signed CI verified; original GET/302 and POST/307 failures retained, DNS limits explicit |
+| Security/Consciousness | A3 requested dry-run startup refusal | Separate standalone runner; AUD-I08 rollback/verification remainder stays open |
 | Execution Integrity | Reconcile, review and verify Trainer's truthful unsupported state | Preserve all 18 pending files; merge/publication requires its own reviewed evidence |
 | Execution Integrity | Canonical agent completion and queue-admission receipts | Separate from Trainer/security patches; real executor receipts or explicit unsupported |
 | Architecture | Read-only file inventory and dependency tracing | Parallel and non-destructive; do not authorize cleanup from inventory absence |
@@ -185,7 +198,7 @@ record/issue reconciliation is still outstanding, and must occur before that del
 
 | Audit ID | Finding / evidence class | Primary milestone and owner | Planned disposition | Permanent record / GitHub mapping |
 | --- | --- | --- | --- | --- |
-| AUD-A01 | Redirects bypass destination network policy (defect: reproduced) | A — Security/Network | Local per-hop correction; publication and merged-main verification pending | [DEV-NET-001](DEVELOPMENT_ISSUES.md#dev-net-001--network-redirect-authorization); retained merged-main failure and [A2 contract](NETWORK_REDIRECT_AUTHORIZATION_CONTRACT.md); no duplicate GitHub issue created |
+| AUD-A01 | Redirects bypass destination network policy (defect: reproduced) | A — Security/Network | Merged #400; clean main and signing verified, original failures and hostname-policy limits retained | [DEV-NET-001](DEVELOPMENT_ISSUES.md#dev-net-001--network-redirect-authorization); retained merged-main failure and [A2 contract](NETWORK_REDIRECT_AUTHORIZATION_CONTRACT.md); no duplicate GitHub issue created |
 | AUD-A02 | Effective isolation and profile guarantees need qualification (design decision) | A — Security/Runtime | Decide and document effective profile/isolation contract | Not yet mapped; deduplicate against the register and GitHub before publication |
 | AUD-A03 | Approval actor is not an authenticated principal (design decision) | A — Guardian/Hub | Retain explicit single-operator limitation; decide principal binding before shared-account use | Not yet mapped; deduplicate against the register and GitHub before publication |
 | AUD-A04 | Advice-only correction can be counted as fixed (defect: source-confirmed) | C — Homeostasis | Fix advice-only correction accounting | Not yet mapped; deduplicate against the register and GitHub before publication |
@@ -205,7 +218,7 @@ record/issue reconciliation is still outstanding, and must occur before that del
 | AUD-I05 | Deployment topology and per-process state need explicit qualification (investigation) | E — Runtime/Hub | Investigate supported registry/topology ownership | Not yet mapped; deduplicate against the register and GitHub before publication |
 | AUD-I06 | Alternate script API records simulated work as completed (defect: source-confirmed) | B — API/Aether Script | Fix simulated script jobs being reported completed | Not yet mapped; deduplicate against the register and GitHub before publication |
 | AUD-I07 | Agent executor claims execution after queue admission (defect: source-confirmed) | B — Agent/Kernel | Fix admission-versus-execution receipts | Not yet mapped; deduplicate against the register and GitHub before publication |
-| AUD-I08 | Standalone safety envelope overstates reversibility and fails open from dry-run setup (defect: source-confirmed) | A — Security/Consciousness | Fix dry-run setup fail-open; qualify actual verification/rollback | Not yet mapped; deduplicate against the register and GitHub before publication |
+| AUD-I08 | Standalone safety envelope overstates reversibility and fails open from dry-run setup (defect: reproduced at startup boundary) | A — Security/Consciousness | A3 fixes startup fail-open locally; actual verification/rollback remains open | [DEV-SAFETY-001](DEVELOPMENT_ISSUES.md#dev-safety-001--standalone-safety-envelope), [contract and evidence](STANDALONE_DRY_RUN_SAFETY.md); no duplicate GitHub issue created |
 | AUD-I09 | Strict plugin signing is conditional and occurs after module import (defect: reproduced) | A — Security/Plugins | Local correction: verified bytes before import/worker reconstruction; review and CI remain required | `DEV-PLUGIN-001` in the [register](DEVELOPMENT_ISSUES.md); related authority coordination [#67](https://github.com/AetherraLabs/Aetherra/issues/67), not the same Self-Incorporation defect |
 | AUD-I10 | CLI plan cannot feed a later generate invocation (defect: source-confirmed) | E — Coding | Fix supported plan/generate handoff across processes | Not yet mapped; deduplicate against the register and GitHub before publication |
 | AUD-I11 | Coding callable mutation path does not enforce its declared authority contract (defect: source-confirmed) | A — Coding/Guardian | Fix callable mutation authority enforcement | Not yet mapped; deduplicate against the register and GitHub before publication |

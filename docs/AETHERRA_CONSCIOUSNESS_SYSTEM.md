@@ -672,34 +672,37 @@ Long-term narrative memory via QFAC (Quantum Fractal Adaptive Compression).
 
 File: `Aetherra/runners/run_consciousness.py`
 
-Standalone consciousness runner with full integration stack.
+This optional standalone runner is separate from the full launcher's observe-only
+integration. Its presence does not qualify live OS remediation or expand alpha authority.
 
-**Startup Sequence:**
+**Startup sequence:**
 
-1. Initialize `PerceptionBus`
-2. Start platform-specific adapters (Windows/Linux)
-3. Initialize `SafetyEnvelope` (if actions enabled)
-4. Create `ConsciousnessCore`
-5. Wire `ThinkStream` to Hub API
-6. Create `HealthCheckEngine` with self-trust integration
-7. Run boot-time health checks
-8. Start main consciousness loop
+1. Resolve the optional safety envelope before starting runner-owned resources.
+2. Initialize `PerceptionBus` and platform-specific Windows/Linux adapters.
+3. Create `ConsciousnessCore` and wire ThinkStream to the configured-in-source Hub URL.
+4. Create `HealthCheckEngine`, run boot checks, then enter the consciousness loop.
 
-**Configuration:**
+The actual configuration names are `AETHERRA_AUTONOMY_MODE` (default `observe`;
+`assist`, `autopilot`, `emergency` are policy modes), `AETHERRA_SAFETY_ENVELOPE`
+(default `1`), `AETHERRA_DRY_RUN_CAPS` (only `1` requests the capability wrapper),
+and `AETHERRA_CONSCIOUSNESS_HZ` (default `5.0`).
 
-Environment variables:
+When actions are enabled and dry-run is requested, backend setup failure exits 1
+with the fixed stderr reason `dry_run_initialization_failed`; it never selects the
+live registry. No bus, platform adapter, core or health loop is started after that
+failure. Initialization cancellation propagates. Observe mode and a disabled
+envelope continue without importing the dry-run wrapper.
 
-- `AETHERRA_AUTONOMY_MODE`: "observe" | "suggest" | "auto"
-- `AETHERRA_SAFETY_ENVELOPE_ENABLED`: "1" | "0"
-- `AETHERRA_TICK_HZ`: Loop frequency (default: 1)
-- `AETHERRA_ENABLE_QFAC`: Enable narrative persistence
+The wrapper simulates capability action/verify/rollback callbacks, but executes
+preconditions. It is not a sandbox for all Core, perception, health, persistence or
+network effects. Live starter capabilities still include unmeasured verification
+and no-op/irreversible rollback. Those limitations remain open under
+[DEV-SAFETY-001](DEVELOPMENT_ISSUES.md#dev-safety-001--standalone-safety-envelope).
+See the [A3 contract and reproduction](STANDALONE_DRY_RUN_SAFETY.md).
 
-**Shutdown:**
-
-- Graceful SIGINT/SIGTERM handling
-- Safety envelope rollback (if needed)
-- QFAC flush
-- Final health check snapshot
+The current standalone SIGINT handler requests loop stop and prints final statistics.
+This does not establish automatic rollback, SIGTERM handling, verified persistence
+flush or a final health-check snapshot; full-launcher lifecycle evidence is separate.
 
 ## Design principles
 
