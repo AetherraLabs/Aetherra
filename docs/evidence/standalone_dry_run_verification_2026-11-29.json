@@ -1,0 +1,460 @@
+{
+  "milestone": "A3 standalone requested dry-run startup refusal",
+  "updated_local": "2026-11-29T19:17:05.017213-07:00",
+  "base": "1060b5a3a05a6c4bcbbd73e64ea56c41f06dd4cd",
+  "branch": "codex/security-dry-run-startup",
+  "state": "Local pre-publication verification snapshot; publication and CI results recorded separately in the associated PR",
+  "source_sha256": {
+    "Aetherra/runners/run_consciousness.py": "abf097ab1f93eb16e03973e9ba3f110e77dbf1d3e0744a93247f0edca16a9ca3",
+    "tests/unit/test_consciousness_runner_dry_run.py": "5363c700f581b9b635617833a523ff080c5ff6767713c7f868cf3f5c6f8456b2"
+  },
+  "register": {
+    "audit": "AUD-I08",
+    "development": "DEV-SAFETY-001",
+    "status": "INVESTIGATING; broader verification/rollback scope remains unresolved",
+    "collision_check": "Register and GitHub searches for ID, AUD-I08, dry run/dry-run and safety envelope found no matching record; no duplicate issue created"
+  },
+  "a2_predecessor": {
+    "pr": "https://github.com/AetherraLabs/Aetherra/pull/400",
+    "merge": "d084dec3b5e30f14870549886f6e2c994b86caaa",
+    "verified_main_release": "0.5.0-beta.32",
+    "closeout_receipt_sha256": "3e85c374b8211f306d471d152f133c88c32f0332802ad9c3ea0966c99e35d900"
+  },
+  "environment": {
+    "platform": "Windows",
+    "python": "3.13.7",
+    "isolation": "separate checkout, synthetic temporary action target, disposable HOME/state/TEMP, offline cached dependencies, provider credentials removed",
+    "real_components": [
+      "runner main/module entry",
+      "ConsciousnessCore action handoff",
+      "Guardian",
+      "PolicyEngine",
+      "Actuator",
+      "CapabilityRegistry",
+      "DryRunCapabilityRegistry"
+    ],
+    "substituted_components": [
+      "synthetic OS adapters",
+      "continuity persistence explicitly disabled",
+      "synthetic capability writes only a temporary marker",
+      "Core constructor handoff terminates before health/UI/tick loops"
+    ],
+    "runtime_imports": "Top-level Python imports are outside runner-owned resource ordering"
+  },
+  "verification_history": {
+    "style_first": "Fixed-baseline gate found import headings, parametrize tuple convention and assertion wrapping; corrected without production behavior changes. Original a3-quality receipt retained.",
+    "full_first": "Initial full suite interrupted by coordinator after 197.58s for style correction, exit15; not counted as passing. Final full suite uses the recorded final source hashes."
+  },
+  "baseline": {
+    "in_process": {
+      "exit_code": 1,
+      "seconds": 4.2,
+      "timed_out": false,
+      "log_sha256": "ef25e91989831d000487523870a27f81bcd423a9a75676b54b73b47f4f89806f",
+      "owned_survivors_before_cleanup": [],
+      "expected_result": "9 failed, 6 passed; six injected setup errors reached synthetic live marker; policy/cancellation exposed startup ordering",
+      "command": [
+        "-m",
+        "pytest",
+        "-q",
+        "-o",
+        "addopts=",
+        "tests/unit/test_consciousness_runner_dry_run.py",
+        "-o",
+        "cache_dir=D:\\Aetherra Labs\\.codex-safety-envelope-20261129\\test-results\\a3-baseline\\cache",
+        "--basetemp",
+        "D:\\Aetherra Labs\\.codex-safety-envelope-20261129\\test-results\\a3-baseline\\pytest-tmp",
+        "--junitxml=D:\\Aetherra Labs\\.codex-safety-envelope-20261129\\test-results\\a3-baseline\\junit.xml"
+      ],
+      "raw_receipt_sha256": "75acb12b4888af74ede8967839e95cd89e25accff91711988770ff9af08e0fcb",
+      "junit": {
+        "tests": 15,
+        "failures": 9,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "module_entry": {
+      "exit_code": 1,
+      "seconds": 6.76,
+      "timed_out": false,
+      "log_sha256": "19d87eaf8bb4f1b5d731ed0e601c7eceb91d51e259043d90d86c18f4fcada76f",
+      "owned_survivors_before_cleanup": [],
+      "expected_result": "2 failed, 15 deselected; normal and optimized interpreter returned core sentinel 91 instead of startup refusal 1",
+      "command": [
+        "-m",
+        "pytest",
+        "-q",
+        "-o",
+        "addopts=",
+        "tests/unit/test_consciousness_runner_dry_run.py",
+        "-k",
+        "module_entrypoint",
+        "-o",
+        "cache_dir=D:\\Aetherra Labs\\.codex-safety-envelope-20261129\\test-results\\a3-cli-red\\cache",
+        "--basetemp",
+        "D:\\Aetherra Labs\\.codex-safety-envelope-20261129\\test-results\\a3-cli-red\\pytest-tmp",
+        "--junitxml=D:\\Aetherra Labs\\.codex-safety-envelope-20261129\\test-results\\a3-cli-red\\junit.xml"
+      ],
+      "raw_receipt_sha256": "f0aec277c0c8a8b764ada5021f724505fe25abe359b88dbe3c7d2ae50a76c961",
+      "junit": {
+        "tests": 2,
+        "failures": 2,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "receipt_annotation": "Initial in-process raw receipt inherited an A2 helper source label; cwd, base and command identify this A3 run. Original receipt retained unchanged."
+  },
+  "verification": {
+    "new_regressions": {
+      "exit_code": 0,
+      "seconds": 4.17,
+      "timed_out": false,
+      "log_sha256": "fc7c589289414902339cbf62bf61ab7b61fcf59391c91ba6843840007a95d488",
+      "owned_survivors_before_cleanup": [],
+      "expected_result": "17 passed",
+      "command": [
+        "-m",
+        "pytest",
+        "-q",
+        "-o",
+        "addopts=",
+        "tests/unit/test_consciousness_runner_dry_run.py",
+        "-o",
+        "cache_dir=D:\\Aetherra Labs\\.codex-safety-envelope-20261129\\test-results\\a3-green\\cache",
+        "--basetemp",
+        "D:\\Aetherra Labs\\.codex-safety-envelope-20261129\\test-results\\a3-green\\pytest-tmp",
+        "--junitxml=D:\\Aetherra Labs\\.codex-safety-envelope-20261129\\test-results\\a3-green\\junit.xml"
+      ],
+      "raw_receipt_sha256": "add0bfd62bd6c9d178cec83f558c2987ee0ddfe314116649982cd964aaaa7d52",
+      "junit": {
+        "tests": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "focused_final": {
+      "exit_code": 0,
+      "seconds": 29.82,
+      "timed_out": false,
+      "log_sha256": "e6418701b88f49f8be727891f02af7c8f8ef5d9f8ebb85ea89b8371619e46951",
+      "owned_survivors_before_cleanup": [],
+      "expected_result": "123 passed including Guardian, observer, envelope and signing regressions",
+      "command": [
+        "-m",
+        "pytest",
+        "-q",
+        "-o",
+        "addopts=",
+        "tests/unit/test_consciousness_runner_dry_run.py",
+        "tests/unit/test_consciousness_core_guardian.py",
+        "tests/unit/test_health_checks_guardian.py",
+        "tests/unit/test_consciousness_observer_core.py",
+        "tests/unit/test_consciousness_observer_lifecycle.py",
+        "tests/unit/test_consciousness_runtime_guardian.py",
+        "tests/unit/test_guardian_policy_engine.py",
+        "tests/unit/test_guardian_approval.py",
+        "tests/unit/test_guardian_containment.py",
+        "tests/consciousness/test_consciousness_phase4.py",
+        "tests/consciousness/test_consciousness_phase5.py",
+        "tests/tools/test_release_signing.py",
+        "-o",
+        "cache_dir=D:\\Aetherra Labs\\.codex-safety-envelope-20261129\\test-results\\a3-focused-final\\cache",
+        "--basetemp",
+        "D:\\Aetherra Labs\\.codex-safety-envelope-20261129\\test-results\\a3-focused-final\\pytest-tmp",
+        "--junitxml=D:\\Aetherra Labs\\.codex-safety-envelope-20261129\\test-results\\a3-focused-final\\junit.xml"
+      ],
+      "raw_receipt_sha256": "421a550a60ab0bcf2a1daf6b31cbdd0f41cef926cd266e2be49858e6b99493d7",
+      "junit": {
+        "tests": 123,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "a3-quality-final": {
+      "exit_code": 0,
+      "seconds": 176.82,
+      "timed_out": false,
+      "log_sha256": "2f318cf2ff530fbb43cf8ef3c261f8bba48ebb807779e48777a1790513ccbbae",
+      "owned_survivors_before_cleanup": [],
+      "expected_result": "exit 0 required",
+      "command": [
+        "-m",
+        "tools.python_quality"
+      ],
+      "raw_receipt_sha256": "a664349a8bb344d0b53aea0a4a18942fca9a42499087633065e0e701650426cb"
+    },
+    "a3-doc-architecture": {
+      "exit_code": 0,
+      "seconds": 0.57,
+      "timed_out": false,
+      "log_sha256": "3e2f35a65a9fc7fbcb39101153fe00a3a5af5b95b304d8fa34480275494deb3c",
+      "owned_survivors_before_cleanup": [],
+      "expected_result": "exit 0 required",
+      "command": [
+        "-m",
+        "tools.verify_docs_architecture",
+        "--strict",
+        "--output",
+        "../a3-doc-architecture.json"
+      ],
+      "raw_receipt_sha256": "05504ade8e8f28ddcb6f4ae769e8782013393df8e9c3c660f5066555ba034bc7"
+    },
+    "a3-doc-consistency": {
+      "exit_code": 0,
+      "seconds": 17.1,
+      "timed_out": false,
+      "log_sha256": "7e8e1b2b0bf65048dceac0e6bd0f86d018390e1526685c9d6482c290b82ecdb8",
+      "owned_survivors_before_cleanup": [],
+      "expected_result": "exit 0 required",
+      "command": [
+        "-c",
+        "from pathlib import Path; from tools import verify_docs_consistency as v; v.REPORT=Path(\"../a3-doc-consistency.md\"); raise SystemExit(v.main())"
+      ],
+      "raw_receipt_sha256": "e1abfe257cb13c1e7ab0060fb8c48acd99c4976b63e21f937d36f7caa99bb675"
+    },
+    "a3-doc-final": {
+      "exit_code": 0,
+      "seconds": 10.2,
+      "timed_out": false,
+      "log_sha256": "7e8e1b2b0bf65048dceac0e6bd0f86d018390e1526685c9d6482c290b82ecdb8",
+      "owned_survivors_before_cleanup": [],
+      "expected_result": "exit 0 required",
+      "command": [
+        "-c",
+        "from pathlib import Path; from tools import verify_docs_consistency as v; v.REPORT=Path(\"../a3-doc-final.md\"); raise SystemExit(v.main())"
+      ],
+      "raw_receipt_sha256": "d9cb6d9b6927b74f71303ea39cde3113fc5357814a67046ea3287bae2336e0b6"
+    },
+    "full_windows": {
+      "head": "1060b5a3a05a6c4bcbbd73e64ea56c41f06dd4cd",
+      "command": [
+        "D:\\Aetherra Labs\\.codex-c2b-execution-20261125\\runtime\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-p",
+        "tools.ci_capabilities_phase",
+        "--cov-report=term-missing",
+        "--cov-report=xml:../full-suite-checked/coverage.xml",
+        "--cov-report=html:../full-suite-checked/htmlcov",
+        "-o",
+        "faulthandler_timeout=60",
+        "-o",
+        "cache_dir=../full-checked-cache",
+        "--basetemp",
+        "../full-checked-pytest",
+        "--junitxml=../full-suite-checked/junit.xml",
+        "-rs"
+      ],
+      "timeout_seconds": 3600.0,
+      "timed_out": false,
+      "exit_code": 1,
+      "seconds": 2773.98,
+      "survivors_after_cleanup": [],
+      "log_sha256": "c25ba4dacb08e1ea296f3f4dd7f8b4a013d03e9f42f25eda8c327dd5f75312f3",
+      "phase_plugin": "existing tools.ci_capabilities_phase; diagnostics only, no source edits",
+      "last_phase": {
+        "pid": 44112,
+        "time": 1117938.5013101,
+        "phase": "unconfigure",
+        "nodeid": null,
+        "state": "start",
+        "flags": {
+          "AETHERRA_QUIET": "1",
+          "TESTING": "true",
+          "TEST_MODE": "true",
+          "HF_HUB_OFFLINE": "1",
+          "TRANSFORMERS_OFFLINE": "1"
+        }
+      },
+      "summary": [
+        "= 1 failed, 4691 passed, 49 skipped, 5 subtests passed in 2745.11s (0:45:45) =="
+      ],
+      "raw_receipt_sha256": "255be02df8548445b45950036e0548333b1a4e9c90f9596df0d8900e377db667",
+      "skip_reasons": {
+        "collection skipped": 4,
+        "GUI components not available": 26,
+        "Windows terminate does not deliver SIGTERM": 1,
+        "STORM not enabled": 2,
+        "Memory system not returning results - persistence issue": 1,
+        "Linux SIGUSR1 lifecycle contract": 2,
+        "Linux existing-handler ownership contract": 2,
+        "Linux survivor evidence contract": 2,
+        "Linux natural descendant exit": 1,
+        "Linux process ownership contract": 1,
+        "Linux signal exit contract": 1,
+        "Linux sampler process cleanup": 1,
+        "Requires the isolated Linux CI stack sampler": 1,
+        "Flask not available in test env": 2,
+        "Symlinks not supported on this system": 1,
+        "Flask dependency or environment heavy; placeholder smoke": 1
+      },
+      "junit_sha256": "a48a69db632ef43c39d9664b7aa7edc1818b613ec0d47fdb36d12ac3ea848a55"
+    },
+    "local_file_links": {
+      "relative_file_links_checked": 88,
+      "missing": [],
+      "protected_controls_unchanged": 10,
+      "final_tested_sources_unchanged": true
+    }
+  },
+  "unrelated_failure_comparison": {
+    "test": "tests/unit/test_launcher_selfinc_modes.py::test_explicit_enabled_launcher_still_starts_and_scans",
+    "failure": "Expected one indexed file, observed zero",
+    "cause": "Existing _should_ignore_file matches env anywhere in absolute path, including safety-envelope ancestor",
+    "register": "DEV-SELFINC-003",
+    "github": "https://github.com/AetherraLabs/Aetherra/issues/44",
+    "baseline": {
+      "exit_code": 1,
+      "seconds": 6.86,
+      "timed_out": false,
+      "log_sha256": "2086d9f5f9217e68316ee7a7e2ec402b765378b23c5d60c567d3b2ed6740be8a",
+      "owned_survivors_before_cleanup": [],
+      "expected_result": "1 failed on unchanged main with same path condition",
+      "command": [
+        "-m",
+        "pytest",
+        "-q",
+        "-o",
+        "addopts=",
+        "tests/unit/test_launcher_selfinc_modes.py::test_explicit_enabled_launcher_still_starts_and_scans",
+        "-o",
+        "cache_dir=D:\\Aetherra Labs\\.codex-safety-envelope-20261129\\test-results\\a3-selfinc-baseline\\cache",
+        "--basetemp",
+        "D:\\Aetherra Labs\\.codex-safety-envelope-20261129\\test-results\\a3-selfinc-baseline\\pytest-tmp",
+        "--junitxml=D:\\Aetherra Labs\\.codex-safety-envelope-20261129\\test-results\\a3-selfinc-baseline\\junit.xml"
+      ],
+      "raw_receipt_sha256": "018d36c1dfde1c1fc3d75451fb747f94ff96fbaf83e9c730e8837bf08d2f9857",
+      "junit": {
+        "tests": 1,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "neutral_path": {
+      "exit_code": 0,
+      "seconds": 10.03,
+      "timed_out": false,
+      "log_sha256": "a1165b27858e6d3b67867b732b95a1857cffe0f91b4091093a47e006f6964250",
+      "owned_survivors_before_cleanup": [],
+      "expected_result": "33 passed; 17 A3 plus 16 unchanged Self-Incorporation tests",
+      "command": [
+        "-m",
+        "pytest",
+        "-q",
+        "-o",
+        "addopts=",
+        "tests/unit/test_consciousness_runner_dry_run.py",
+        "tests/unit/test_launcher_selfinc_modes.py",
+        "-o",
+        "cache_dir=D:\\Aetherra Labs\\.codex-safety-envelope-20261129\\test-results\\a3-selfinc-neutral\\cache",
+        "--basetemp",
+        "D:\\Aetherra Labs\\.codex-a3-checks-20261129\\a3-selfinc-neutral",
+        "--junitxml=D:\\Aetherra Labs\\.codex-safety-envelope-20261129\\test-results\\a3-selfinc-neutral\\junit.xml"
+      ],
+      "raw_receipt_sha256": "1c58ddccb874278720bb3c6318b5b9a888099d42c36281a1525d5ea0c5fb7bf8",
+      "junit": {
+        "tests": 33,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "discovery_source_unchanged": true,
+    "closure": "Unresolved; neutral-path rerun does not make the full suite green"
+  },
+  "contract": {
+    "failure": "Requested dry-run import, policy, registry or actuator failure exits 1, fixed stderr, zero runner bus/adapters/core, no live fallback",
+    "cancellation": "KeyboardInterrupt and SystemExit propagate before resources",
+    "success": "Selected registry reaches real Guardian/Actuator; explicit live synthetic callback and dry-run simulation distinguishable; denial prevents both",
+    "observe_disabled": "No dry-run import or actuator",
+    "flag": "Existing exact 1 convention unchanged"
+  },
+  "protected_controls": {
+    ".github/workflows/ci.yml": {
+      "sha256": "e4ba03cd621d25dc12ff495691a4436617fc2ac83d6f14493207a9d8adf8832e",
+      "unchanged": true
+    },
+    ".github/workflows/ci_quality_gates.yml": {
+      "sha256": "c85cd6db48b9edbc1aafacc8f5121d5079158c4c9a29b9167793aef5211365f1",
+      "unchanged": true
+    },
+    ".github/workflows/release.yml": {
+      "sha256": "2b729b0f32049b9dc3605f3cd9fa162922c32a09077f084da5826924a3049350",
+      "unchanged": true
+    },
+    ".github/workflows/release-artifacts.yml": {
+      "sha256": "816225ffd5d4baa1b953147f75bfab92bae62b01109f60ee571c37532123117c",
+      "unchanged": true
+    },
+    ".github/workflows/publish_release.yml": {
+      "sha256": "d0652fa396e5eccb1047b61f7a219dccbc76a2aa95f1e8ac1780d59a19947496",
+      "unchanged": true
+    },
+    "tools/sign_release_manifest.py": {
+      "sha256": "ec5d501983a4995c7d44f3f73254fe9058ce45d0351e1253b3606711b8f34c78",
+      "unchanged": true
+    },
+    "tools/verify_release_manifest.py": {
+      "sha256": "5911b9561521646a92bac589a9403f5a88b948e5878e685b60e083efb4065393",
+      "unchanged": true
+    },
+    "tools/ci_capabilities_diagnostics.py": {
+      "sha256": "66e2db763600b754f24e030e4c03f7ebef6f701d0cd8ce85cbf53455f33cee7f",
+      "unchanged": true
+    },
+    "docs/MASTER_ROADMAP.md": {
+      "sha256": "2ceba6730fd19467fa40f9ae288d7e521ed405aaee0b6310e50af3485e251399",
+      "unchanged": true
+    },
+    "docs/ALPHA_READINESS_DECISION.md": {
+      "sha256": "6ce0f14f311ceb330e265da6d2ca9316986708839a73b3f5d3f3a51be3efd36b",
+      "unchanged": true
+    }
+  },
+  "limits": [
+    "Capability preconditions still run; not a whole-process sandbox",
+    "Live starter capability verification and rollback truthfulness remain open",
+    "No new autonomous authority or alpha acceptance expansion",
+    "Windows/Linux adapter branches tested on Windows; no live Linux launch",
+    "No live OS capability, physical keyboard, fresh installation, live-provider or production release-signing claim for this local patch",
+    "Existing capability supervisor remains 300 seconds; any whole-suite budget is separate"
+  ],
+  "preservation": {
+    "checked_existing_checkouts": 50,
+    "all_unchanged": true,
+    "differences": [],
+    "trainer_pending_files": 18,
+    "comparison_fields": [
+      "HEAD",
+      "status SHA256",
+      "staged diff SHA256",
+      "index SHA256",
+      "pending/untracked file SHA256"
+    ],
+    "limitation": "Four pre-existing inaccessible .tmp-ci-* directories in an old checkout remain excluded; no deletion or claim about their contents.",
+    "before_sha256": "670bcad8132e11767c0fe44e4cdfdc8c51ec2b0918a8354229b2dd2035d661f0",
+    "after_sha256": "670bcad8132e11767c0fe44e4cdfdc8c51ec2b0918a8354229b2dd2035d661f0"
+  },
+  "independent_review": {
+    "reviewer": "independent read-only subagent a3_startup_review",
+    "base": "1060b5a3a05a6c4bcbbd73e64ea56c41f06dd4cd",
+    "critical": 0,
+    "important": 0,
+    "minor": "Evidence description understated harness boundaries; corrected to state disabled continuity persistence, direct real Core action handoff, and stop before health/ticks.",
+    "declined_to_judge": [
+      "Broader verification/rollback/recovery truthfulness remains AUD-I08",
+      "Whole-process, precondition and import-time effects are outside A3",
+      "Flag parsing and broader authority qualification unchanged",
+      "Live OS capabilities and Linux startup unverified",
+      "A1/A2 historical closure and pending Trainer separate",
+      "Full suite, final receipts and CI verified by coordinator only when observed"
+    ],
+    "verdict": "A3 code has no critical/important review finding; full suite retains separately reproduced #44 failure. Publication and CI pending.",
+    "closeout": "No blocking inconsistency; reviewer checked final source hashes, full-run failure and unchanged-main reproduction. Clarified after-cleanup survivor evidence; natural child shutdown not claimed."
+  }
+}

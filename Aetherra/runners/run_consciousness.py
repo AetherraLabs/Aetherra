@@ -11,11 +11,14 @@ Real perception → felt experience → narrative continuity.
 
 from __future__ import annotations
 
+# Standard library imports
 import os
 import platform
 import signal
+import sys
 import time
 
+# Aetherra imports
 from Aetherra.consciousness.core import config
 from Aetherra.consciousness.core.consciousness_core import ConsciousnessCore
 from Aetherra.consciousness.health_checks import (
@@ -38,12 +41,40 @@ def main() -> None:
     print("=" * 70)
     print()
 
+    # Resolve action authority before starting any runner-owned resources.
+    # Requested dry-run setup must never fall back to live capabilities.
+    safety_envelope = None
+    if config.SAFETY_ENVELOPE_ENABLED and config.AUTONOMY_MODE != "observe":
+        print(f"🛡️  Safety envelope enabled (mode: {config.AUTONOMY_MODE})")
+        if os.getenv("AETHERRA_DRY_RUN_CAPS", "0") == "1":
+            try:
+                # Aetherra imports
+                from Aetherra.safety_envelope.dry_run_registry import (
+                    DryRunCapabilityRegistry,
+                )
+
+                policy = PolicyEngine(mode=config.AUTONOMY_MODE)
+                safety_envelope = Actuator(DryRunCapabilityRegistry(REGISTRY), policy)
+            except Exception:
+                # Fixed diagnostic only: dependency errors can contain private data.
+                print("dry_run_initialization_failed: startup refused", file=sys.stderr)
+                raise SystemExit(1) from None
+            print(
+                "🧪 Dry-run capabilities enabled (actions simulated; preconditions active)"
+            )
+        else:
+            policy = PolicyEngine(mode=config.AUTONOMY_MODE)
+            safety_envelope = Actuator(REGISTRY, policy)
+    else:
+        print("👁️  Observation mode only (no actions)")
+
     # Initialize perception bus
     bus = PerceptionBus(maxlen=config.MAX_WORKING_MEMORY)
 
     # Start OS adapters based on platform
     if platform.system() == "Windows":
         print("🔌 Starting Windows perception adapters...")
+        # Aetherra imports
         from Aetherra.perception_bus.adapters.windows import (
             WindowsDiskAdapter,
             WindowsEventLogAdapter,
@@ -60,6 +91,7 @@ def main() -> None:
 
     elif platform.system() == "Linux":
         print("🔌 Starting Linux perception adapters...")
+        # Aetherra imports
         from Aetherra.perception_bus.adapters.linux import (
             LinuxDiskAdapter,
             LinuxFSAdapter,
@@ -77,25 +109,6 @@ def main() -> None:
     else:
         print(f"⚠️  Warning: No adapters for platform: {platform.system()}")
         print("Running in sensor-limited mode...")
-
-    # Initialize safety envelope (if actions enabled)
-    safety_envelope = None
-    if config.SAFETY_ENVELOPE_ENABLED and config.AUTONOMY_MODE != "observe":
-        print(f"🛡️  Safety envelope enabled (mode: {config.AUTONOMY_MODE})")
-        policy = PolicyEngine(mode=config.AUTONOMY_MODE)
-        # Optional dry-run capability registry for side-effect-free execution
-        if os.getenv("AETHERRA_DRY_RUN_CAPS", "0") == "1":
-            try:
-                from Aetherra.safety_envelope.dry_run_registry import DryRunCapabilityRegistry
-
-                safety_envelope = Actuator(DryRunCapabilityRegistry(REGISTRY), policy)
-                print("🧪 Using Dry-Run Capability Registry (no side effects)")
-            except Exception:
-                safety_envelope = Actuator(REGISTRY, policy)
-        else:
-            safety_envelope = Actuator(REGISTRY, policy)
-    else:
-        print("👁️  Observation mode only (no actions)")
 
     # Initialize consciousness core
     print("🧠 Initializing consciousness core...")
@@ -168,6 +181,7 @@ def main() -> None:
 
     except Exception as e:
         print(f"\n❌ Fatal error: {e}")
+        # Standard library imports
         import traceback
 
         traceback.print_exc()

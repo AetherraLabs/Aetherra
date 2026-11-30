@@ -105,8 +105,10 @@ this document establishes development practice only.
 | [DEV-QFAC-001](#dev-qfac-001--validator-metric-provenance) | OPEN | Hub/QFAC and Runtime maintainers | Why do full-mode validator metrics discard source values and availability? |
 | [DEV-SELFINC-001](#dev-selfinc-001--verification-and-planning-trust) | OPEN | Security/Runtime maintainers | How will strict artifact evidence govern persisted planning trust? |
 | [DEV-SELFINC-002](#dev-selfinc-002--startup-ownership-and-opt-in) | OPEN | Runtime/Kernel maintainers | Which configured instance owns Self-Incorporation startup and status? |
+| [DEV-SELFINC-003](#dev-selfinc-003--discovery-ignore-substring) | OPEN | Self-Incorporation maintainers | Fix absolute-path substring ignore matches; reproduced on unchanged main, linked to #44. |
 | [DEV-PLUGIN-001](#dev-plugin-001--plugin-verification-before-import) | INVESTIGATING | Security/Plugin maintainers | Review pre-import verification and governed cached-plugin lifecycle correction. |
 | [DEV-NET-001](#dev-net-001--network-redirect-authorization) | INVESTIGATING | Network Security/Guardian maintainers | Local correction reviewed and verified; PR/CI and merged-main evidence required. |
+| [DEV-SAFETY-001](#dev-safety-001--standalone-safety-envelope) | INVESTIGATING | Security/Consciousness maintainers | Verify requested dry-run startup refusal; define truthful capability verification and rollback. |
 
 ## ALPHA-CKPT-001 — Checkpoint stop delay
 
@@ -945,3 +947,71 @@ reproduced the attribution error. Reviewed requester-scoped assertions and the f
 rerun passed without another production change. The background decision's origin
 lifecycle was not investigated or changed. This test correction does not close any
 historical runtime incident, change the hostname-policy limits or promote alpha.
+
+## DEV-SAFETY-001 — Standalone safety envelope
+
+**Status: INVESTIGATING — A3 startup correction is local; broader AUD-I08 remains open.**
+Owner: Security/Consciousness maintainers. Opened/updated: 2026-11-29.
+Source baseline: `1060b5a3a05a6c4bcbbd73e64ea56c41f06dd4cd`.
+The register and GitHub searches for this ID, AUD-I08, dry-run and safety envelope
+found no matching record. No duplicate GitHub issue was created.
+
+**Observed/expected:** The standalone `Aetherra.runners.run_consciousness` entry point
+selected the live capability registry after requested dry-run import/construction
+failure. Six controlled platform-branch cases reached a synthetic marker-writing
+callback through real Core, Guardian, policy and Actuator. Expected: no live fallback,
+no resource startup and nonzero refusal. Initial baseline: nine failed/six passed;
+normal and optimized module-entry probes separately failed (exit 91 vs expected 1).
+[Source-bound receipt](evidence/standalone_dry_run_verification_2026-11-29.json).
+
+**Established cause:** The broad setup `except Exception` constructed an actuator
+with `REGISTRY`, and setup occurred after adapter startup. Local correction selects
+the backend first and exits 1 with a fixed diagnostic on requested dry-run failure.
+Cancellation propagates. The [A3 contract](STANDALONE_DRY_RUN_SAFETY.md) records the
+trace, real versus substituted components, environment and tests.
+
+**Remaining scope/containment:** `DryRunCapabilityRegistry` leaves preconditions
+active and is not whole-process isolation. Starter capabilities retain always-true
+verification and no-op/irreversible rollback; current ledgers cannot prove safe
+recovery. Do not treat this patch or dry-run success as live remediation approval.
+No automatic containment for every optional path, accepted risk, new authority or
+new alpha GO is claimed. The full-launcher observer's no-actuator boundary is unchanged.
+
+**Next action/closure:** Review and publish the startup correction; require passing
+CI and clean-main evidence for that slice. Separately implement and verify truthful
+capability outcomes and recovery classifications for the rest of AUD-I08. Resolve
+this record only after both scopes meet their documented acceptance criteria.
+Historical failures and wider authority gaps remain; pending Trainer work is separate.
+
+## DEV-SELFINC-003 — Discovery ignore substring
+
+**Status: OPEN — reproduced on unchanged main; not fixed by A3.**
+Owner: Self-Incorporation maintainers. Opened/updated: 2026-11-29.
+Source: `1060b5a3a05a6c4bcbbd73e64ea56c41f06dd4cd`.
+Related existing [#44](https://github.com/AetherraLabs/Aetherra/issues/44) owns bounded
+discovery and ignore handling. Register/GitHub identifier searches found no collision;
+no duplicate GitHub issue was created and #44's historical requirements remain.
+
+**Observed/expected:** During A3 full-suite verification, the explicitly enabled
+launcher was healthy/running but indexed zero files from a synthetic configured root,
+where the regression expected one. `_should_ignore_file()` tests directory-ignore
+strings against the whole absolute path. Its `env` pattern matches the unrelated
+ancestor name `safety-envelope`. An explicitly selected source root must not silently
+lose all discovery because an ancestor name merely contains an ignore token.
+
+**Reproduction/evidence:** The full suite had 4,691 passes, this one failure, 49 skips
+and 5 passing subtests. The single test reproduced the same assertion on unchanged
+main. A neutral temporary path passed all 16 existing mode tests alongside 17 A3
+cases (33 total), without changing discovery code. Commands, hashes and outcomes are
+in the [A3 receipt](evidence/standalone_dry_run_verification_2026-11-29.json).
+
+**Cause/containment:** Absolute-path substring matching is confirmed. A neutral test
+path avoids this instance but is not a fix or proof of general ignore correctness.
+A3 modifies only standalone dry-run startup; this unrelated implementation remains
+unchanged. Full-suite failure and missing discovery remain visible; no alpha GO or
+engineering closure follows from the isolated pass.
+
+**Next action/closure:** Correct ignore matching in a focused #44 follow-up, preserve
+intended exclusions, test configured roots beneath ancestors containing ignore words,
+and rerun discovery/launcher and broad checks. This specific correction must not
+close #44's separate large-tree, cancellation, progress and `.aetherraignore` scope.
