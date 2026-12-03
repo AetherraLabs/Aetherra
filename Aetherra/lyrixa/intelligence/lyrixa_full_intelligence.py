@@ -298,7 +298,7 @@ class LyrixaIntelligenceCore:
 
                 self.providers["anthropic"] = {
                     "client": anthropic.AsyncAnthropic(api_key=api_key),
-                    "model": anthropic_config.get("model", "claude-3-sonnet-20240229"),
+                    "model": anthropic_config.get("model", "claude-sonnet-5-5"),
                     "available": True,
                     "priority": 2,
                 }
@@ -791,12 +791,13 @@ class LyrixaIntelligenceCore:
             response = await provider["client"].messages.create(
                 model=provider["model"],
                 max_tokens=self.config.get("max_tokens", 1000),
-                temperature=self.config.get("temperature", 0.7),
-                system=system or None,
                 messages=[{"role": "user", "content": user}],
+                **({"system": system} if system else {}),
             )
 
-            return response.content[0].text.strip()
+            return "".join(
+                block.text for block in response.content if block.type == "text"
+            ).strip()
 
         except Exception as e:
             _rate_limited_error("anthropic_generation", f"Anthropic generation failed: {e}")

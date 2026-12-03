@@ -33,6 +33,9 @@ import time
 from dataclasses import dataclass
 from typing import Any, Dict, Optional
 
+# Aetherra imports
+from Aetherra.core.anthropic_messages import CLAUDE_HAIKU_MODEL, message_text
+
 try:  # Optional prometheus_client instrumentation (best‑effort)
     from prometheus_client import Counter, Histogram  # type: ignore
 
@@ -232,7 +235,7 @@ class AnthropicProvider(BaseProvider):  # pragma: no cover - network + optional
             return ProviderResult(
                 text=f"[anthropic:unavailable] {prompt[:140]}", provider=self.name, confidence=0.4
             )
-        model = os.getenv("AETHERRA_ANTHROPIC_MODEL", "claude-3-haiku-20240307")
+        model = os.getenv("AETHERRA_ANTHROPIC_MODEL", CLAUDE_HAIKU_MODEL)
         # Simple evidence injection
         if evidence:
             items: list[str] = []
@@ -251,16 +254,9 @@ class AnthropicProvider(BaseProvider):  # pragma: no cover - network + optional
                 self._client.messages.create,
                 model=model,
                 max_tokens=self.max_tokens_hint or 512,
-                temperature=0.2,
                 messages=[{"role": "user", "content": prompt}],
             )
-            txt = (
-                "".join(
-                    p.text for m in getattr(resp, "content", []) for p in getattr(m, "text", [])
-                )
-                if hasattr(resp, "content")
-                else str(resp)
-            )
+            txt = message_text(resp)
             return ProviderResult(text=txt[:8000], provider=self.name, model=model, confidence=0.72)
         except Exception as e:  # fallback path
             return ProviderResult(

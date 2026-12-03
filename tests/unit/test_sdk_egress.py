@@ -998,9 +998,6 @@ async def test_denied_capability_has_signed_safe_record(policies):
 
 @pytest.mark.asyncio
 async def test_wrapper_constructor_failure_closes_inner(policies, monkeypatch):
-    # Third party imports
-    import openai
-
     class Inner(httpx.AsyncBaseTransport):
         closed = False
 
@@ -1017,7 +1014,7 @@ async def test_wrapper_constructor_failure_closes_inner(policies, monkeypatch):
     def fail(**kwargs):
         raise RuntimeError("private-constructor-detail")
 
-    monkeypatch.setattr(openai, "DefaultAsyncHttpxClient", fail)
+    monkeypatch.setattr(module.httpx, "AsyncClient", fail)
     with pytest.raises(module.SdkEgressError, match="^sdk_client_unavailable$"):
         await module.create_guarded_async_openai(
             module.SdkOwner.CORE_LLM, api_key="synthetic-key"
@@ -1252,3 +1249,49 @@ async def test_native_retry_revocation_never_delegates_twice(policies, monkeypat
     finally:
         await client.close()
     assert len(seen) == 1
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("async_client", [False, True], ids=["sync", "async"])
+async def test_openai_client_does_not_follow_redirects(
+    policies, monkeypatch, async_client
+):
+    import openai
+
+    calls = []
+
+    def redirect(request):
+        assert isinstance(request, httpx.Request)
+        calls.append(request.url)
+        return httpx.Response(302, headers={"Location": "https://other.invalid/stolen"})
+
+    module = sdk()
+    target = "https://synthetic.invalid/v1"
+    args = {"model": "gpt-4o", "messages": [{"role": "user", "content": "test"}]}
+    if async_client:
+        monkeypatch.setattr(
+            module, "_async_inner_transport", lambda: httpx.MockTransport(redirect)
+        )
+        client = await module.create_guarded_async_openai(
+            module.SdkOwner.CORE_LLM, api_key="synthetic-api-key", base_url=target
+        )
+        async with client:
+            with pytest.raises(openai.PermissionDeniedError):
+                await client.chat.completions.create(**args)
+    else:
+        monkeypatch.setattr(
+            module, "_sync_inner_transport", lambda: httpx.MockTransport(redirect)
+        )
+        with (
+            module.create_guarded_sync_openai(
+                module.SdkOwner.CORE_LLM, api_key="synthetic-api-key", base_url=target
+            ) as client,
+            pytest.raises(openai.PermissionDeniedError),
+        ):
+            client.chat.completions.create(**args)
+
+    assert calls == [httpx.URL(f"{target}/chat/completions")]
+    assert (
+        module.get_sdk_egress_status(module.SdkOwner.CORE_LLM)["active_lease_count"]
+        == 0
+    )

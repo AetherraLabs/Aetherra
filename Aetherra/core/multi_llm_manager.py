@@ -32,6 +32,9 @@ from enum import Enum
 from functools import partial
 from typing import Any, Dict, Optional, cast
 
+# Aetherra imports
+from Aetherra.core.anthropic_messages import CLAUDE_SONNET_MODEL, message_text
+
 # Configure logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -329,13 +332,13 @@ class MultiLLMManager:
                 {
                     "claude-3-opus": LLMConfig(
                         provider=LLMProvider.ANTHROPIC,
-                        model_name="claude-3-opus-20240229",
+                        model_name="claude-opus-4-8",
                         context_window=200000,
                         max_tokens=4096,
                     ),
                     "claude-3-sonnet": LLMConfig(
                         provider=LLMProvider.ANTHROPIC,
-                        model_name="claude-3-sonnet-20240229",
+                        model_name=CLAUDE_SONNET_MODEL,
                         context_window=200000,
                         max_tokens=4096,
                     ),
@@ -812,15 +815,9 @@ class AnthropicProvider:
             message = self.client.messages.create(
                 model=config.model_name,
                 max_tokens=kwargs.get("max_tokens", config.max_tokens),
-                temperature=kwargs.get("temperature", config.temperature),
                 messages=[{"role": "user", "content": prompt}],
             )
-            # Safely extract text content from Anthropic response
-            if message.content and len(message.content) > 0:
-                content_block = message.content[0]
-                # Use getattr to safely access text attribute
-                return getattr(content_block, "text", str(content_block))
-            return "No content received"
+            return message_text(message) or "No content received"
         except Exception as e:
             raise Exception(f"Anthropic error: {e}") from e
 

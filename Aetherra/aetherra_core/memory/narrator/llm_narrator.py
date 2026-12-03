@@ -19,6 +19,9 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Dict, List, Optional
 
+# Aetherra imports
+from Aetherra.core.anthropic_messages import CLAUDE_SONNET_MODEL, message_text
+
 
 def get_importance_score(fragment):
     """Helper function to handle attribute compatibility between different MemoryFragment versions"""
@@ -340,17 +343,15 @@ Write as a deep psychological reflection on emotional growth and development."""
     ) -> str:
         """Generate narrative using Anthropic Claude"""
         user_prompt = template["user_prompt"].format(**variables)
-        full_prompt = f"{template['system_prompt']}\n\n{user_prompt}"
-
         response = await asyncio.to_thread(
-            self.anthropic_client.completions.create,
-            model="claude-3-sonnet-20240229",
-            prompt=full_prompt,
+            self.anthropic_client.messages.create,
+            model=CLAUDE_SONNET_MODEL,
+            system=template["system_prompt"],
+            messages=[{"role": "user", "content": user_prompt}],
             max_tokens=1000,
-            temperature=0.7,
         )
 
-        return response.completion
+        return message_text(response)
 
     def _generate_enhanced_template_narrative(
         self, template: Dict[str, str], variables: Dict[str, str]

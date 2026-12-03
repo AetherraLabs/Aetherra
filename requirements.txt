@@ -24,7 +24,7 @@ bidict>=0.23.1
 #Hello World
 
 # ===== AI & LANGUAGE MODELS =====
-# Guarded transports use HTTPX; newer SDK majors default to HTTPX2.
+# Guarded OpenAI calls explicitly supply an HTTPX client to the SDK.
 openai>=3.60.0,<4
 anthropic>=2.14.0,<3
 google-generativeai>=0.3.0

@@ -641,6 +641,12 @@ def _client_settings(owner, api_key, base_url, organization, project):
     }
 
 
+# OpenAI 3.x accepts explicit HTTPX clients. Keep the guarded transport and its
+# streams in that HTTPX stack while preserving the SDK's client defaults.
+_OPENAI_HTTP_TIMEOUT = httpx.Timeout(600, connect=5.0)
+_OPENAI_HTTP_LIMITS = httpx.Limits(max_connections=1000, max_keepalive_connections=100)
+
+
 def create_guarded_sync_openai(
     owner: SdkOwner,
     *,
@@ -655,8 +661,12 @@ def create_guarded_sync_openai(
     transport = GuardedSyncTransport(owner, endpoint, _sync_inner_transport())
     http_client = None
     try:
-        http_client = openai.DefaultHttpxClient(
-            transport=transport, follow_redirects=False, trust_env=False
+        http_client = httpx.Client(
+            transport=transport,
+            timeout=_OPENAI_HTTP_TIMEOUT,
+            limits=_OPENAI_HTTP_LIMITS,
+            follow_redirects=False,
+            trust_env=False,
         )
         return openai.OpenAI(http_client=http_client, **settings)
     except Exception:
@@ -681,8 +691,12 @@ async def create_guarded_async_openai(
     transport = GuardedAsyncTransport(owner, endpoint, _async_inner_transport())
     http_client = None
     try:
-        http_client = openai.DefaultAsyncHttpxClient(
-            transport=transport, follow_redirects=False, trust_env=False
+        http_client = httpx.AsyncClient(
+            transport=transport,
+            timeout=_OPENAI_HTTP_TIMEOUT,
+            limits=_OPENAI_HTTP_LIMITS,
+            follow_redirects=False,
+            trust_env=False,
         )
         return openai.AsyncOpenAI(http_client=http_client, **settings)
     except Exception:

@@ -45,11 +45,10 @@ def test_declared_versions_accept_the_committed_lock(source, lock):
 @pytest.mark.parametrize("source", ["requirements.txt", "requirements/base.txt"])
 @pytest.mark.parametrize(
     ("provider", "unsupported"),
-    [("openai", "3.57.0"), ("anthropic", "2.11.0")],
+    [("openai", "2.43.0"), ("anthropic", "0.109.2")],
 )
-def test_installers_exclude_sdks_with_incompatible_guarded_transports(
+def test_installers_exclude_provider_versions_before_supported_baseline(
     source, provider, unsupported
 ):
     declared = {req.name: req for req in requirements(ROOT / source)}
-    # These SDKs require HTTPX2 clients; our security transports implement HTTPX.
     assert not declared[provider].specifier.contains(unsupported)
