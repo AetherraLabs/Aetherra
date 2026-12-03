@@ -8,7 +8,7 @@ qiskit-ibm-runtime>=0.11.0
 
 # Google Cirq (Alternative quantum framework)
 cirq>=1.2.0
-cirq-google>=1.2.0
+cirq-google>=1.7.0
 
 # Microsoft Q# Support
 qsharp>=1.0.0
