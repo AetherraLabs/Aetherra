@@ -11,11 +11,13 @@ import httpx2
 import pytest
 import pytest_asyncio
 
+ANTHROPIC_TEST_KEY = "test-key"
+
 
 @pytest_asyncio.fixture
 async def claude_messages(monkeypatch, tmp_path, request):
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "synthetic-anthropic-key")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", ANTHROPIC_TEST_KEY)
     for name in (
         "ANTHROPIC_AUTH_TOKEN",
         "ANTHROPIC_BASE_URL",
@@ -36,7 +38,7 @@ async def claude_messages(monkeypatch, tmp_path, request):
         assert request.url == httpx2.URL("https://api.anthropic.com/v1/messages")
         assert request.method == "POST"
         uses_synthetic_key = (
-            request.headers.get("authorization") == "Bearer synthetic-anthropic-key"
+            request.headers.get("authorization") == f"Bearer {ANTHROPIC_TEST_KEY}"
         )
         assert uses_synthetic_key
         assert request.headers["anthropic-version"] == "2026-10-21"
@@ -137,7 +139,7 @@ async def test_claude_narrator_keeps_system_prompt_separate(claude_messages):
     # Aetherra imports
     from Aetherra.aetherra_core.memory.narrator.llm_narrator import LLMEnhancedNarrator
 
-    narrator = LLMEnhancedNarrator("anthropic", api_key="synthetic-anthropic-key")
+    narrator = LLMEnhancedNarrator("anthropic", api_key=ANTHROPIC_TEST_KEY)
     text = await narrator._generate_llm_narrative(
         {"system_prompt": "Tell a story", "user_prompt": "Recall {subject}"},
         {"subject": "the demo"},
@@ -235,7 +237,7 @@ async def test_claude_narrator_uses_template_when_no_text(claude_messages):
     # Aetherra imports
     from Aetherra.aetherra_core.memory.narrator.llm_narrator import LLMEnhancedNarrator
 
-    narrator = LLMEnhancedNarrator("anthropic", api_key="synthetic-anthropic-key")
+    narrator = LLMEnhancedNarrator("anthropic", api_key=ANTHROPIC_TEST_KEY)
     text = await narrator._generate_llm_narrative(
         {"system_prompt": "Tell a story", "user_prompt": "Recall {subject}"},
         {"subject": "the demo"},

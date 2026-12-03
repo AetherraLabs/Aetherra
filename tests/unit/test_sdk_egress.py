@@ -1273,7 +1273,7 @@ async def test_openai_client_does_not_follow_redirects(
             module, "_async_inner_transport", lambda: httpx.MockTransport(redirect)
         )
         client = await module.create_guarded_async_openai(
-            module.SdkOwner.CORE_LLM, api_key="synthetic-api-key", base_url=target
+            module.SdkOwner.CORE_LLM, api_key="synthetic-key", base_url=target
         )
         async with client:
             with pytest.raises(openai.PermissionDeniedError):
@@ -1284,7 +1284,7 @@ async def test_openai_client_does_not_follow_redirects(
         )
         with (
             module.create_guarded_sync_openai(
-                module.SdkOwner.CORE_LLM, api_key="synthetic-api-key", base_url=target
+                module.SdkOwner.CORE_LLM, api_key="synthetic-key", base_url=target
             ) as client,
             pytest.raises(openai.PermissionDeniedError),
         ):
