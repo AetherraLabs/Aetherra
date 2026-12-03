@@ -6,7 +6,8 @@
     "type": "module",
     "scripts": {
         "dev": "vite",
-        "build": "tsc && vite build",
+        "typecheck": "node ./node_modules/typescript-native/bin/tsc",
+        "build": "npm run typecheck && vite build",
         "preview": "vite preview",
         "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
         "test": "node --test tests/*.test.mjs"
@@ -45,7 +46,8 @@
         "postcss": "^8.5.33",
         "semver": "^7",
         "tailwindcss": "^4.3.3",
-        "typescript": "~7.0.2",
+        "typescript": "npm:@typescript/typescript6@^6.0.2",
+        "typescript-native": "npm:typescript@~7.0.2",
         "vite": "^8.3.8"
     },
     "overrides": {
