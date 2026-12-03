@@ -309,7 +309,7 @@ def test_approved_foreground_command_waits_for_external_guardian(governed, tmp_p
         # Human decision time can exceed an entire transaction attempt.
         time.sleep(1.1)
         resolve(pending["request_id"])
-        assert process.wait(timeout=10) == 0
+        assert process.wait(timeout=10) == 0, output.read_text(encoding="utf-8")
     finally:
         if process.poll() is None:
             process.kill()
