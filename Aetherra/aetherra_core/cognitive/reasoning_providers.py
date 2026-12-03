@@ -28,6 +28,7 @@ from __future__ import annotations
 # Standard library imports
 import abc
 import asyncio
+import logging
 import os
 import time
 from dataclasses import dataclass
@@ -36,7 +37,10 @@ from typing import Any, Dict, Optional
 # Aetherra imports
 from Aetherra.core.anthropic_messages import CLAUDE_HAIKU_MODEL, message_text
 
+logger = logging.getLogger(__name__)
+
 try:  # Optional prometheus_client instrumentation (best‑effort)
+    # Third party imports
     from prometheus_client import Counter, Histogram  # type: ignore
 
     _PROVIDER_LATENCY = Histogram(
@@ -85,7 +89,9 @@ class BaseProvider(abc.ABC):
         self.max_tokens_hint: Optional[int] = None
         try:
             if os.getenv("AETHERRA_MAX_TOKENS"):
-                self.max_tokens_hint = int(os.getenv("AETHERRA_MAX_TOKENS", "0")) or None
+                self.max_tokens_hint = (
+                    int(os.getenv("AETHERRA_MAX_TOKENS", "0")) or None
+                )
         except Exception:
             self.max_tokens_hint = None
 
@@ -119,13 +125,15 @@ class MockProvider(BaseProvider):  # pragma: no cover - deterministic path
                     if isinstance(c, str) and c:
                         parts.append(c[:40])
             except Exception:
-                continue
+                logger.debug("Skipping unreadable reasoning evidence")
         ev_txt = " | ".join(parts)
         if ev_txt:
             msg = f"[mock] Based on evidence: {ev_txt} -> {prompt[:120]}"
         else:
             msg = f"[mock] {prompt[:160]}"
-        return ProviderResult(text=msg, provider=self.name, model="mock.v1", confidence=0.6)
+        return ProviderResult(
+            text=msg, provider=self.name, model="mock.v1", confidence=0.6
+        )
 
 
 class OpenAIProvider(BaseProvider):  # pragma: no cover - network + optional
@@ -135,6 +143,7 @@ class OpenAIProvider(BaseProvider):  # pragma: no cover - network + optional
         super().__init__()
         self._client = None
         try:
+            # Third party imports
             import openai  # type: ignore
 
             api_key = os.getenv("OPENAI_API_KEY") or os.getenv("AETHERRA_OPENAI_KEY")
@@ -156,9 +165,7 @@ class OpenAIProvider(BaseProvider):  # pragma: no cover - network + optional
             )
         model = os.getenv("AETHERRA_OPENAI_MODEL", "gpt-4o-mini")
         # Merge evidence into a simple system preface
-        sys_preface = (
-            "You are Aetherra reasoning module. Provide concise grounded answer."  # keep short
-        )
+        sys_preface = "You are Aetherra reasoning module. Provide concise grounded answer."  # keep short
         if evidence:
             items: list[str] = []
             for e in evidence:
@@ -168,7 +175,7 @@ class OpenAIProvider(BaseProvider):  # pragma: no cover - network + optional
                         if isinstance(c, str) and c:
                             items.append(f"- {c[:200]}")
                 except Exception:
-                    continue
+                    logger.debug("Skipping unreadable reasoning evidence")
             if items:
                 joined = "\n".join(items)
                 sys_preface += f"\nEvidence:\n{joined}"[:4000]
@@ -193,7 +200,11 @@ class OpenAIProvider(BaseProvider):  # pragma: no cover - network + optional
                 temperature=0.2,
             )
             try:
-                txt = resp.choices[0].message["content"] if resp and resp.choices else "(empty)"
+                txt = (
+                    resp.choices[0].message["content"]
+                    if resp and resp.choices
+                    else "(empty)"
+                )
             except Exception:
                 txt = str(resp)
             usage = getattr(resp, "usage", None)
@@ -220,6 +231,7 @@ class AnthropicProvider(BaseProvider):  # pragma: no cover - network + optional
         super().__init__()
         self._client = None
         try:
+            # Third party imports
             import anthropic  # type: ignore
 
             key = os.getenv("ANTHROPIC_API_KEY") or os.getenv("AETHERRA_ANTHROPIC_KEY")
@@ -233,7 +245,9 @@ class AnthropicProvider(BaseProvider):  # pragma: no cover - network + optional
     ) -> ProviderResult:  # noqa: D401
         if not self._client:
             return ProviderResult(
-                text=f"[anthropic:unavailable] {prompt[:140]}", provider=self.name, confidence=0.4
+                text=f"[anthropic:unavailable] {prompt[:140]}",
+                provider=self.name,
+                confidence=0.4,
             )
         model = os.getenv("AETHERRA_ANTHROPIC_MODEL", CLAUDE_HAIKU_MODEL)
         # Simple evidence injection
@@ -246,9 +260,11 @@ class AnthropicProvider(BaseProvider):  # pragma: no cover - network + optional
                         if isinstance(c, str) and c:
                             items.append(f"- {c[:200]}")
                 except Exception:
-                    continue
+                    logger.debug("Skipping unreadable reasoning evidence")
             if items:
-                prompt = ("Evidence:\n" + "\n".join(items) + "\n\nUser: " + prompt)[:8000]
+                prompt = ("Evidence:\n" + "\n".join(items) + "\n\nUser: " + prompt)[
+                    :8000
+                ]
         try:
             resp = await asyncio.to_thread(
                 self._client.messages.create,
@@ -257,7 +273,9 @@ class AnthropicProvider(BaseProvider):  # pragma: no cover - network + optional
                 messages=[{"role": "user", "content": prompt}],
             )
             txt = message_text(resp)
-            return ProviderResult(text=txt[:8000], provider=self.name, model=model, confidence=0.72)
+            return ProviderResult(
+                text=txt[:8000], provider=self.name, model=model, confidence=0.72
+            )
         except Exception as e:  # fallback path
             return ProviderResult(
                 text=f"[anthropic:error:{type(e).__name__}] {prompt[:140]}",
@@ -274,6 +292,7 @@ class OllamaProvider(BaseProvider):  # pragma: no cover - local optional
         super().__init__()
         self._client = None
         try:
+            # Third party imports
             import ollama  # type: ignore
 
             self._client = ollama
@@ -285,9 +304,13 @@ class OllamaProvider(BaseProvider):  # pragma: no cover - local optional
     ) -> ProviderResult:  # noqa: D401
         if not self._client:
             return ProviderResult(
-                text=f"[ollama:unavailable] {prompt[:140]}", provider=self.name, confidence=0.4
+                text=f"[ollama:unavailable] {prompt[:140]}",
+                provider=self.name,
+                confidence=0.4,
             )
-        model = os.getenv("AETHERRA_OLLAMA_MODEL", os.getenv("OLLAMA_MODEL", "llama3.1"))
+        model = os.getenv(
+            "AETHERRA_OLLAMA_MODEL", os.getenv("OLLAMA_MODEL", "llama3.1")
+        )
         if evidence:
             items: list[str] = []
             for e in evidence:
@@ -297,7 +320,7 @@ class OllamaProvider(BaseProvider):  # pragma: no cover - local optional
                         if isinstance(c, str) and c:
                             items.append(f"- {c[:120]}")
                 except Exception:
-                    continue
+                    logger.debug("Skipping unreadable reasoning evidence")
             if items:
                 prompt = ("Evidence:\n" + "\n".join(items) + "\n\n" + prompt)[:6000]
         try:
@@ -307,7 +330,11 @@ class OllamaProvider(BaseProvider):  # pragma: no cover - local optional
                 messages=[{"role": "user", "content": prompt}],
                 options={
                     "temperature": 0.2,
-                    **({"num_predict": self.max_tokens_hint} if self.max_tokens_hint else {}),
+                    **(
+                        {"num_predict": self.max_tokens_hint}
+                        if self.max_tokens_hint
+                        else {}
+                    ),
                 },
             )
             txt = (
@@ -315,7 +342,9 @@ class OllamaProvider(BaseProvider):  # pragma: no cover - local optional
                 if isinstance(resp, dict)
                 else str(resp)
             )
-            return ProviderResult(text=txt[:8000], provider=self.name, model=model, confidence=0.7)
+            return ProviderResult(
+                text=txt[:8000], provider=self.name, model=model, confidence=0.7
+            )
         except Exception as e:
             return ProviderResult(
                 text=f"[ollama:error:{type(e).__name__}] {prompt[:140]}",
@@ -338,7 +367,10 @@ def build_provider(name: str | None) -> BaseProvider:
 
 
 async def call_provider(
-    prompt: str, *, evidence: list[dict[str, Any]] | None = None, provider_name: str | None = None
+    prompt: str,
+    *,
+    evidence: list[dict[str, Any]] | None = None,
+    provider_name: str | None = None,
 ) -> ProviderResult:
     """Resolve provider by name/env and execute reasoning.
 
@@ -373,7 +405,7 @@ async def call_provider(
         if _PROVIDER_EVIDENCE and evidence is not None:
             _PROVIDER_EVIDENCE.observe(len(evidence))
     except Exception:
-        pass
+        logger.debug("Could not record reasoning provider metrics")
     return result
 
 

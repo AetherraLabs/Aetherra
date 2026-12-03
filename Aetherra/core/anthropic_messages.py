@@ -3,9 +3,11 @@
 
 """Shared model defaults and text extraction for Claude Messages."""
 
+# Standard library imports
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    # Third party imports
     from anthropic.types import Message
 
 CLAUDE_HAIKU_MODEL = "claude-haiku-4-5-20251001"

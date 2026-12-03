@@ -22,12 +22,6 @@ from typing import Dict, List, Optional
 # Aetherra imports
 from Aetherra.core.anthropic_messages import CLAUDE_SONNET_MODEL, message_text
 
-
-def get_importance_score(fragment):
-    """Helper function to handle attribute compatibility between different MemoryFragment versions"""
-    return getattr(fragment, "importance_score", getattr(fragment, "confidence_score", 0.5))
-
-
 try:
     # Third party imports
     import openai
@@ -47,6 +41,13 @@ except ImportError:
 # Local imports
 from ..fractal_mesh.base import MemoryFragment
 from .story_model import MemoryNarrative, MemoryNarrator
+
+
+def get_importance_score(fragment):
+    """Helper function to handle attribute compatibility between different MemoryFragment versions"""
+    return getattr(
+        fragment, "importance_score", getattr(fragment, "confidence_score", 0.5)
+    )
 
 
 @dataclass
@@ -274,7 +275,9 @@ Write as a deep psychological reflection on emotional growth and development."""
     ) -> tuple[MemoryNarrative, EmotionalArc]:
         """Generate emotional evolution narrative with arc analysis"""
         if not fragments:
-            return self._empty_narrative("emotional_arc"), EmotionalArc([], [], [], [], "stable")
+            return self._empty_narrative("emotional_arc"), EmotionalArc(
+                [], [], [], [], "stable"
+            )
 
         # Build emotional timeline
         emotional_arc = self._build_emotional_arc(fragments)
@@ -314,7 +317,7 @@ Write as a deep psychological reflection on emotional growth and development."""
         try:
             if self.llm_provider == "openai":
                 return await self._generate_openai_narrative(template, variables)
-            elif self.llm_provider == "anthropic":
+            if self.llm_provider == "anthropic":
                 return await self._generate_anthropic_narrative(template, variables)
         except Exception as e:
             self.logger.warning(f"LLM generation failed: {e}, falling back to template")
@@ -362,7 +365,7 @@ Write as a deep psychological reflection on emotional growth and development."""
         user_prompt = template["user_prompt"].format(**variables)
 
         # Extract key information and create enhanced narrative
-        enhanced_story = f"""
+        return f"""
 {user_prompt}
 
 [Enhanced Template Response - LLM integration recommended for full functionality]
@@ -374,7 +377,6 @@ This represents part of my evolving understanding and capability development.
 
 [Note: Full LLM integration would provide significantly more sophisticated narrative generation]
 """
-        return enhanced_story
 
     def _prepare_fragments_for_llm(self, fragments: List[MemoryFragment]) -> str:
         """Prepare memory fragments for LLM input"""
@@ -383,9 +385,11 @@ This represents part of my evolving understanding and capability development.
         for fragment in sorted(fragments, key=lambda f: f.created_at):
             summary = {
                 "time": fragment.created_at.strftime("%H:%M"),
-                "content": str(fragment.content)[:200] + "..."
-                if len(str(fragment.content)) > 200
-                else str(fragment.content),
+                "content": (
+                    str(fragment.content)[:200] + "..."
+                    if len(str(fragment.content)) > 200
+                    else str(fragment.content)
+                ),
                 "importance": get_importance_score(fragment),
                 "emotions": getattr(fragment, "emotional_valence", "neutral"),
                 "tags": list(fragment.symbolic_tags)[:5],  # Limit tags for readability
@@ -404,9 +408,11 @@ This represents part of my evolving understanding and capability development.
                 "title": narrative.title,
                 "emotional_tone": narrative.emotional_tone,
                 "key_insights": narrative.key_insights,
-                "story_excerpt": narrative.story[:300] + "..."
-                if len(narrative.story) > 300
-                else narrative.story,
+                "story_excerpt": (
+                    narrative.story[:300] + "..."
+                    if len(narrative.story) > 300
+                    else narrative.story
+                ),
             }
 
         return json.dumps(weekly_data, indent=2)
@@ -415,7 +421,9 @@ This represents part of my evolving understanding and capability development.
         """Analyze plugin interaction patterns"""
         plugin_data = {
             "total_interactions": len(plugin_fragments),
-            "success_rate": sum(1 for f in plugin_fragments if get_importance_score(f) > 0.5)
+            "success_rate": sum(
+                1 for f in plugin_fragments if get_importance_score(f) > 0.5
+            )
             / len(plugin_fragments),
             "common_patterns": [],
             "learning_progression": [],
@@ -444,7 +452,9 @@ This represents part of my evolving understanding and capability development.
 
         for fragment in sorted(fragments, key=lambda f: f.created_at):
             timeline.append(fragment.created_at)
-            emotions.append(getattr(fragment, "emotional_valence", "neutral") or "neutral")
+            emotions.append(
+                getattr(fragment, "emotional_valence", "neutral") or "neutral"
+            )
             intensity.append(get_importance_score(fragment))
 
             # Simple transition detection
@@ -492,7 +502,9 @@ This represents part of my evolving understanding and capability development.
                     "intensity": get_importance_score(f),
                     "trigger": str(f.content)[:100],
                 }
-                for f in sorted(fragments, key=lambda x: get_importance_score(x), reverse=True)[:5]
+                for f in sorted(
+                    fragments, key=lambda x: get_importance_score(x), reverse=True
+                )[:5]
             ],
         }
 
@@ -506,7 +518,10 @@ This represents part of my evolving understanding and capability development.
         coherence = min(1.0, len(narrative.split(".")) / 10)  # Sentence complexity
         emotional_depth = (
             0.8
-            if any(word in narrative.lower() for word in ["feel", "emotion", "growth", "learn"])
+            if any(
+                word in narrative.lower()
+                for word in ["feel", "emotion", "growth", "learn"]
+            )
             else 0.5
         )
         insight_richness = (
@@ -549,10 +564,9 @@ This represents part of my evolving understanding and capability development.
 
         if positive_count > negative_count:
             return "positive"
-        elif negative_count > positive_count:
+        if negative_count > positive_count:
             return "mixed" if positive_count > 0 else "negative"
-        else:
-            return "neutral"
+        return "neutral"
 
     async def _extract_insights_llm(self, narrative: str) -> List[str]:
         """Extract key insights from narrative"""

@@ -101,7 +101,9 @@ class LLMConfig:
 class MultiLLMManager:
     """Manage explicitly enabled backends, defaulting to OpenAI-only Alpha."""
 
-    def __init__(self, *, enabled_providers: tuple[LLMProvider, ...] = (LLMProvider.OPENAI,)):
+    def __init__(
+        self, *, enabled_providers: tuple[LLMProvider, ...] = (LLMProvider.OPENAI,)
+    ):
         supported = frozenset(
             {
                 LLMProvider.OPENAI,
@@ -170,7 +172,9 @@ class MultiLLMManager:
                         "status": "unavailable",
                         "code": "dependency_unavailable",
                     }
-                    logger.info("LLM provider dependency unavailable: %s", provider.value)
+                    logger.info(
+                        "LLM provider dependency unavailable: %s", provider.value
+                    )
                     continue
                 instance = factory()
             except Exception:
@@ -205,7 +209,10 @@ class MultiLLMManager:
                         if not self._provider_enabled(entry["provider"]):
                             continue
                         config = LLMConfig(**entry)
-                        if not isinstance(config.model_name, str) or not config.model_name.strip():
+                        if (
+                            not isinstance(config.model_name, str)
+                            or not config.model_name.strip()
+                        ):
                             raise ValueError("llm_model_configuration_invalid")
                         self.model_configs[config.model_name] = config
                 logger.info(f"✅ Loaded {len(configs)} model configurations")
@@ -247,7 +254,9 @@ class MultiLLMManager:
                 client = ollama.Client()
                 available_models_response = client.list()
                 installed_models = [
-                    model.model for model in available_models_response.models if model.model
+                    model.model
+                    for model in available_models_response.models
+                    if model.model
                 ]
                 logger.info(f"🦙 Found Ollama models: {installed_models}")
 
@@ -269,7 +278,9 @@ class MultiLLMManager:
                 if llama3_models:
                     # Prefer llama3:latest if available, otherwise use first llama3 model
                     llama3_latest = [m for m in llama3_models if m == "llama3:latest"]
-                    llama3_model = llama3_latest[0] if llama3_latest else llama3_models[0]
+                    llama3_model = (
+                        llama3_latest[0] if llama3_latest else llama3_models[0]
+                    )
 
                     ollama_configs["llama3"] = LLMConfig(
                         provider=LLMProvider.OLLAMA,
@@ -279,7 +290,9 @@ class MultiLLMManager:
                     )
 
                     # Also add llama3.2 if the 3b model is available
-                    llama32_models = [m for m in installed_models if m and "llama3.2" in m]
+                    llama32_models = [
+                        m for m in installed_models if m and "llama3.2" in m
+                    ]
                     if llama32_models:
                         ollama_configs["llama3.2"] = LLMConfig(
                             provider=LLMProvider.OLLAMA,
@@ -371,13 +384,17 @@ class MultiLLMManager:
         }
 
         for model_name, config in self.model_configs.items():
-            if self._provider_enabled(config.provider) and config.provider in self.providers:
+            if (
+                self._provider_enabled(config.provider)
+                and config.provider in self.providers
+            ):
                 models[model_name] = {
                     "provider": config.provider.value,
                     "context_window": config.context_window,
                     "max_tokens": config.max_tokens,
                     "supports_streaming": config.supports_streaming,
-                    "is_local": config.provider in [LLMProvider.OLLAMA, LLMProvider.LLAMACPP],
+                    "is_local": config.provider
+                    in [LLMProvider.OLLAMA, LLMProvider.LLAMACPP],
                     "requires_api_key": config.provider
                     in [LLMProvider.OPENAI, LLMProvider.ANTHROPIC, LLMProvider.GEMINI],
                 }
@@ -432,7 +449,9 @@ class MultiLLMManager:
         if provider is None:
             return None
         preferred = (
-            ("gpt-4o", "gpt-3.5-turbo") if self.primary_provider is LLMProvider.OPENAI else ()
+            ("gpt-4o", "gpt-3.5-turbo")
+            if self.primary_provider is LLMProvider.OPENAI
+            else ()
         )
         names = dict.fromkeys((*preferred, *self.model_configs))
         for name in names:
@@ -511,7 +530,8 @@ class MultiLLMManager:
             "context_window": self.current_model.context_window,
             "max_tokens": self.current_model.max_tokens,
             "temperature": self.current_model.temperature,
-            "is_local": self.current_model.provider in [LLMProvider.OLLAMA, LLMProvider.LLAMACPP],
+            "is_local": self.current_model.provider
+            in [LLMProvider.OLLAMA, LLMProvider.LLAMACPP],
         }
 
     def save_configs(self):
@@ -548,9 +568,15 @@ class OpenAIProvider:
         try:
             # Third party imports
             importlib.import_module("openai")
-            from Aetherra.security.sdk_egress import SdkOwner, create_guarded_async_openai
+            # Aetherra imports
+            from Aetherra.security.sdk_egress import (
+                SdkOwner,
+                create_guarded_async_openai,
+            )
 
-            self._client_factory = partial(create_guarded_async_openai, SdkOwner.CORE_LLM)
+            self._client_factory = partial(
+                create_guarded_async_openai, SdkOwner.CORE_LLM
+            )
         except ImportError:
             raise ImportError("OpenAI package not installed") from None
         api_key = os.environ.get("OPENAI_API_KEY")
@@ -595,6 +621,7 @@ class OpenAIProvider:
 
     def get_lifecycle_status(self) -> dict[str, Any]:
         records = self._records()
+        # Aetherra imports
         from Aetherra.security.sdk_egress import SdkOwner, get_sdk_egress_status
 
         egress = get_sdk_egress_status(SdkOwner.CORE_LLM)
@@ -602,7 +629,11 @@ class OpenAIProvider:
             unresolved = sum(record.unresolved for record in records)
             active = sum(record.cleanup is None for record in records)
         result = {
-            "status": "degraded" if unresolved or egress["status"] == "degraded" else "available",
+            "status": (
+                "degraded"
+                if unresolved or egress["status"] == "degraded"
+                else "available"
+            ),
             "active_request_count": active,
             "unresolved_cleanup_count": unresolved,
             "egress": egress,
@@ -618,12 +649,15 @@ class OpenAIProvider:
         tasks = {
             record.cleanup
             for record in records
-            if record.loop is loop and record.cleanup is not None and not record.cleanup.done()
+            if record.loop is loop
+            and record.cleanup is not None
+            and not record.cleanup.done()
         }
         if tasks and budget:
             await asyncio.wait(tasks, timeout=budget)
-        return (not self._records()
-                and self.get_lifecycle_status()["status"] == "available")
+        return (
+            not self._records() and self.get_lifecycle_status()["status"] == "available"
+        )
 
     async def _close_client(self, client: Any) -> None:
         await client.close()
@@ -639,7 +673,9 @@ class OpenAIProvider:
         # Cancelling asyncio.wait does not cancel the retained close task.
         while not task.done() and record.loop.time() < deadline:
             try:
-                await asyncio.wait({task}, timeout=max(0.0, deadline - record.loop.time()))
+                await asyncio.wait(
+                    {task}, timeout=max(0.0, deadline - record.loop.time())
+                )
             except asyncio.CancelledError:
                 cancelled = True
         if task.done():
@@ -714,7 +750,9 @@ class OllamaProvider:
         """Check if model is available in Ollama"""
         try:
             models_response = self.client.list()
-            available_models = [model.model for model in models_response.models if model.model]
+            available_models = [
+                model.model for model in models_response.models if model.model
+            ]
 
             # Check exact match first
             if config.model_name in available_models:
@@ -786,9 +824,8 @@ class LlamaCppProvider:
             # llama-cpp-python returns a dict, not an iterator
             if isinstance(response, dict):
                 return cast(str, response["choices"][0]["text"])
-            else:
-                # Handle streaming response
-                return "Response received (streaming mode)"
+            # Handle streaming response
+            return "Response received (streaming mode)"
         except Exception as e:
             raise Exception(f"LlamaCpp error: {e}") from e
 
@@ -844,7 +881,9 @@ class GeminiProvider:
             # Use direct attribute access for Google Generative AI
             model = getattr(self.genai, "GenerativeModel", None)
             if not model:
-                raise AttributeError("GenerativeModel not available in google.generativeai")
+                raise AttributeError(
+                    "GenerativeModel not available in google.generativeai"
+                )
 
             genai_model = model(config.model_name)
 
@@ -852,14 +891,16 @@ class GeminiProvider:
             generation_config = None
             types_module = getattr(self.genai, "types", None)
             if types_module:
-                GenerationConfig = getattr(types_module, "GenerationConfig", None)
-                if GenerationConfig:
-                    generation_config = GenerationConfig(
+                generation_config_type = getattr(types_module, "GenerationConfig", None)
+                if generation_config_type:
+                    generation_config = generation_config_type(
                         temperature=kwargs.get("temperature", config.temperature),
                         max_output_tokens=kwargs.get("max_tokens", config.max_tokens),
                     )
 
-            response = genai_model.generate_content(prompt, generation_config=generation_config)
+            response = genai_model.generate_content(
+                prompt, generation_config=generation_config
+            )
             return response.text or "No response generated"
         except Exception as e:
             raise Exception(f"Gemini error: {e}") from e

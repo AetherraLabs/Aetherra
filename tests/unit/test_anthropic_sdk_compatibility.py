@@ -65,9 +65,9 @@ async def claude_messages(monkeypatch, tmp_path, request):
                 "stop_sequence": None,
                 "usage": {
                     "input_tokens": 3,
-                    "output_tokens": payload["max_tokens"]
-                    if stop_reason == "max_tokens"
-                    else 4,
+                    "output_tokens": (
+                        payload["max_tokens"] if stop_reason == "max_tokens" else 4
+                    ),
                 },
             },
         )

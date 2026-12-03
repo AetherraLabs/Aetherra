@@ -1256,6 +1256,7 @@ async def test_native_retry_revocation_never_delegates_twice(policies, monkeypat
 async def test_openai_client_does_not_follow_redirects(
     policies, monkeypatch, async_client
 ):
+    # Third party imports
     import openai
 
     calls = []
