@@ -92,6 +92,7 @@ class LLMEnhancedNarrator(MemoryNarrator):
             self.openai_client = openai.OpenAI(api_key=api_key)
         elif llm_provider == "anthropic" and ANTHROPIC_AVAILABLE and api_key:
             self.anthropic_client = anthropic.Anthropic(api_key=api_key)
+            self.llm_client = self.anthropic_client
         else:
             self.logger.warning(
                 f"LLM provider {llm_provider} not available, falling back to template-based generation"

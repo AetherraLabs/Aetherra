@@ -795,9 +795,12 @@ class LyrixaIntelligenceCore:
                 **({"system": system} if system else {}),
             )
 
-            return "".join(
+            text = "".join(
                 block.text for block in response.content if block.type == "text"
             ).strip()
+            if not text:
+                raise ValueError("anthropic_response_empty")
+            return text
 
         except Exception as e:
             _rate_limited_error("anthropic_generation", f"Anthropic generation failed: {e}")

@@ -817,7 +817,7 @@ class AnthropicProvider:
                 max_tokens=kwargs.get("max_tokens", config.max_tokens),
                 messages=[{"role": "user", "content": prompt}],
             )
-            return message_text(message) or "No content received"
+            return message_text(message)
         except Exception as e:
             raise Exception(f"Anthropic error: {e}") from e
 

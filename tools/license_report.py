@@ -52,8 +52,9 @@ def dist_meta(name: str):
     info = {}
     for key in ("Name", "Version", "License", "Home-page"):
         info[key.lower()] = md.get(key)
-    if not info.get("license"):
-        # Some packages embed license in classifiers
+    info["license-expression"] = " ".join((md.get("License-Expression") or "").split())
+    if not (info["license-expression"] or info.get("license")):
+        # Some legacy packages embed license in classifiers
         classifiers = md.get_all("Classifier") or []
         lic = [c.split(":")[-1].strip() for c in classifiers if c.startswith("License")]
         if lic:
@@ -149,7 +150,8 @@ def main() -> int:
     rows = []
     for name, version in parse_lock(lock_path):
         meta = dist_meta(name)
-        lic = normalize_license(meta.get("license"))
+        # Retain complete SPDX expressions for display and policy checks.
+        lic = meta.get("license-expression") or normalize_license(meta.get("license"))
         rows.append(
             {
                 "name": name,
