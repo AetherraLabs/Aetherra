@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { execSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -199,6 +200,16 @@ test('known vulnerable selector and brace paths are removed or patched', async (
             assert.equal(semver.satisfies(dependency.version, vulnerable), false, `${location}: ${dependency.version}`)
         }
     }
+})
+
+test('the native TypeScript 7 compiler and the TypeScript 6 API are available together', () => {
+    const compilerVersion = execSync('npm run --silent typecheck -- --version', { cwd: root, encoding: 'utf8' }).trim()
+    assert.match(compilerVersion, /^Version 7\./)
+    assert.match(ts.version, /^6\./)
+    const result = ts.transpileModule('const value: number = 1', {
+        compilerOptions: { target: ts.ScriptTarget.ES2022 },
+    })
+    assert.equal(vm.runInNewContext(result.outputText + '\nvalue'), 1)
 })
 
 test('TypeScript linting rejects unused bindings and explicit any', async () => {
