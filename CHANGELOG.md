@@ -1,5 +1,114 @@
 # CHANGELOG
+
 <!-- version list -->
+
+## v0.5.0-beta.34 (2026-12-03)
+
+### Bug Fixes
+
+- Handle SPDX metadata and empty Claude replies
+  ([`78076c7`](https://github.com/AetherraLabs/Aetherra/commit/78076c792d46a2665bedd9520e3da11a9e07b558))
+
+- **deps**: Align Tailwind and patch cross-spawn
+  ([`e45afbd`](https://github.com/AetherraLabs/Aetherra/commit/e45afbd46928ca758ac2b40e0c8965e30e4e8538))
+
+- **deps**: Preserve provider compatibility with SDK upgrades
+  ([`8f1d160`](https://github.com/AetherraLabs/Aetherra/commit/8f1d1601b2edd6ff648b0e5ea87ea9b19bf8b000))
+
+- **deps**: Run native TypeScript alongside the lint API
+  ([`7cda01e`](https://github.com/AetherraLabs/Aetherra/commit/7cda01eb301a7cb788334eae5429ba543e86514a))
+
+### Chores
+
+- **deps**: Bump actions/checkout from 4 to 7
+  ([`49c5290`](https://github.com/AetherraLabs/Aetherra/commit/49c52906fb424c7f3be2c65b8230be1091416c0c))
+
+- **deps**: Bump actions/setup-node from 4 to 7
+  ([`7017ebd`](https://github.com/AetherraLabs/Aetherra/commit/7017ebda16141d54b6868a4d1f0e563fb65e909f))
+
+- **deps**: Bump docker/login-action from 3 to 4
+  ([`29851b2`](https://github.com/AetherraLabs/Aetherra/commit/29851b281e664ed82bcbeaad632aabdb8d2b5e9c))
+
+- **deps**: Bump python-semantic-release
+  ([`dea122d`](https://github.com/AetherraLabs/Aetherra/commit/dea122da62812b8bc47540ba1bd49396584bd2fc))
+
+- **deps**: Bump the prod-deps group with 2 updates
+  ([`9edd8ca`](https://github.com/AetherraLabs/Aetherra/commit/9edd8cab5f7e931ea8834aa3914fb5b84f249ac5))
+
+- **deps**: Preserve native platform metadata after GUI merge
+  ([`48bbb2f`](https://github.com/AetherraLabs/Aetherra/commit/48bbb2fef2790bef556c087c4889c592ea77bb10))
+
+- **deps**: Synchronize PR 408 dependency locks
+  ([`6d107bb`](https://github.com/AetherraLabs/Aetherra/commit/6d107bbbed19dc925602a90b28ceaabc1d9f5d31))
+
+- **deps**: Synchronize PR 412 dependency locks
+  ([`94a1446`](https://github.com/AetherraLabs/Aetherra/commit/94a1446c4507f144f8f6e8613a1bd5e5b1433013))
+
+- **deps**: Synchronize PR 417 dependency locks
+  ([`2d59725`](https://github.com/AetherraLabs/Aetherra/commit/2d59725ad8671c6d176f15e0af411d24fce2555e))
+
+- **deps**: Update configparser requirement from >=5.3.0 to >=7.3.0
+  ([`3b973f9`](https://github.com/AetherraLabs/Aetherra/commit/3b973f97d93dd1138263eb6fc147f2ebbe136743))
+
+- **deps**: Update configparser requirement from >=5.3.0 to >=7.3.0
+  ([`037eece`](https://github.com/AetherraLabs/Aetherra/commit/037eece63d8ed57f70f8abac0db8f6dd5d810124))
+
+- **deps**: Update gunicorn requirement from >=21.2.0 to >=27.0.1
+  ([`bf6bb9c`](https://github.com/AetherraLabs/Aetherra/commit/bf6bb9cc4ff23b2977e022c62f83fd1f91518196))
+
+- **deps**: Update qiskit-ibm-runtime requirement
+  ([`761b790`](https://github.com/AetherraLabs/Aetherra/commit/761b7900bc17d071d3d0ca7ae44270d8c71045f5))
+
+- **deps**: Update redis requirement from >=4.6.0 to >=8.2.0
+  ([`9a78b4d`](https://github.com/AetherraLabs/Aetherra/commit/9a78b4d27dff1fce0592fe1dcb293f2a06b65821))
+
+- **deps**: Update toml requirement from >=0.10.0 to >=0.10.2
+  ([`7d77957`](https://github.com/AetherraLabs/Aetherra/commit/7d7795717fb24ceb8d81a47f9e45f01ca33e6225))
+
+- **deps-dev**: Bump @typescript-eslint/eslint-plugin
+  ([`c8a86ff`](https://github.com/AetherraLabs/Aetherra/commit/c8a86ff841f0cc0bc5180ab54dac47cf8043a26d))
+
+- **deps-dev**: Bump postcss in /Aetherra/lyrixa/gui
+  ([`aa57260`](https://github.com/AetherraLabs/Aetherra/commit/aa572603cc438cf91bcb97a3917eaa2d3e9d0738))
+
+- **deps-dev**: Bump tailwindcss in /Aetherra/lyrixa/gui
+  ([`1a528bc`](https://github.com/AetherraLabs/Aetherra/commit/1a528bcb743d85a7aac69ce5405e1af4d1fae6f0))
+
+- **deps-dev**: Bump tailwindcss in /Aetherra/lyrixa/gui
+  ([`dee3eac`](https://github.com/AetherraLabs/Aetherra/commit/dee3eacf721b0cad3903153b06c41a9a978d39e4))
+
+- **deps-dev**: Bump the runtime-observatory-tooling group across 1 directory with 2 updates
+  ([`94fa591`](https://github.com/AetherraLabs/Aetherra/commit/94fa5910cd38c4410384f81bac24387b2d726c35))
+
+- **deps-dev**: Bump typescript
+  ([`4f427fc`](https://github.com/AetherraLabs/Aetherra/commit/4f427fc024f127e5354ecfa9d6d4427a95a56b9d))
+
+- **deps-dev**: Bump vite
+  ([`698781a`](https://github.com/AetherraLabs/Aetherra/commit/698781a072a60b2ddc696427ee1ff6c08a380f40))
+
+### Code Style
+
+- Satisfy Python quality gate in SDK integration files
+  ([`06e9a13`](https://github.com/AetherraLabs/Aetherra/commit/06e9a13d7c31bf570bbb5ac6df826e1dce5b9933))
+
+### Continuous Integration
+
+- **release**: Preserve existing changelog entries
+  ([`edcb6ce`](https://github.com/AetherraLabs/Aetherra/commit/edcb6ce8a4aaa234565e3fef6bcb0e50603903a9))
+
+- **release**: Validate semantic-release with production dependencies
+  ([`d77dae2`](https://github.com/AetherraLabs/Aetherra/commit/d77dae24239b5e9ccbeeb14035c9353e60317f00))
+
+### Testing
+
+- Report checkpoint retention operator failure output
+  ([`221a182`](https://github.com/AetherraLabs/Aetherra/commit/221a182efc0748bf0ec7bcb2bb6daee832e99d9f))
+
+- Sequence metrics scrapes after Hub request completion
+  ([`b2ebefe`](https://github.com/AetherraLabs/Aetherra/commit/b2ebefe011fe2f3f6a4623493b0ad884bb514cd6))
+
+- Use standard dummy credentials in SDK fixtures
+  ([`ca6e863`](https://github.com/AetherraLabs/Aetherra/commit/ca6e86388cb1f0030acd30d3ed8629b1107ce479))
 
 
 ## v0.5.0-beta.33 (2026-11-30)
