@@ -8,7 +8,7 @@ jobs:
   large-file-guard:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Check for large files (>10MB)
         run: |
           git ls-files -z \
@@ -20,7 +20,7 @@ jobs:
   vendor-guard:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Ensure venvs are not committed
         run: |
           if ls -d */ | grep -E "^(venv/|env/|\.venv/)$"; then echo "Virtualenv directories present in repo"; exit 1; else echo "No venv directories tracked"; fi
@@ -32,7 +32,7 @@ jobs:
   lockfile-guard:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Enforce lockfiles for npm projects
         run: |
           for project in Aetherra/lyrixa/gui Aetherra/aetherra_hub/aetherra_hub; do \
