@@ -1,4 +1,5 @@
 # CHANGELOG
+<!-- version list -->
 
 
 ## v0.5.0-beta.33 (2026-11-30)

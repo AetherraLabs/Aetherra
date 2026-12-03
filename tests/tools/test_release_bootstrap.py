@@ -143,7 +143,7 @@ def test_first_release_then_normal_increment_uses_new_reachable_tag(repo):
         assert semantic(repo, "--noop", "version", "--print") == "0.5.0-beta.2"
 
 
-def test_release_plan_and_changelog_agree_without_existing_marker(repo):
+def test_release_plan_and_changelog_preserve_existing_notes(repo):
     root = Path(__file__).parents[2]
     project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
     release_config = project["tool"]["semantic_release"]
@@ -159,7 +159,10 @@ def test_release_plan_and_changelog_agree_without_existing_marker(repo):
         previous = semantic(repo, *local_release)
 
     changelog = repo / "CHANGELOG.md"
-    previous_changelog = f"# CHANGELOG\n\n## v{previous}\n"
+    project_changelog = (root / "CHANGELOG.md").read_text(encoding="utf-8")
+    header = project_changelog.partition("\n## v")[0].rstrip()
+    previous_entry = f"## v{previous}\n\n- Keep this manually written release note.\n"
+    previous_changelog = f"{header}\n\n{previous_entry}"
     changelog.write_text(previous_changelog, encoding="utf-8")
     git(repo, "add", "CHANGELOG.md")
     git(repo, "commit", "-m", "fix: record new release notes")
@@ -175,7 +178,7 @@ def test_release_plan_and_changelog_agree_without_existing_marker(repo):
     assert semantic(repo, *local_release) == planned
     tagged_changelog = git(repo, "show", f"v{planned}:CHANGELOG.md")
     assert f"## v{planned} " in tagged_changelog
-    assert f"## v{previous} " in tagged_changelog
+    assert tagged_changelog.endswith(previous_entry.rstrip("\n"))
 
 
 def test_baseline_restored_if_release_fails(repo):
