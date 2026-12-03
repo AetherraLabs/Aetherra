@@ -244,6 +244,10 @@ major_on_zero = false
 allow_zero_version = true
 tag_format = "v{version}"
 
+[tool.semantic_release.changelog]
+# Regenerate release history even when the existing changelog has no insertion marker.
+mode = "init"
+
 [tool.semantic_release.branches.main]
 match = "main"
 prerelease = true

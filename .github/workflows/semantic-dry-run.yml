@@ -22,10 +22,13 @@ jobs:
       - name: Install deps
         run: |
           pip install --upgrade pip
-          pip install .[dev]
-          pip install python-semantic-release==9.21.1 pynacl
-      - name: Test release bootstrap with real Git and CLI
-        run: python -m pytest tests/tools/test_release_bootstrap.py -q -o addopts=
+          pip install . -r requirements/release.txt
+          python -m pip check
+      - name: Test release bootstrap and manifest signing
+        run: >-
+          python -m pytest -q -o addopts=
+          tests/tools/test_release_bootstrap.py
+          tests/tools/test_release_signing.py
       - name: Semantic release dry-run
         id: next
         env:
