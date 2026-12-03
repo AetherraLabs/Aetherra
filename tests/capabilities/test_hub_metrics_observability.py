@@ -12,7 +12,7 @@ import pytest
 import requests
 
 # Aetherra imports
-from aetherra_hub.compat import start_hub_server
+from aetherra_hub.compat import AetherraHubServer, start_hub_server
 
 HAS_FLASK = True
 try:
@@ -22,9 +22,16 @@ except Exception:
     HAS_FLASK = False
 
 
-def _get_metrics_text(port: int) -> str:
-    r = requests.get(f"http://localhost:{port}/metrics", timeout=5)
+def _wait_for_hub_idle(server: AetherraHubServer) -> None:
+    # The client can read the body before the server releases request ownership.
+    assert server._ownership.wait_for_idle(timeout=5), "Hub work did not finish"
+
+
+def _get_metrics_text(server: AetherraHubServer) -> str:
+    _wait_for_hub_idle(server)
+    r = requests.get(f"http://localhost:{server.port}/metrics", timeout=5)
     assert r.status_code == 200
+    _wait_for_hub_idle(server)
     return r.text
 
 
@@ -44,7 +51,7 @@ def test_metrics_expose_core_series():
     server = start_hub_server(port=port)
     assert server.is_running()
 
-    txt = _get_metrics_text(port)
+    txt = _get_metrics_text(server)
 
     # Core chat series should be present
     assert "aetherra_chat_requests_total" in txt
@@ -66,7 +73,7 @@ def test_metrics_fallback_mock_increments():
     assert server.is_running()
 
     # Baseline
-    txt0 = _get_metrics_text(port)
+    txt0 = _get_metrics_text(server)
     base = _parse_metric_value(
         txt0, r'aetherra_chat_fallback_total\{path="mock"\} ([-+]?[0-9]*\.?[0-9]+)'
     )
@@ -79,7 +86,7 @@ def test_metrics_fallback_mock_increments():
     )
     assert r.status_code == 200
 
-    txt1 = _get_metrics_text(port)
+    txt1 = _get_metrics_text(server)
     after = _parse_metric_value(
         txt1, r'aetherra_chat_fallback_total\{path="mock"\} ([-+]?[0-9]*\.?[0-9]+)'
     )
@@ -98,7 +105,7 @@ def test_metrics_ttft_increments_after_stream():
     server = start_hub_server(port=port)
     assert server.is_running()
 
-    txt0 = _get_metrics_text(port)
+    txt0 = _get_metrics_text(server)
     base_ttft = _parse_metric_value(
         txt0, r"aetherra_chat_ttft_count ([-+]?[0-9]*\.?[0-9]+)"
     )
@@ -110,7 +117,7 @@ def test_metrics_ttft_increments_after_stream():
         stream=True,
         timeout=15,
     ) as resp:
-        assert resp.status_code == 200
+        assert resp.status_code == 200, resp.text
         saw_final = False
         t0 = time.time()
         for line in resp.iter_lines(decode_unicode=True):
@@ -126,7 +133,7 @@ def test_metrics_ttft_increments_after_stream():
         assert saw_final
 
     # TTFT count should have increased by at least 1
-    txt1 = _get_metrics_text(port)
+    txt1 = _get_metrics_text(server)
     after_ttft = _parse_metric_value(
         txt1, r"aetherra_chat_ttft_count ([-+]?[0-9]*\.?[0-9]+)"
     )
@@ -144,6 +151,7 @@ def test_metrics_per_principal_gauge_emitted():
     server = start_hub_server(port=port)
     assert server.is_running()
 
+    _wait_for_hub_idle(server)
     principal = "test-user"
     # Open and drain a short stream with principal header
     with requests.post(
@@ -160,7 +168,7 @@ def test_metrics_per_principal_gauge_emitted():
                 break
 
     # After stream ends, gauge should be present (value may be 0 after decrement)
-    txt = _get_metrics_text(port)
+    txt = _get_metrics_text(server)
     assert (
         f'aetherra_chat_streams_current_by_principal{{principal="{principal}"}}' in txt
     )
@@ -198,7 +206,7 @@ def test_metrics_chunks_total_increments_with_chunking_stream():
     # Small warm-up to reduce flakiness after rapid server startup
     time.sleep(0.1)
 
-    txt0 = _get_metrics_text(port)
+    txt0 = _get_metrics_text(server)
     base_chunks = _parse_metric_value(
         txt0, r"aetherra_chat_chunks_total ([-+]?[0-9]*\.?[0-9]+)"
     )
@@ -223,7 +231,7 @@ def test_metrics_chunks_total_increments_with_chunking_stream():
     attempts = 0
     after_chunks = base_chunks
     while attempts < 10 and after_chunks < base_chunks + 3.0:
-        txt1 = _get_metrics_text(port)
+        txt1 = _get_metrics_text(server)
         after_chunks = _parse_metric_value(
             txt1, r"aetherra_chat_chunks_total ([-+]?[0-9]*\.?[0-9]+)"
         )
@@ -258,7 +266,7 @@ def test_metrics_breaker_open_increments_on_timeout():
     assert server.is_running()
     asyncio.run(_register(TimeoutEngine()))
 
-    txt0 = _get_metrics_text(port)
+    txt0 = _get_metrics_text(server)
     base_breaker = _parse_metric_value(
         txt0, r"aetherra_chat_breaker_open_total ([-+]?[0-9]*\.?[0-9]+)"
     )
@@ -275,7 +283,7 @@ def test_metrics_breaker_open_increments_on_timeout():
             if line and line.startswith("event:") and "final" in line:
                 break
 
-    txt1 = _get_metrics_text(port)
+    txt1 = _get_metrics_text(server)
     after_breaker = _parse_metric_value(
         txt1, r"aetherra_chat_breaker_open_total ([-+]?[0-9]*\.?[0-9]+)"
     )
