@@ -36,17 +36,17 @@
         "@types/react": "^19.3.0",
         "@types/react-dom": "^19.3.0",
         "@types/three": "^0.187.0",
-        "@typescript-eslint/eslint-plugin": "^8.73.0",
+        "@typescript-eslint/eslint-plugin": "^8.74.0",
         "@typescript-eslint/parser": "^8.73.0",
         "@vitejs/plugin-react": "^6.3.0",
         "eslint": "^10.15.0",
         "eslint-plugin-react-hooks": "^7.1.1",
         "eslint-plugin-react-refresh": "^0.5.8",
-        "postcss": "^8.5.33",
+        "postcss": "^8.5.34",
         "semver": "^7",
         "tailwindcss": "^4.3.5",
         "typescript": "~6.0.3",
-        "vite": "^8.3.8"
+        "vite": "^8.4.0"
     },
     "overrides": {
         "eslint": {
