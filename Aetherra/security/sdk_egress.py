@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+# Standard library imports
 import asyncio
 import hashlib
 import json
@@ -14,7 +15,10 @@ from dataclasses import dataclass
 from enum import StrEnum
 from uuid import UUID, uuid4
 
+# Third party imports
 import httpx
+
+# Aetherra imports
 from Aetherra.guardian import (
     GuardianMode,
     GuardianStatus,
@@ -96,7 +100,9 @@ class SdkPermit:
 
 
 def _limits() -> tuple[float | None, int | None]:
-    limits = capabilities.get_capability_limits("network:outbound", require_valid_policy=True)
+    limits = capabilities.get_capability_limits(
+        "network:outbound", require_valid_policy=True
+    )
     if set(limits) - {"timeout_sec", "max_concurrency"}:
         raise SdkEgressError("sdk_limits_invalid")
     timeout = limits.get("timeout_sec")
@@ -127,7 +133,9 @@ def authorize_sdk_send(
             GuardianMode.STRICT,
         }:
             raise SdkEgressError("sdk_governance_unavailable")
-        if not net_policy.is_domain_allowed(str(url), owner.value, require_valid_policy=True):
+        if not net_policy.is_domain_allowed(
+            str(url), owner.value, require_valid_policy=True
+        ):
             raise SdkEgressError("sdk_domain_denied")
         if "network:outbound" not in capabilities.list_capabilities(
             owner.value, require_valid_policy=True
@@ -148,7 +156,9 @@ def authorize_sdk_send(
                 "method": method,
                 "sdk_target_digest": int.from_bytes(
                     hashlib.sha256(
-                        json.dumps([endpoint.origin, endpoint.resource_path]).encode("utf-8")
+                        json.dumps([endpoint.origin, endpoint.resource_path]).encode(
+                            "utf-8"
+                        )
                     ).digest(),
                     "big",
                 ),
@@ -158,8 +168,10 @@ def authorize_sdk_send(
         )
         decision = evaluate_intent(
             intent,
-            capability_checker=lambda requester, cap: cap
-            in capabilities.list_capabilities(requester, require_valid_policy=True),
+            capability_checker=lambda requester, cap: (
+                cap
+                in capabilities.list_capabilities(requester, require_valid_policy=True)
+            ),
             write_audit=True,
             require_valid_policy=True,
         )
@@ -172,8 +184,12 @@ def authorize_sdk_send(
             "rollback_missing_user_approved",
         }:
             raise SdkEgressError("sdk_constraints_unconfirmed")
-        ledger = SecurityAuditLedger(workspace_root() / ".aetherra/security/audit.jsonl")
-        if not decision.audit_id or not ledger.verify_integrity(require_signed_records=True):
+        ledger = SecurityAuditLedger(
+            workspace_root() / ".aetherra/security/audit.jsonl"
+        )
+        if not decision.audit_id or not ledger.verify_integrity(
+            require_signed_records=True
+        ):
             raise SdkEgressError("sdk_audit_unconfirmed")
         matched = next(
             (
@@ -183,6 +199,7 @@ def authorize_sdk_send(
             ),
             None,
         )
+        # Aetherra imports
         from Aetherra.aetherra_core.system.security_system import redact_secrets
 
         expected = json.loads(json.dumps(redact_secrets(intent.to_audit_dict())))
@@ -317,7 +334,9 @@ class _State:
             raise
         try:
             future = asyncio.wrap_future(job.future)
-            future.add_done_callback(lambda done: None if done.cancelled() else done.exception())
+            future.add_done_callback(
+                lambda done: None if done.cancelled() else done.exception()
+            )
             result = await asyncio.shield(future)
             while job.thread.is_alive():
                 await asyncio.sleep(0.001)
@@ -366,7 +385,9 @@ class _State:
 def get_sdk_egress_status(owner: SdkOwner) -> dict:
     with _LOCK:
         states = [
-            state for state in _CONTEXTS if state.owner == owner and state.scope == workspace_root()
+            state
+            for state in _CONTEXTS
+            if state.owner == owner and state.scope == workspace_root()
         ]
     for state in states:
         state.prune()
@@ -375,9 +396,12 @@ def get_sdk_egress_status(owner: SdkOwner) -> dict:
         streams = sum(len(state.streams) for state in states)
         failures = sum(state.errors for state in states)
         audit_failures = sum(state.audit_errors for state in states)
-        abandoned = sum(job.abandoned or state.closed for state in states for job in state.jobs)
+        abandoned = sum(
+            job.abandoned or state.closed for state in states for job in state.jobs
+        )
         cleanup = sum(
-            state.close_task is not None and not state.close_task.done() for state in states
+            state.close_task is not None and not state.close_task.done()
+            for state in states
         )
     result = {
         "status": "degraded" if failures or abandoned or cleanup else "available",
@@ -411,7 +435,9 @@ def _clamp_timeout(request: httpx.Request, permit: SdkPermit):
         raise SdkEgressError("sdk_timeout_invalid")
     request.extensions["timeout"] = {
         key: min(value, permit.timeout_sec) if value is not None else permit.timeout_sec
-        for key, value in ((key, original.get(key)) for key in ("connect", "read", "write", "pool"))
+        for key, value in (
+            (key, original.get(key)) for key in ("connect", "read", "write", "pool")
+        )
     }
 
 
@@ -539,7 +565,11 @@ class GuardedAsyncTransport(httpx.AsyncBaseTransport):
 
     async def _authorize(self, request):
         return await self.state.run_job(
-            authorize_sdk_send, self.state.owner, self.state.endpoint, request.method, request.url
+            authorize_sdk_send,
+            self.state.owner,
+            self.state.endpoint,
+            request.method,
+            request.url,
         )
 
     async def handle_async_request(self, request):
@@ -641,6 +671,12 @@ def _client_settings(owner, api_key, base_url, organization, project):
     }
 
 
+# OpenAI 3.x accepts explicit HTTPX clients. Keep the guarded transport and its
+# streams in that HTTPX stack while preserving the SDK's client defaults.
+_OPENAI_HTTP_TIMEOUT = httpx.Timeout(600, connect=5.0)
+_OPENAI_HTTP_LIMITS = httpx.Limits(max_connections=1000, max_keepalive_connections=100)
+
+
 def create_guarded_sync_openai(
     owner: SdkOwner,
     *,
@@ -649,14 +685,21 @@ def create_guarded_sync_openai(
     organization: str | None = None,
     project: str | None = None,
 ):
-    endpoint, settings = _client_settings(owner, api_key, base_url, organization, project)
+    endpoint, settings = _client_settings(
+        owner, api_key, base_url, organization, project
+    )
+    # Third party imports
     import openai
 
     transport = GuardedSyncTransport(owner, endpoint, _sync_inner_transport())
     http_client = None
     try:
-        http_client = openai.DefaultHttpxClient(
-            transport=transport, follow_redirects=False, trust_env=False
+        http_client = httpx.Client(
+            transport=transport,
+            timeout=_OPENAI_HTTP_TIMEOUT,
+            limits=_OPENAI_HTTP_LIMITS,
+            follow_redirects=False,
+            trust_env=False,
         )
         return openai.OpenAI(http_client=http_client, **settings)
     except Exception:
@@ -675,14 +718,21 @@ async def create_guarded_async_openai(
     organization: str | None = None,
     project: str | None = None,
 ):
-    endpoint, settings = _client_settings(owner, api_key, base_url, organization, project)
+    endpoint, settings = _client_settings(
+        owner, api_key, base_url, organization, project
+    )
+    # Third party imports
     import openai
 
     transport = GuardedAsyncTransport(owner, endpoint, _async_inner_transport())
     http_client = None
     try:
-        http_client = openai.DefaultAsyncHttpxClient(
-            transport=transport, follow_redirects=False, trust_env=False
+        http_client = httpx.AsyncClient(
+            transport=transport,
+            timeout=_OPENAI_HTTP_TIMEOUT,
+            limits=_OPENAI_HTTP_LIMITS,
+            follow_redirects=False,
+            trust_env=False,
         )
         return openai.AsyncOpenAI(http_client=http_client, **settings)
     except Exception:

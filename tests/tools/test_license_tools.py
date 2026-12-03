@@ -2,6 +2,7 @@
 import json
 import os
 import runpy
+import sys
 
 
 def test_apply_overrides_only_changes_unknown(tmp_path):
@@ -40,3 +41,39 @@ def test_enforce_trend_and_absmax(tmp_path):
     report.write_text(json.dumps([{"name": "x", "license": "MIT", "version": "0"}]))
     rc3 = main()
     assert rc3 == 0
+
+
+def test_report_prefers_spdx_expression_and_checks_deny_list(tmp_path, monkeypatch):
+    dist = tmp_path / "wheel_licensed-1.0.dist-info"
+    dist.mkdir()
+    (dist / "METADATA").write_text(
+        "Metadata-Version: 2.4\n"
+        "Name: wheel-licensed\n"
+        "Version: 1.0\n"
+        "License-Expression: MIT OR LicenseRef-Internal\n"
+        "Classifier: License :: OSI Approved :: MIT License\n",
+        encoding="utf-8",
+    )
+    monkeypatch.syspath_prepend(str(tmp_path))
+    lock = tmp_path / "requirements.lock"
+    lock.write_text("wheel-licensed==1.0\n", encoding="utf-8")
+    report = tmp_path / "license_report.json"
+    argv = [
+        "license_report.py",
+        "--lock",
+        str(lock),
+        "--json",
+        str(report),
+        "--overrides",
+        str(tmp_path / "missing-overrides.yml"),
+        "--fail-on-unknown",
+    ]
+
+    main = runpy.run_path("tools/license_report.py")["main"]
+    monkeypatch.setattr(sys, "argv", argv)
+    assert main() == 0
+    assert json.loads(report.read_text(encoding="utf-8"))[0]["license"] == (
+        "MIT OR LicenseRef-Internal"
+    )
+    monkeypatch.setattr(sys, "argv", [*argv, "--deny", "LicenseRef-Internal"])
+    assert main() == 1

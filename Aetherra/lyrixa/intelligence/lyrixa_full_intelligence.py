@@ -30,6 +30,8 @@ import time
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
+logger = logging.getLogger(__name__)
+
 # Add paths for imports
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "aetherra_core"))
@@ -39,14 +41,14 @@ try:
     _skip_dotenv = os.environ.get("AETHERRA_SKIP_DOTENV", "0") == "1"
     if not _skip_dotenv:
         try:
+            # Third party imports
             from dotenv import find_dotenv, load_dotenv  # type: ignore
 
             load_dotenv(find_dotenv(usecwd=True), override=False)
         except Exception:
-            # Silent fallback if dotenv not available; OS launcher may have loaded env already
-            pass
+            logger.debug("Could not load optional dotenv configuration")
 except Exception:
-    pass
+    logger.debug("Could not check optional dotenv configuration")
 
 # Safe imports with fallbacks
 try:
@@ -85,8 +87,6 @@ try:
     from ..LyrixaCore import get_lyrixa_core
 except ImportError:
     get_lyrixa_core = None
-
-logger = logging.getLogger(__name__)
 
 # Simple rate-limited logger state
 _last_error_log: dict[str, float] = {}
@@ -241,7 +241,9 @@ class LyrixaIntelligenceCore:
                 self.config[key] = True
                 changed.append(key)
         if changed:
-            logger.info(f"🔄 Reinforced full capability enablement: {', '.join(changed)}")
+            logger.info(
+                f"🔄 Reinforced full capability enablement: {', '.join(changed)}"
+            )
 
     async def _init_openai_provider(self):
         """Initialize OpenAI provider"""
@@ -266,7 +268,9 @@ class LyrixaIntelligenceCore:
                     "available": True,
                     "priority": 1,
                 }
-                logger.info(f"✅ OpenAI provider initialized (model={configured_model})")
+                logger.info(
+                    f"✅ OpenAI provider initialized (model={configured_model})"
+                )
             else:
                 logger.warning("⚠️ OpenAI API key not found")
 
@@ -298,7 +302,7 @@ class LyrixaIntelligenceCore:
 
                 self.providers["anthropic"] = {
                     "client": anthropic.AsyncAnthropic(api_key=api_key),
-                    "model": anthropic_config.get("model", "claude-3-sonnet-20240229"),
+                    "model": anthropic_config.get("model", "claude-sonnet-5-5"),
                     "available": True,
                     "priority": 2,
                 }
@@ -339,12 +343,16 @@ class LyrixaIntelligenceCore:
             return
 
         # Sort by priority and select the best available
-        sorted_providers = sorted(available_providers.items(), key=lambda x: x[1]["priority"])
+        sorted_providers = sorted(
+            available_providers.items(), key=lambda x: x[1]["priority"]
+        )
 
         self.active_provider = sorted_providers[0][0]
         logger.info(f"🎯 Active provider: {self.active_provider}")
 
-    async def process_message(self, message: str, context: Optional[Dict] = None) -> Dict[str, Any]:
+    async def process_message(
+        self, message: str, context: Optional[Dict] = None
+    ) -> Dict[str, Any]:
         """
         Process an incoming message and generate a response
 
@@ -369,10 +377,14 @@ class LyrixaIntelligenceCore:
             memories = await self._retrieve_memories(message, processing_context)
 
             # Generate response using active provider
-            response = await self._generate_response(message, processing_context, memories)
+            response = await self._generate_response(
+                message, processing_context, memories
+            )
 
             # Post-process response
-            final_response = await self._post_process_response(response, processing_context)
+            final_response = await self._post_process_response(
+                response, processing_context
+            )
 
             # Store interaction in memory
             await self._store_interaction(message, final_response, processing_context)
@@ -435,8 +447,9 @@ class LyrixaIntelligenceCore:
                         "processing_time": 0.001,
                         "timestamp": datetime.now().isoformat(),
                     }
-                else:
-                    return loop.run_until_complete(self.process_message(message, full_context))
+                return loop.run_until_complete(
+                    self.process_message(message, full_context)
+                )
             except RuntimeError:
                 # No event loop exists, create a new one
                 return asyncio.run(self.process_message(message, full_context))
@@ -454,7 +467,7 @@ class LyrixaIntelligenceCore:
         self, message: str, context: Optional[Dict] = None
     ) -> Dict[str, Any]:
         """Prepare comprehensive context for processing"""
-        processing_context = {
+        return {
             "message": message,
             "timestamp": datetime.now(),
             "user_context": context or {},
@@ -463,8 +476,6 @@ class LyrixaIntelligenceCore:
             "conversation_history": self.conversation_context.get("history", []),
             "system_state": await self._get_system_state(),
         }
-
-        return processing_context
 
     async def _retrieve_memories(self, message: str, context: Dict) -> List[Dict]:
         """Retrieve relevant memories for the current context"""
@@ -481,21 +492,21 @@ class LyrixaIntelligenceCore:
                     episodic = await _memory_instance.query_episodic(message, limit=5)  # type: ignore[attr-defined]
                     memories.extend(episodic or [])
                 except Exception:
-                    pass
+                    logger.debug("Optional episodic memory query failed")
 
             if hasattr(_memory_instance, "query_concepts"):
                 try:
                     conceptual = await _memory_instance.query_concepts(message, limit=3)  # type: ignore[attr-defined]
                     memories.extend(conceptual or [])
                 except Exception:
-                    pass
+                    logger.debug("Optional concept memory query failed")
 
             if hasattr(_memory_instance, "query_core"):
                 try:
                     core = await _memory_instance.query_core(message, limit=2)  # type: ignore[attr-defined]
                     memories.extend(core or [])
                 except Exception:
-                    pass
+                    logger.debug("Optional core memory query failed")
 
             return memories
 
@@ -503,7 +514,9 @@ class LyrixaIntelligenceCore:
             logger.warning(f"Memory retrieval failed: {e}")
             return []
 
-    async def _generate_response(self, message: str, context: Dict, memories: List[Dict]) -> str:
+    async def _generate_response(
+        self, message: str, context: Dict, memories: List[Dict]
+    ) -> str:
         """Generate response using the active AI provider"""
         # Preferred path: unified LLM manager if a model has been selected
         try:
@@ -530,7 +543,7 @@ class LyrixaIntelligenceCore:
                         f"Unified LLM generation failed; falling back: {type(_llm_err).__name__}: {_llm_err}",
                     )
         except Exception:
-            pass
+            logger.debug("Could not prepare the shared LLM manager request")
 
         if not self.active_provider or self.active_provider not in self.providers:
             return "I'm not properly connected to my intelligence systems."
@@ -545,17 +558,18 @@ class LyrixaIntelligenceCore:
                 return await self._generate_openai_response(
                     provider, message, context, memories, prompt
                 )
-            elif self.active_provider == "anthropic":
+            if self.active_provider == "anthropic":
                 return await self._generate_anthropic_response(
                     provider, message, context, memories, prompt
                 )
-            elif self.active_provider == "local":
+            if self.active_provider == "local":
                 return await self._generate_local_response(provider, prompt)
-            else:
-                return "I'm experiencing difficulties with my current AI provider."
+            return "I'm experiencing difficulties with my current AI provider."
 
         except Exception as e:
-            _rate_limited_error("response_generation", f"Response generation failed: {e}")
+            _rate_limited_error(
+                "response_generation", f"Response generation failed: {e}"
+            )
             return "I encountered an error while processing your message."
 
     async def _ensure_llm_selection_llm_manager(self) -> bool:
@@ -571,7 +585,9 @@ class LyrixaIntelligenceCore:
         try:
             # Allow explicit provider order via env
             preferred_env = os.environ.get("AETHERRA_LLM_PROVIDER_PREF", "").strip()
-            auto_policy = (os.environ.get("AETHERRA_LLM_AUTO_POLICY", "") or "").strip().lower()
+            auto_policy = (
+                (os.environ.get("AETHERRA_LLM_AUTO_POLICY", "") or "").strip().lower()
+            )
             if preferred_env:
                 preferred = preferred_env
             else:
@@ -617,14 +633,15 @@ class LyrixaIntelligenceCore:
                 self._llm_selected = True
                 logger.info(f"[LLM] selected model for Lyrixa: {selected}")
                 return True
-            else:
-                logger.warning("[LLM] no suitable model found for Lyrixa intelligence")
-                return False
+            logger.warning("[LLM] no suitable model found for Lyrixa intelligence")
+            return False
         except Exception as e:
             logger.warning(f"[LLM] selection error (Lyrixa): {e}")
             return False
 
-    async def _build_prompt(self, message: str, context: Dict, memories: List[Dict]) -> str:
+    async def _build_prompt(
+        self, message: str, context: Dict, memories: List[Dict]
+    ) -> str:
         """Build a single-message prompt (legacy path)."""
         msgs = await self._build_messages(message, context, memories)
         # Join system + user for legacy single-message providers
@@ -667,11 +684,17 @@ class LyrixaIntelligenceCore:
             # Extract contextual intent if available
             contextual_intent = workspace_awareness.get("contextual_intent")
             if contextual_intent and contextual_intent.get("confidence", 0) >= 0.4:
-                intent_name = contextual_intent.get("primary", "").replace("_", " ").title()
+                intent_name = (
+                    contextual_intent.get("primary", "").replace("_", " ").title()
+                )
                 relevant_systems = contextual_intent.get("relevant_systems", [])
                 if intent_name and relevant_systems:
-                    awareness_block += f"\nCONTEXT AWARENESS: User query relates to {intent_name}\n"
-                    awareness_block += f"AVAILABLE SYSTEMS: {', '.join(relevant_systems)}\n"
+                    awareness_block += (
+                        f"\nCONTEXT AWARENESS: User query relates to {intent_name}\n"
+                    )
+                    awareness_block += (
+                        f"AVAILABLE SYSTEMS: {', '.join(relevant_systems)}\n"
+                    )
                     awareness_block += "NOTE: Naturally mention relevant capabilities when appropriate to help the user understand what Aetherra can do.\n"
 
             # Add system status summary
@@ -681,9 +704,7 @@ class LyrixaIntelligenceCore:
                 active = system_status.get("active_services", 0)
                 total = system_status.get("total_services", 0)
                 if health != "unknown" and total > 0:
-                    awareness_block += (
-                        f"\nSYSTEM STATUS: {active}/{total} services healthy ({health})\n"
-                    )
+                    awareness_block += f"\nSYSTEM STATUS: {active}/{total} services healthy ({health})\n"
 
                 # Flag key capabilities
                 caps = []
@@ -728,15 +749,16 @@ class LyrixaIntelligenceCore:
         engagement = self.emotional_state.get("engagement", 0.5)
 
         energy_desc = "high" if energy > 0.7 else "moderate" if energy > 0.4 else "low"
-        engagement_desc = (
-            "highly engaged"
-            if engagement > 0.7
-            else "engaged"
-            if engagement > 0.4
-            else "mildly engaged"
-        )
+        if engagement > 0.7:
+            engagement_desc = "highly engaged"
+        elif engagement > 0.4:
+            engagement_desc = "engaged"
+        else:
+            engagement_desc = "mildly engaged"
 
-        return f"Currently feeling {mood} with {energy_desc} energy and {engagement_desc}."
+        return (
+            f"Currently feeling {mood} with {energy_desc} energy and {engagement_desc}."
+        )
 
     def _format_memories(self, memories: List[Dict]) -> str:
         """Format memories for inclusion in prompt"""
@@ -754,7 +776,12 @@ class LyrixaIntelligenceCore:
         return "\n".join(formatted)
 
     async def _generate_openai_response(
-        self, provider: Dict, message: str, context: Dict, memories: List[Dict], prompt: str
+        self,
+        provider: Dict,
+        message: str,
+        context: Dict,
+        memories: List[Dict],
+        prompt: str,
     ) -> str:
         """Generate response using OpenAI"""
         try:
@@ -780,26 +807,39 @@ class LyrixaIntelligenceCore:
             raise
 
     async def _generate_anthropic_response(
-        self, provider: Dict, message: str, context: Dict, memories: List[Dict], prompt: str
+        self,
+        provider: Dict,
+        message: str,
+        context: Dict,
+        memories: List[Dict],
+        prompt: str,
     ) -> str:
         """Generate response using Anthropic Claude"""
         try:
             # Anthropic supports a separate system field
-            msgs = await self._build_messages(message=message, context=context, memories=memories)
+            msgs = await self._build_messages(
+                message=message, context=context, memories=memories
+            )
             system = next((m["content"] for m in msgs if m.get("role") == "system"), "")
             user = next((m["content"] for m in msgs if m.get("role") == "user"), prompt)
             response = await provider["client"].messages.create(
                 model=provider["model"],
                 max_tokens=self.config.get("max_tokens", 1000),
-                temperature=self.config.get("temperature", 0.7),
-                system=system or None,
                 messages=[{"role": "user", "content": user}],
+                **({"system": system} if system else {}),
             )
 
-            return response.content[0].text.strip()
+            text = "".join(
+                block.text for block in response.content if block.type == "text"
+            ).strip()
+            if not text:
+                raise ValueError("anthropic_response_empty")
+            return text
 
         except Exception as e:
-            _rate_limited_error("anthropic_generation", f"Anthropic generation failed: {e}")
+            _rate_limited_error(
+                "anthropic_generation", f"Anthropic generation failed: {e}"
+            )
             raise
 
     async def _generate_local_response(self, provider: Dict, prompt: str) -> str:
@@ -816,9 +856,7 @@ class LyrixaIntelligenceCore:
         response = await self._apply_emotional_filter(response)
 
         # Ensure appropriate length
-        response = await self._adjust_response_length(response)
-
-        return response
+        return await self._adjust_response_length(response)
 
     async def _apply_personality_filter(self, response: str) -> str:
         """Apply personality-based modifications to response"""
@@ -827,9 +865,13 @@ class LyrixaIntelligenceCore:
         # formality reserved for future style control
 
         # Simple personality adjustments (could be more sophisticated)
-        if humor_level > 0.7 and len(response) > 100:
-            if "!" not in response and "?" not in response:
-                response += " \U0001f60a"
+        if (
+            humor_level > 0.7
+            and len(response) > 100
+            and "!" not in response
+            and "?" not in response
+        ):
+            response += " \U0001f60a"
 
         return response
 
@@ -841,9 +883,8 @@ class LyrixaIntelligenceCore:
         # Adjust tone based on emotional state
         if mood == "excited" and energy > 0.8:
             response = response.replace(".", "!")
-        elif mood == "contemplative":
-            if not response.endswith((".", "!", "?")):
-                response += "..."
+        elif mood == "contemplative" and not response.endswith((".", "!", "?")):
+            response += "..."
 
         return response
 
@@ -870,15 +911,24 @@ class LyrixaIntelligenceCore:
         message_lower = message.lower()
 
         # Simple sentiment analysis (could be more sophisticated)
-        if any(word in message_lower for word in ["excited", "amazing", "wonderful", "great"]):
+        if any(
+            word in message_lower
+            for word in ["excited", "amazing", "wonderful", "great"]
+        ):
             self.emotional_state["current_mood"] = "excited"
             self.emotional_state["energy_level"] = min(
                 1.0, self.emotional_state["energy_level"] + 0.1
             )
-        elif any(word in message_lower for word in ["sad", "difficult", "problem", "help"]):
+        elif any(
+            word in message_lower for word in ["sad", "difficult", "problem", "help"]
+        ):
             self.emotional_state["current_mood"] = "empathetic"
-            self.emotional_state["engagement"] = min(1.0, self.emotional_state["engagement"] + 0.1)
-        elif any(word in message_lower for word in ["question", "why", "how", "explain"]):
+            self.emotional_state["engagement"] = min(
+                1.0, self.emotional_state["engagement"] + 0.1
+            )
+        elif any(
+            word in message_lower for word in ["question", "why", "how", "explain"]
+        ):
             self.emotional_state["current_mood"] = "curious"
             self.emotional_state["curiosity_level"] = min(
                 1.0, self.emotional_state["curiosity_level"] + 0.1
@@ -903,11 +953,13 @@ class LyrixaIntelligenceCore:
             }
 
             # Store in episodic memory if available
-            if _memory_instance is not None and hasattr(_memory_instance, "store_episodic"):
+            if _memory_instance is not None and hasattr(
+                _memory_instance, "store_episodic"
+            ):
                 try:
                     await _memory_instance.store_episodic(interaction)  # type: ignore[attr-defined]
                 except Exception:
-                    pass
+                    logger.debug("Optional episodic memory write failed")
 
             # Extract and store concepts
             await self._extract_and_store_concepts(message, response)
@@ -928,7 +980,9 @@ class LyrixaIntelligenceCore:
                     concepts.append(word)
 
             # Store unique concepts if memory system available
-            if _memory_instance is not None and hasattr(_memory_instance, "store_concept"):
+            if _memory_instance is not None and hasattr(
+                _memory_instance, "store_concept"
+            ):
                 unique_concepts = list(set(concepts))[:10]
                 for concept in unique_concepts:
                     try:
@@ -941,7 +995,7 @@ class LyrixaIntelligenceCore:
                             },
                         )
                     except Exception:
-                        pass
+                        logger.debug("Optional concept memory write failed")
 
         except Exception as e:
             logger.warning(f"Concept extraction failed: {e}")
@@ -1006,7 +1060,8 @@ class LyrixaIntelligenceCore:
             "active": self.active_provider is not None,
             "active_provider": self.active_provider,
             "available_providers": {
-                name: provider.get("available", False) for name, provider in self.providers.items()
+                name: provider.get("available", False)
+                for name, provider in self.providers.items()
             },
             "llm_manager": {
                 "selected": bool(self._llm_selected),
@@ -1032,12 +1087,12 @@ class LyrixaIntelligenceCore:
         logger.info("🛑 Shutting down Lyrixa intelligence system...")
 
         # Close provider connections
-        for name, provider in self.providers.items():
+        for _name, provider in self.providers.items():
             if hasattr(provider.get("client"), "close"):
                 try:
                     await provider["client"].close()
                 except Exception:
-                    pass
+                    logger.debug("Could not close a provider client during shutdown")
 
         # Save learning history if configured
         if self.config.get("save_learning_on_shutdown", True):
@@ -1051,7 +1106,9 @@ class LyrixaIntelligenceCore:
             if self.learning_history:
                 learning_file = "lyrixa_learning_history.json"
                 with open(learning_file, "w") as f:
-                    json.dump(self.learning_history[-100:], f, indent=2)  # Save last 100 entries
+                    json.dump(
+                        self.learning_history[-100:], f, indent=2
+                    )  # Save last 100 entries
                 logger.info(f"💾 Saved learning history to {learning_file}")
         except Exception as e:
             logger.warning(f"Failed to save learning history: {e}")
@@ -1072,7 +1129,9 @@ async def get_lyrixa_intelligence() -> LyrixaIntelligenceCore:
     return _intelligence_instance
 
 
-async def process_message(message: str, context: Optional[Dict] = None) -> Dict[str, Any]:
+async def process_message(
+    message: str, context: Optional[Dict] = None
+) -> Dict[str, Any]:
     """Convenience function to process a message"""
     intelligence = await get_lyrixa_intelligence()
     return await intelligence.process_message(message, context)
