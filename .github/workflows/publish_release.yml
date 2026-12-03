@@ -24,7 +24,7 @@ jobs:
       contents: write   # needed to create the release
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Resolve tag & notes path
         id: meta
