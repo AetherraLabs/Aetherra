@@ -4,7 +4,7 @@
 # IBM Qiskit (Primary quantum framework)
 qiskit>=0.44.0
 qiskit-aer>=0.12.0
-qiskit-ibm-runtime>=0.11.0
+qiskit-ibm-runtime>=0.52.1
 
 # Google Cirq (Alternative quantum framework)
 cirq>=1.2.0
