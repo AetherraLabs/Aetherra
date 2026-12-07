@@ -48,7 +48,7 @@ matplotlib>=3.7.0
 plotly>=5.15.0
 
 # ===== MEMORY & DATABASE =====
-sqlalchemy>=2.0.0
+sqlalchemy>=2.1.9
 alembic>=1.8.0
 # sqlite3 is built into Python, no need to install
 faiss-cpu>=1.7.0
