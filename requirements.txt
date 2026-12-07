@@ -53,7 +53,7 @@ alembic>=1.8.0
 # sqlite3 is built into Python, no need to install
 faiss-cpu>=1.7.0
 redis>=8.2.0
-pymongo>=4.18.3
+pymongo>=4.20.2
 
 # ===== ASYNC & CONCURRENCY =====
 # asyncio is built into Python, no need to install
