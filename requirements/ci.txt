@@ -18,7 +18,7 @@ pandas>=2.0.0
 pillow>=13.0.0
 
 # Database (SQLite3 is built into Python)
-sqlalchemy>=2.0.0
+sqlalchemy>=2.1.9
 alembic>=1.8.0
 
 # Development Tools
