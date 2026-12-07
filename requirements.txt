@@ -108,7 +108,7 @@ pytest-cov>=4.1.0
 
 # ===== LOGGING & MONITORING =====
 loguru>=0.7.0
-structlog>=23.1.0
+structlog>=26.1.0
 
 # ===== FILE PROCESSING =====
 pillow>=10.0.0
