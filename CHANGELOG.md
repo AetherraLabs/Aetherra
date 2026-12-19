@@ -2,6 +2,22 @@
 
 <!-- version list -->
 
+## v0.5.0-beta.35 (2026-12-19)
+
+### Bug Fixes
+
+- **deps**: Patch filelock and minimatch across release and runtime locks
+  ([`8308b09`](https://github.com/AetherraLabs/Aetherra/commit/8308b097ab3ce6be0b8c0a67446e95fc5f5051f0))
+
+- **deps**: Patch nested semver copies in Observatory tooling
+  ([`a68c5ec`](https://github.com/AetherraLabs/Aetherra/commit/a68c5ecb59473acda6a3cc1c10452330b38a8905))
+
+### Continuous Integration
+
+- Route development checks and scheduled updates through dev
+  ([`2c7ba23`](https://github.com/AetherraLabs/Aetherra/commit/2c7ba23ce3471ae1daf053da284610104b9bc769))
+
+
 ## v0.5.0-beta.34 (2026-12-03)
 
 ### Bug Fixes
