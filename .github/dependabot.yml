@@ -2,6 +2,7 @@ version: 2
 updates:
   - package-ecosystem: "pip"
     directory: "/"
+    target-branch: dev
     schedule:
       interval: "weekly"
     groups:
@@ -32,6 +33,7 @@ updates:
     labels: [dependencies]
   - package-ecosystem: npm
     directory: "/Aetherra/lyrixa/gui"
+    target-branch: dev
     schedule:
       interval: weekly
     groups:
@@ -49,6 +51,7 @@ updates:
           - "jest*"
   - package-ecosystem: npm
     directory: "/Aetherra/aetherra_hub/aetherra_hub"
+    target-branch: dev
     schedule:
       interval: weekly
     groups:
@@ -67,6 +70,7 @@ updates:
           - "nodemon"
   - package-ecosystem: "github-actions"
     directory: "/"
+    target-branch: dev
     schedule:
       interval: "weekly"
     labels: [ci, dependencies]

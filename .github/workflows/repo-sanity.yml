@@ -2,7 +2,7 @@ name: Repo Sanity Checks
 
 on:
   pull_request:
-    branches: [ main ]
+    branches: [ main, dev ]
 
 jobs:
   large-file-guard:
