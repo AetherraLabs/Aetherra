@@ -2,6 +2,19 @@
 
 <!-- version list -->
 
+## v0.5.0-beta.36 (2026-12-19)
+
+### Bug Fixes
+
+- **release**: Authenticate signed main publication with the dedicated App
+  ([`a3b0a10`](https://github.com/AetherraLabs/Aetherra/commit/a3b0a10a7efb15bc59f2e662a403e3ac09961932))
+
+### Continuous Integration
+
+- Guide contributions to dev and check the source of main promotions
+  ([`2ad9567`](https://github.com/AetherraLabs/Aetherra/commit/2ad9567adc8a781f039e019321635266372fae0a))
+
+
 ## v0.5.0-beta.35 (2026-12-19)
 
 ### Bug Fixes
