@@ -2,9 +2,9 @@ name: Aether Script Verification
 
 on:
   push:
-    branches: [main, develop, 'release/**']
+    branches: [main, dev, 'release/**']
   pull_request:
-    branches: [main, develop]
+    branches: [main, dev]
   workflow_dispatch:
 
 jobs:

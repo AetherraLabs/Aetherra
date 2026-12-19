@@ -7,6 +7,19 @@ Quick links:
 - [Docs consistency check](tools/verify_docs_consistency.py): run `python tools/verify_docs_consistency.py`.
 - [Development issue register and evidence practice](docs/DEVELOPMENT_ISSUES.md)
 
+## Branches
+
+Use `main` for the current release and `dev` for ongoing development.
+Start from the latest `dev`. When a change needs its own branch for review
+or isolation, target its pull request at `dev` and retire the branch after
+merge. Keep both permanent branches.
+
+Promote reviewed work from `dev` to `main` with a merge commit after checks
+pass. After publication, merge `main` back into `dev` to carry forward the
+generated release version and changelog. Production signing stays on `main`.
+Scheduled dependency updates target `dev`. Review security updates against
+the affected release and carry any fixes on `main` back into `dev`.
+
 ## Finding work
 
 Start with [the contributor backlog](https://github.com/AetherraLabs/Aetherra/issues/375)
