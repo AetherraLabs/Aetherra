@@ -1,0 +1,23 @@
+name: Main promotion
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+
+permissions: {}
+
+jobs:
+  source:
+    name: Verify promotion from dev
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check source repository and branch
+        env:
+          SOURCE_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          SOURCE_BRANCH: ${{ github.head_ref }}
+        run: |
+          if [[ "$SOURCE_REPO" != "$GITHUB_REPOSITORY" || "$SOURCE_BRANCH" != dev ]]; then
+            echo "::error::Target dev for contributions. Only this repository's dev may be promoted to main."
+            exit 1
+          fi
