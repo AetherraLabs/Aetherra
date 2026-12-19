@@ -6,34 +6,53 @@ on:
     types: [completed]
     branches: [main]
   workflow_dispatch:
+    inputs:
+      signed_sha:
+        description: Signed main commit (defaults to the selected main revision)
+        required: false
+        type: string
 
-permissions:
-  actions: read
-  contents: write
-  discussions: write
-  id-token: write
-
-concurrency:
-  group: release-main
-  cancel-in-progress: false
+permissions: {}
 
 jobs:
-  release:
-    # A green PR or unsigned/skipped build is never a release authorization.
+  dispatch:
+    # workflow_run executes on the default branch (dev). Only main can mint the App token.
     if: >-
-      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
-      (github.event.workflow_run.event == 'push' &&
-       github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.head_repository.full_name == github.repository)
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.actor.login != 'aetherralabs-release[bot]'
+    permissions:
+      actions: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch the main workflow for the signed revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIGNED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref main -f signed_sha="$SIGNED_SHA"
+
+  release:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    concurrency:
+      group: release-main
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     env:
-      RELEASE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      RELEASE_SHA: ${{ inputs.signed_sha || github.sha }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
           ref: main
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@v7
@@ -83,9 +102,16 @@ jobs:
           python -m pip freeze --all --exclude aetherra > release-environment.lock
           python tools/vuln_scan.py --lock release-environment.lock --exact-pins --fail-level low
 
+      - name: Authenticate the repository-only release App
+        id: publisher
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: Iv23li0I4nwoGLo7ELy1
+          permission-contents: write
+
       - name: Semantic Release
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.publisher.outputs.token }}
           AETHERRA_RELEASE_PRIVKEY: ${{ secrets.AETHERRA_RELEASE_PRIVKEY }}
         run: |
           python tools/run_release.py

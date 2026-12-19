@@ -41,7 +41,7 @@ active internal alpha-stage research and engineering codebase.
 
 - [Project identity](docs/WHO_IS_AETHERRA.md) and [Master Roadmap](docs/MASTER_ROADMAP.md)
 - [Supported Windows alpha installation](docs/DESKTOP_INSTALLATION.md) and [operator runbook](docs/ALPHA_OPERATOR_RUNBOOK.md)
-- [Contributor guide](CONTRIBUTING.md) and [current contribution opportunities](https://github.com/AetherraLabs/Aetherra/issues/375)
+- [Make your first pull request to `dev`](CONTRIBUTING.md#your-first-pull-request) or [find contribution opportunities](https://github.com/AetherraLabs/Aetherra/issues/375)
 - [Development issue register](docs/DEVELOPMENT_ISSUES.md)
 
 ## Current Priorities

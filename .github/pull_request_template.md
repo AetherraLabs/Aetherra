@@ -1,5 +1,7 @@
 # Pull Request
 
+Target `dev` for contributions. Only maintainers promoting AetherraLabs/Aetherra’s own `dev` should select `main`. See [the contributor guide](https://github.com/AetherraLabs/Aetherra/blob/dev/CONTRIBUTING.md).
+
 ## Summary
 
 - What does this PR change and why?

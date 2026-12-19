@@ -12,6 +12,7 @@ concurrency:
 
 jobs:
   build-and-push:
+    if: github.actor != 'aetherralabs-release[bot]'
     runs-on: ubuntu-latest
     permissions:
       contents: read

@@ -7,18 +7,60 @@ Quick links:
 - [Docs consistency check](tools/verify_docs_consistency.py): run `python tools/verify_docs_consistency.py`.
 - [Development issue register and evidence practice](docs/DEVELOPMENT_ISSUES.md)
 
-## Branches
+## Your first pull request
 
-Use `main` for the current release and `dev` for ongoing development.
-Start from the latest `dev`. When a change needs its own branch for review
-or isolation, target its pull request at `dev` and retire the branch after
-merge. Keep both permanent branches.
+**Start from `dev` and open your pull request against `AetherraLabs/Aetherra:dev`.**
+Documentation, tests, bug reports and code changes are welcome. You can
+[report a bug or propose work](https://github.com/AetherraLabs/Aetherra/issues/new/choose)
+without installing Aetherra. For vulnerabilities, use [private reporting](SECURITY.md).
 
-Promote reviewed work from `dev` to `main` with a merge commit after checks
-pass. After publication, merge `main` back into `dev` to carry forward the
-generated release version and changelog. Production signing stays on `main`.
-Scheduled dependency updates target `dev`. Review security updates against
-the affected release and carry any fixes on `main` back into `dev`.
+For a small documentation edit, switch to `dev`, open the file on GitHub,
+choose the pencil icon and follow the prompts to fork and propose a change.
+Check the base repository and branch before submitting.
+
+For local work, [fork Aetherra](https://github.com/AetherraLabs/Aetherra/fork).
+Copying only the default branch is enough. Replace `YOUR-USERNAME` below
+with your GitHub username and choose a short branch name for your change.
+
+```bash
+git clone https://github.com/YOUR-USERNAME/Aetherra.git
+cd Aetherra
+git remote add upstream https://github.com/AetherraLabs/Aetherra.git
+git fetch upstream dev
+git switch -c clarify-install upstream/dev
+```
+
+Make your change. Run the checks relevant to the files you changed and
+explain what you verified. For example, preview a Markdown edit and open
+its links. For runtime changes, follow the [installation guide](docs/DESKTOP_INSTALLATION.md)
+and run the affected tests. Use synthetic examples and keep credentials,
+personal data and local configuration out of commits.
+
+```bash
+git diff --check
+git add -- CONTRIBUTING.md
+git diff --cached
+git commit -m "docs: clarify installation instructions"
+git push -u origin clarify-install
+```
+
+Replace the example file and commit message with your own. Open
+[the pull request comparison](https://github.com/AetherraLabs/Aetherra/compare/dev?expand=1),
+choose **compare across forks**, then select your fork and topic branch
+as the head. Leave the base on **AetherraLabs/Aetherra → dev**. Link the
+issue if applicable, summarize the change and include test results or
+limitations. First-time contributors may need a maintainer to approve
+the workflow run. Push follow-up commits to the same branch.
+
+## Maintainer promotion
+
+Use `dev` for all changes, including fixes and dependencies. Review changes
+and checks there first. Only promote the repository's own `dev` to `main`
+through a [release pull request](https://github.com/AetherraLabs/Aetherra/compare/main...dev).
+Use a merge commit after checks pass. Production signing runs on `main`.
+After publication, fast-forward `dev` to the generated release commit when
+possible, or merge `main` back into `dev` if development has advanced.
+Keep both permanent branches. Retire temporary branches after merge.
 
 ## Finding work
 
@@ -55,7 +97,7 @@ Keep future runtime incident records separate from development issues.
 
 ## Version Badge Drift
 
-A forthcoming automation script will fail CI if README version badge mismatches project version; until then manually keep them in sync.
+Run `python tools/verify_version_badge.py` to check the README against the project version, as CI does.
 
 ## .aether Script Signing & Pre-commit Hook
 
@@ -64,7 +106,7 @@ All `.aether` workflows and scripts must include an up-to-date `# @signature:` h
 To avoid manual steps, a git pre-commit hook is provided that automatically
 (re)signs any staged `.aether` files:
 
-1. Ensure the hook file exists at `.git/hooks/pre-commit` (created automatically in this repo) and is executable.
+1. Ensure the hook file exists at `.git/hooks/pre-commit` (local hooks are not copied by Git clone) and is executable.
 2. Stage your changes (`git add` ...).
 3. On `git commit`, the hook runs `tools/precommit_sign_aether.py` which calls
    `tools/sign_aether.py` for each changed `.aether` file and re-adds them to the
@@ -88,7 +130,7 @@ Dry-run the pre-commit signer (show which files would be re-signed without modif
 python tools/precommit_sign_aether.py --dry-run workflows/parallel_workflow_demo.aether
 ```
 
-CI also runs a strict verification workflow (`aether-verify-signatures.yml`) to prevent unsigned or tampered `.aether` content from merging.
+CI also runs a strict verification workflow (`aether-verification.yml`) to prevent unsigned or tampered `.aether` content from merging.
 
 ## Deprecations & Lifecycle
 
