@@ -5,6 +5,18 @@
 
 The Aetherra project is stewarded by **Aetherra Labs**. Community contributors are welcome; stewardship ensures strategic coherence, legal compliance, and safety alignment.
 
+## Where decisions happen
+
+Start with [Discussions](https://github.com/AetherraLabs/Aetherra/discussions)
+for open questions, [the issue tracker](https://github.com/AetherraLabs/Aetherra/issues)
+for work and [the contributor guide](CONTRIBUTING.md) for pull requests.
+Follow the [code of conduct](CODE_OF_CONDUCT.md). Report vulnerabilities
+through [private reporting](https://github.com/AetherraLabs/Aetherra/security/advisories/new).
+
+All contributions go through `dev`. The human review requirements below
+apply even when automated checks pass. See [ownership](OWNERSHIP.md)
+and [stewardship](STEWARDSHIP.md) for escalation and signing authority.
+
 ## Roles
 
 | Role                     | Responsibilities                                              | Appointment                          | Removal                                        |
@@ -31,7 +43,19 @@ The Aetherra project is stewarded by **Aetherra Labs**. Community contributors a
 | Major       | Public API change, workflow grammar delta | 2 maintainers + steward sign-off |
 | Exceptional | Cryptography, licensing, security posture | Steward explicit approval        |
 
-## Release Process
+## Release process and evidence
+
+Maintainers open a merge PR from AetherraLabs/Aetherra's `dev` to `main`.
+GitHub requires the source and quality checks, an up-to-date branch and
+resolved review conversations. The release App alone can bypass those
+promotion rules for generated release metadata. The separate prohibitions
+on force pushes and deletion still apply. See the
+[release workflow](.github/workflows/release.yml).
+
+The following requirements are policy. Check each against the particular
+release before claiming compliance. In particular, the signed distribution
+manifest does not prove the Git tag is signed. See the
+[recorded verification gap](STEWARDSHIP.md#release-evidence).
 
 1. All capability + quality gate tests green.
 2. CHANGELOG entry authored & reviewed.
@@ -72,7 +96,7 @@ Contributions are welcomed under the following guardrails:
 
 ### Security System & Policy Enforcement
 
-The security subsystem provides:
+These controls describe the intended security posture. Check the [active systems](docs/ACTIVE_SYSTEMS.md) and the applicable profile before relying on a particular control.
 
 | Control                 | Description                                                                                          |
 | ----------------------- | ---------------------------------------------------------------------------------------------------- |
