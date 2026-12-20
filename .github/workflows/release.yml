@@ -112,6 +112,7 @@ jobs:
       - name: Semantic Release
         env:
           GH_TOKEN: ${{ steps.publisher.outputs.token }}
+          AETHERRA_TAG_SSH_KEY: ${{ secrets.AETHERRA_TAG_SSH_KEY }}
           AETHERRA_RELEASE_PRIVKEY: ${{ secrets.AETHERRA_RELEASE_PRIVKEY }}
         run: |
           python tools/run_release.py
