@@ -2,7 +2,10 @@
 
 ## Supported Versions
 
-We support the latest main branch. Please open issues and PRs against main.
+The current release line is maintained on `main`. Development and regular
+pull requests target `dev`. Report vulnerabilities in either branch privately.
+Include the affected tag or commit. Aetherra remains in supervised internal
+alpha. See the [operating boundary](https://github.com/AetherraLabs/Aetherra/blob/dev/docs/ALPHA_READINESS_DECISION.md).
 
 ## Reporting a Vulnerability
 
@@ -12,8 +15,12 @@ Use [GitHub private vulnerability reporting](https://github.com/AetherraLabs/Aet
 which is enabled for this repository, or email <security@aetherra.dev>. Include:
 
 - A detailed description of the issue and its impact
-- Steps to reproduce or a proof-of-concept
+- Minimal reproduction steps using synthetic data, if safe to share
 - Affected components/files (paths)
+
+Never send a private key, live token, memory database or full conversation.
+If a secret was exposed, revoke or rotate it promptly. Coordinate any public
+fix with maintainers before opening a PR.
 
 We aim to acknowledge reports within 3 business days and provide updates on
 assessment and remediation timelines.
@@ -23,6 +30,27 @@ assessment and remediation timelines.
 - Runtime enforcement (capabilities, signatures, tokens)
 - Aether scripts and signature verification
 - Hub APIs and authentication/authorization
+- Memory isolation, checkpoint integrity and provider data disclosure
+- Dependencies, CI credentials, release integrity and distribution
+
+## Release verification
+
+AetherraLabs Release authenticates publication. A separate Ed25519 key
+signs the release manifest. From a trusted checkout, download the assets
+for the intended tag into an empty directory. Compare the version and
+artifact list in the manifest with the intended release. For example, in
+PowerShell with GitHub CLI and the verification dependencies installed:
+
+```powershell
+gh release download v0.5.0-beta.36 --repo AetherraLabs/Aetherra --dir verify-beta36 --pattern "*"
+$publicKey = (Get-Content keys/release_signing_ed25519.pub -Raw).Trim()
+python tools/verify_release_manifest.py --manifest verify-beta36/release-manifest.json --dist verify-beta36 --pubkey $publicKey
+```
+
+Require a successful exit, a valid signature and matching hashes for both
+the wheel and source archive. Stop on any missing file or mismatch. Use
+a public key you already trust. A manifest signature covers the listed
+artifacts and does not establish a Git tag signature.
 
 ## Responsible Disclosure
 

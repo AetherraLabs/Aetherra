@@ -3,8 +3,8 @@
 Aetherra is developed and stewarded by **Aetherra Labs and Contributors**.
 
 This software includes components from third-party sources. Each component
-retains its original copyright and is used in accordance with its license
-terms.
+retains its original copyright and license terms. The entries below are
+selected attributions. Check the contents of the specific build you ship.
 
 ## Python Dependencies
 
@@ -114,25 +114,12 @@ terms.
 - License: GPL-2.0+
 - Purpose: Static code analysis
 
-## License Compatibility
+## Attribution and review
 
-All third-party components used in this project have licenses that are
-compatible with the GNU General Public License v3.0 under which this
-project is distributed.
-
-### License Compatibility Matrix
-
-- Apache-2.0 → GPL-3.0: ✅ Compatible
-- MIT → GPL-3.0: ✅ Compatible
-- BSD-3-Clause → GPL-3.0: ✅ Compatible
-- LGPL-3.0 → GPL-3.0: ✅ Compatible
-- GPL-2.0+ → GPL-3.0: ✅ Compatible
-
-## Attribution Requirements
-
-This project complies with all attribution requirements of the included
-third-party software. Full license texts for each component can be found
-in their respective package installations or at the source URLs listed above.
+Retain the notices and license texts required for the exact components
+you distribute. Check the package sources and installed metadata, including
+transitive dependencies, against the build. See LICENSE_POLICY.md for
+the review process and LEGAL_COMPLIANCE.md for distribution guidance.
 
 ## Disclaimer
 
@@ -143,11 +130,11 @@ software does not imply endorsement. This NOTICE does not grant additional
 rights and is for attribution transparency only. This document is not legal
 advice—consult a qualified attorney for compliance assessments.
 
-## Updates
+## Dependency sources
 
-This NOTICE file is maintained to reflect the current third-party components
-used in the project. For the most current dependency list, refer to
-requirements.txt in the project root.
+Review requirements.lock, requirements-ci.lock, requirements/release.txt
+and Aetherra/lyrixa/gui/package-lock.json for the corresponding environments.
+An inventory alone does not establish compliance.
 
 Stewardship: Aetherra Labs and Contributors
-Last updated: August 2025
+Original attribution inventory: August 2025

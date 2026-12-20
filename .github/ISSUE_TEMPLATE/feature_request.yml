@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Provide context and a clear problem statement. Avoid mixing multiple unrelated features.
+        Use synthetic examples and omit private data. Provide context and a clear problem statement. Avoid mixing multiple unrelated features.
   - type: input
     id: summary
     attributes:

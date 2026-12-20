@@ -3,13 +3,14 @@
 ## Primary Copyright
 
 Copyright (C) 2025 Aetherra Labs
-All rights reserved under the GNU General Public License v3.0
+Contributors retain copyright in their respective contributions.
+Licensed under GPL-3.0-or-later. See LICENSE.
 
 ## Project Information
 
 - Project Name: Aetherra AI Operating System
 - Repository: [https://github.com/AetherraLabs/Aetherra](https://github.com/AetherraLabs/Aetherra)
-- License: GNU General Public License v3.0
+- License: GNU General Public License version 3 or later
 - License File: LICENSE
 
 ## License Summary
@@ -27,28 +28,15 @@ You should have received a copy of the GNU General Public License
 along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 ## Third-Party Components
-All third-party components are used in accordance with their respective licenses.
-See requirements.txt and individual component licenses for details.
 
-## Distribution Rights
-Under GPL-3.0, you have the right to:
-- Use this software for any purpose
-- Study and modify the source code
-- Distribute copies of the software
-- Distribute modified versions
-- Use commercially
+Third-party components retain their own licenses and notices. See NOTICE,
+LICENSE_POLICY.md and the packages included in your distribution.
 
-## Obligations
-When distributing this software, you must:
-- Include this copyright notice
-- Include the full GPL-3.0 license text
-- Provide source code access
-- Document any modifications made
+## Distribution
 
-## Contact
-For licensing questions or commercial inquiries:
-- GitHub: [https://github.com/AetherraLabs/Aetherra](https://github.com/AetherraLabs/Aetherra)
-- Issues: [https://github.com/AetherraLabs/Aetherra/issues](https://github.com/AetherraLabs/Aetherra/issues)
+See LICENSE for the governing terms and LEGAL_COMPLIANCE.md for source,
+modification and attribution guidance. Licensing inquiries can be sent
+to legal@aetherra.dev.
 
 ## Disclaimer
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR

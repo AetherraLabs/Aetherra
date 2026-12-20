@@ -5,9 +5,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        Search existing issues and the [Development Issue Register](https://github.com/AetherraLabs/Aetherra/blob/main/docs/DEVELOPMENT_ISSUES.md) first.
+        Search existing issues and the [Development Issue Register](https://github.com/AetherraLabs/Aetherra/blob/dev/docs/DEVELOPMENT_ISSUES.md) first.
         Preserve historical failures; passing reruns alone do not establish their cause.
-        Report vulnerabilities privately through [SECURITY.md](https://github.com/AetherraLabs/Aetherra/blob/main/SECURITY.md).
+        Report vulnerabilities privately through [SECURITY.md](https://github.com/AetherraLabs/Aetherra/blob/dev/SECURITY.md).
   - type: input
     id: summary
     attributes:
@@ -70,7 +70,7 @@ body:
       options:
         - label: I searched existing issues and did not find a duplicate.
           required: true
-        - label: I identified the observed source revision and stated whether reproduction on current main was attempted and its actual result.
+        - label: I identified the observed source revision and stated which branch or release I tested, including any attempts on dev or main and their results.
           required: true
         - label: I provided available reproduction steps or retained failure evidence and stated any gaps.
           required: true

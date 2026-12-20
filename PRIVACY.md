@@ -1,26 +1,39 @@
-# Privacy Policy (Project Repository)
+# Privacy in Aetherra
 
-This open-source project does not collect personal data by default. When you run the software locally, data remains on your machine unless you explicitly configure integrations.
+## Before you share a report
 
-## What We Do
+GitHub issues, discussions, pull requests and many CI logs are public.
+Use a disposable profile and synthetic examples. Remove personal names,
+prompts, file paths, tokens and identifiers from excerpts. Do not attach
+a profile, database, environment file or full diagnostic archive.
 
-- Local-first operation; no telemetry by default.
-- Optional telemetry and federation features are gated behind environment flags (e.g., AETHERRA_OFFLINE, AETHERRA_QUIET, hub telemetry endpoints).
-- Logs are local unless you configure remote services.
+For a private concern, email <security@aetherra.dev> with the subject
+**Privacy report** and the location of the material. Avoid repeating the
+sensitive information. If a credential was exposed, revoke or rotate it
+and [report the exposure privately](https://github.com/AetherraLabs/Aetherra/security/advisories/new).
 
-## Third-Party Services
+## When you run the software
 
-If you enable providers (e.g., OpenAI, Anthropic, Ollama), your prompts and data may be sent to those services per their policies. Review provider terms and privacy policies before enabling.
+Aetherra can retain facts you tell Lyrixa and retrieve them after restart.
+A new chat can still use the same stored memory. Separate local data
+directories provide storage separation. Do not rely on chat history
+clearing or a profile name for access control.
 
-## Data Security
+A profile can also contain operational checkpoints, logs and audit records.
+Keep access limited, including access to backups. A path hash can still be
+matched against a known path. See [audit privacy](SECURITY.md#file-verification-audit-privacy)
+and [personal continuity](docs/PERSONAL_CONTINUITY.md).
 
-- Keep API keys secret; follow SECURITY.md guidance.
-- Use local models when privacy is a priority.
+Check the configured provider and endpoint before entering sensitive
+information. Prompts and retrieved context may be sent to a model service.
+Local storage alone does not guarantee offline operation. Model downloads,
+plugins, network integrations and remote logging can have separate data
+flows. Review their settings and retention policies before enabling them.
 
-## Contact
-
-Questions or requests: [security@aetherralabs.org](mailto:security@aetherralabs.org)
+Use the [operator runbook](docs/ALPHA_OPERATOR_RUNBOOK.md) to isolate test
+data. Confirm which directories and backups belong to a profile before
+removing anything. Uninstalling a virtual environment does not erase
+separately stored records.
 
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- SPDX-FileCopyrightText: 2025 Aetherra Labs and Contributors -->
-

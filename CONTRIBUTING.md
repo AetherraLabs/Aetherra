@@ -1,6 +1,11 @@
 # Contributing
 
-This is the canonical contributor guide for Aetherra.
+Welcome to Aetherra. You can improve a confusing instruction, report a
+bug, add a regression test or propose a change. Aetherra is the persistent
+system. Lyrixa is her conversational persona.
+
+Read the [code of conduct](CODE_OF_CONDUCT.md) and [privacy guidance](PRIVACY.md)
+before posting. For setup questions, see [Support](SUPPORT.md).
 
 Quick links:
 
@@ -27,7 +32,7 @@ git clone https://github.com/YOUR-USERNAME/Aetherra.git
 cd Aetherra
 git remote add upstream https://github.com/AetherraLabs/Aetherra.git
 git fetch upstream dev
-git switch -c clarify-install upstream/dev
+git switch --no-track -c clarify-install upstream/dev
 ```
 
 Make your change. Run the checks relevant to the files you changed and
@@ -37,15 +42,15 @@ and run the affected tests. Use synthetic examples and keep credentials,
 personal data and local configuration out of commits.
 
 ```bash
-git diff --check
 git add -- CONTRIBUTING.md
+git diff --cached --check
 git diff --cached
 git commit -m "docs: clarify installation instructions"
 git push -u origin clarify-install
 ```
 
 Replace the example file and commit message with your own. Open
-[the pull request comparison](https://github.com/AetherraLabs/Aetherra/compare/dev?expand=1),
+[Compare changes](https://github.com/AetherraLabs/Aetherra/compare),
 choose **compare across forks**, then select your fork and topic branch
 as the head. Leave the base on **AetherraLabs/Aetherra → dev**. Link the
 issue if applicable, summarize the change and include test results or
@@ -62,6 +67,13 @@ After publication, fast-forward `dev` to the generated release commit when
 possible, or merge `main` back into `dev` if development has advanced.
 Keep both permanent branches. Retire temporary branches after merge.
 
+GitHub requires the promotion source check, quality gates and resolved
+review conversations. The dedicated release App publishes generated
+version metadata after signed CI. It has no exception to the deletion
+or force-push protections. See [Security](SECURITY.md#release-verification)
+for artifact verification and [Governance](GOVERNANCE.md) for human review
+requirements.
+
 ## Finding work
 
 Start with [the contributor backlog](https://github.com/AetherraLabs/Aetherra/issues/375)
@@ -73,9 +85,15 @@ reporting.
 
 ## Governance & Compliance Expectations
 
+Submit only work you have the right to contribute under
+[GPL-3.0-or-later](LICENSE). Keep attribution and SPDX notices intact.
+Identify third-party sources and their licenses in your PR. See
+[distribution guidance](LEGAL_COMPLIANCE.md) and [dependency review](LICENSE_POLICY.md).
+No release credentials are needed to contribute.
+
 When submitting PRs that affect dependencies, licensing, or release engineering:
 
-- Run `python tools/license_report.py --lock requirements.lock --json licenses_report.json` and ensure UNKNOWN count stays 0.
+- Follow the [license review steps](LICENSE_POLICY.md#review-a-dependency-change) for the lock under test. Investigate any UNKNOWN entries.
 - If adding a new override in `license_overrides.yml`, include justification in the PR description.
 - Do not add strong copyleft runtime dependencies without an ADR reference.
 - Ensure `pytest -q -o addopts= tests/tools` passes (governance tooling tests).
@@ -103,34 +121,27 @@ Run `python tools/verify_version_badge.py` to check the README against the proje
 
 All `.aether` workflows and scripts must include an up-to-date `# @signature:` header.
 
-To avoid manual steps, a git pre-commit hook is provided that automatically
-(re)signs any staged `.aether` files:
-
-1. Ensure the hook file exists at `.git/hooks/pre-commit` (local hooks are not copied by Git clone) and is executable.
-2. Stage your changes (`git add` ...).
-3. On `git commit`, the hook runs `tools/precommit_sign_aether.py` which calls
-   `tools/sign_aether.py` for each changed `.aether` file and re-adds them to the
-   index if modified.
-
-Manual signing (if ever needed):
+Git clones do not install local hooks. For an intentional script change,
+review the diff and use the repository tooling with the path you edited.
+The signer writes to the file. Never use or request the release key.
 
 ```bash
-python tools/sign_aether.py workflows/parallel_workflow_demo.aether
+python tools/sign_aether.py path/to/changed.aether
 ```
 
 Verify all signatures & static risk locally (strict mode):
 
 ```bash
-python tools/verify_aether_scripts.py --root . --strict --profile test --fail-on-any-risk
+python tools/verify_aether_scripts.py --root . --strict --fail-on-any-risk
 ```
 
 Dry-run the pre-commit signer (show which files would be re-signed without modifying them):
 
 ```bash
-python tools/precommit_sign_aether.py --dry-run workflows/parallel_workflow_demo.aether
+python tools/precommit_sign_aether.py --dry-run path/to/changed.aether
 ```
 
-CI also runs a strict verification workflow (`aether-verification.yml`) to prevent unsigned or tampered `.aether` content from merging.
+CI runs the strict `aether-verification.yml` workflow. Investigate any failure before merging.
 
 ## Deprecations & Lifecycle
 

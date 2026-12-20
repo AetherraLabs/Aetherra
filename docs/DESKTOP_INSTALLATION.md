@@ -9,9 +9,10 @@ for the accepted operating boundary and verification status.
 ## Fresh Installation
 
 Start in a new checkout. Keep existing profiles and environments separate.
-PR #327 is merged. The command below selects the verified `v0.5.0-beta.6`
-released-main revision. For a later release, use the revision and operating
-boundary recorded in the alpha decision.
+For development or a chosen release, [select a revision](../INSTALL.md)
+and start the block below at `py -3.13 -m venv .venv`. The first three
+commands are only for reproducing the historical PR #327 verification
+at `v0.5.0-beta.6`. Its results do not transfer to later revisions.
 
 ```powershell
 git clone https://github.com/AetherraLabs/Aetherra.git Aetherra-alpha
