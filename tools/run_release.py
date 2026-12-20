@@ -147,9 +147,13 @@ def sign_and_push(repo: Path, tag: str, key: str) -> None:
 
 def run_release(repo: Path, *, plan: bool = False, tag_key: str = "") -> str:
     command = [sys.executable, "-m", "semantic_release"]
+    # The CLI sets its Actions commit_sha only when it creates the tag.
+    # We consume stdout and sign the tag ourselves. No CLI step outputs are used.
+    cli_env = os.environ.copy()
+    cli_env.pop("GITHUB_OUTPUT", None)
     with package_baseline(repo):
         output = subprocess.check_output(
-            [*command, "version", "--print"], cwd=repo, text=True
+            [*command, "version", "--print"], cwd=repo, text=True, env=cli_env
         )
         version = output.splitlines()[0].strip()
         subprocess.run(
@@ -182,6 +186,7 @@ def run_release(repo: Path, *, plan: bool = False, tag_key: str = "") -> str:
                     [*command, "version", "--no-tag", "--no-push", "--no-vcs-release"],
                     cwd=repo,
                     check=True,
+                    env=cli_env,
                 )
                 sign_and_push(repo, tag, tag_key)
             publish_verified(repo, tag)

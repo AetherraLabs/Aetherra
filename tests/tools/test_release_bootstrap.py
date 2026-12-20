@@ -276,6 +276,9 @@ def test_runner_publishes_calculated_beta_not_historical_highest_tag(
     shutil.copy(
         Path(__file__).parents[2] / "tools/sync_release_version.py", repo / "tools"
     )
+    output = repo.parent / (repo.name + "-github-output")
+    output.touch()
+    monkeypatch.setenv("GITHUB_OUTPUT", str(output))
     original = subprocess.run
     published = []
 
@@ -295,6 +298,8 @@ def test_runner_publishes_calculated_beta_not_historical_highest_tag(
         run_release(repo)
     assert run_release(repo, tag_key=signed_origin[1]) == "0.5.0-beta.1"
     assert published == ["v0.5.0-beta.1"]
+    assert os.environ["GITHUB_OUTPUT"] == str(output)
+    assert output.read_bytes() == b""
     assert git(signed_origin[0], "rev-parse", "refs/tags/v0.5.0-beta.1^{}") == git(
         signed_origin[0], "rev-parse", "main"
     )
