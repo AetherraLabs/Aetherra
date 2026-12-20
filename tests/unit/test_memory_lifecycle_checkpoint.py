@@ -378,20 +378,75 @@ def test_abandon_during_audit_cannot_accept_late_result_or_write(
     assert rows(memory) == []
 
 
-def test_concurrent_instances_duplicate_check_and_insert_are_atomic(memory):
+@pytest.mark.parametrize("contended", [False, True], ids=["committed", "locked"])
+def test_concurrent_instances_duplicate_check_and_insert_are_atomic(
+    memory, monkeypatch, contended
+):
     other = LyrixaMemorySystem(memory.db_path)
-    try:
-        futures = [save(memory), save(other)]
-        successes, failures = [], []
-        for future in futures:
+    inserted = threading.Event()
+    release = threading.Event()
+    competing = threading.Event()
+    committed = threading.Event()
+    busy = []
+    reads = []
+    connect = sqlite3.connect
+
+    class ObservedConnection(sqlite3.Connection):
+        def execute(self, sql, *args):
+            if sql == "BEGIN IMMEDIATE" and inserted.is_set():
+                competing.set()
+                if not contended:
+                    # Schedule the second writer after commit, outside SQLite's
+                    # busy wait. Both jobs have already passed admission.
+                    assert committed.wait(5)
+            if sql.startswith("SELECT id FROM memories WHERE memory_type"):
+                reads.append(self.in_transaction)
             try:
-                successes.append(future.result(timeout=2))
-            except api().CheckpointError as exc:
-                failures.append(exc.code)
-        assert len(successes) == 1
-        assert failures == ["ambiguous"]
-        assert len(rows(memory)) == 1
+                return super().execute(sql, *args)
+            except sqlite3.OperationalError as exc:
+                busy.append((sql, exc.sqlite_errorcode))
+                raise
+
+    def traced_connect(*args, **kwargs):
+        if kwargs.get("uri"):
+            kwargs["factory"] = ObservedConnection
+        return connect(*args, **kwargs)
+
+    insert = api()._insert_checkpoint
+
+    def mark_insert(*args):
+        count = insert(*args)
+        inserted.set()
+        assert release.wait(5)
+        return count
+
+    monkeypatch.setattr(sqlite3, "connect", traced_connect)
+    monkeypatch.setattr(api(), "_insert_checkpoint", mark_insert)
+    try:
+        # Give the test barriers their own headroom without changing the
+        # worker's SQLite lock budget or the production save deadline.
+        first = save(memory, job=control(deadline=time.monotonic() + 10))
+        assert inserted.wait(5)
+        second = save(other, job=control(deadline=time.monotonic() + 10))
+        assert competing.wait(5)
+        assert rows(memory) == []
+        if contended:
+            error(second, "unavailable")
+            assert reads == [True]
+        release.set()
+        saved = first.result(timeout=2)
+        committed.set()
+        if contended:
+            # A separate caller can now identify the durable duplicate.
+            second = save(other)
+        error(second, "ambiguous")
+        assert busy == ([("BEGIN IMMEDIATE", sqlite3.SQLITE_BUSY)] if contended else [])
+        assert reads == [True, True]
+        assert [row[0] for row in rows(memory)] == [saved.record_id]
+        assert load(other).result(timeout=2).record_id == saved.record_id
     finally:
+        release.set()
+        committed.set()
         other.close()
 
 
