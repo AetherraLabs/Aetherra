@@ -217,7 +217,61 @@ def test_shared_worktree_cannot_rewrite_shared_tags(repo, tmp_path):
     assert refs(repo) == original
 
 
-def test_runner_publishes_calculated_beta_not_historical_highest_tag(repo, monkeypatch):
+@pytest.fixture
+def signed_origin(repo, monkeypatch):
+    directory = repo.parent / (repo.name + "-signing")
+    directory.mkdir()
+    key = directory / "key"
+    subprocess.run(
+        [shutil.which("ssh-keygen"), "-q", "-t", "ed25519", "-N", "", "-f", str(key)],
+        check=True,
+    )
+    monkeypatch.delenv("AETHERRA_TAG_SSH_KEY", raising=False)
+    (repo / "keys").mkdir()
+    (repo / "keys/release_tag_allowed_signers").write_text(
+        'steward namespaces="git" ' + key.with_suffix(".pub").read_text()
+    )
+    remote = directory / "remote.git"
+    git(repo, "init", "--bare", str(remote))
+    git(
+        repo,
+        "config",
+        f"url.{remote.as_posix()}.insteadOf",
+        "https://github.com/example/release-fixture.git",
+    )
+    return remote, key.read_text()
+
+
+def test_atomic_push_rejects_tag_if_main_diverged(repo, signed_origin):
+    remote, key = signed_origin
+    git(repo, "push", "origin", "historical:refs/heads/main")
+    before = refs(remote)
+    with pytest.raises(subprocess.CalledProcessError, match="atomic"):
+        release_runner.sign_and_push(repo, "v2.0.0", key)
+    assert refs(remote) == before
+
+
+def test_wrong_steward_cannot_push(repo, signed_origin):
+    shutil.copy(
+        Path(__file__).parents[2] / "keys/release_tag_allowed_signers", repo / "keys"
+    )
+    with pytest.raises(subprocess.CalledProcessError):
+        release_runner.sign_and_push(repo, "v2.0.0", signed_origin[1])
+    assert refs(signed_origin[0]) == ""
+
+
+def test_reject_unsigned_or_renamed_tag(repo, signed_origin):
+    with pytest.raises(ValueError, match="unsigned"):
+        release_runner.verify_tag(repo, "v0.5.0-beta.0")
+    release_runner.sign_and_push(repo, "v2.0.0", signed_origin[1])
+    git(repo, "update-ref", "refs/tags/v2.0.1", "refs/tags/v2.0.0")
+    with pytest.raises(ValueError, match="name"):
+        release_runner.verify_tag(repo, "v2.0.1")
+
+
+def test_runner_publishes_calculated_beta_not_historical_highest_tag(
+    repo, monkeypatch, signed_origin
+):
     (repo / "tools").mkdir()
     shutil.copy(
         Path(__file__).parents[2] / "tools/sync_release_version.py", repo / "tools"
@@ -226,8 +280,9 @@ def test_runner_publishes_calculated_beta_not_historical_highest_tag(repo, monke
     published = []
 
     def offline_run(command, **kwargs):
-        if command[1:] == ["-m", "semantic_release", "version"]:
-            command = [*command, "--no-push", "--no-vcs-release", "--skip-build"]
+        if "--no-tag" in command:
+            assert "AETHERRA_TAG_SSH_KEY" not in os.environ
+            command = [*command, "--skip-build"]
         return original(command, **kwargs)
 
     monkeypatch.setattr(subprocess, "run", offline_run)
@@ -236,8 +291,14 @@ def test_runner_publishes_calculated_beta_not_historical_highest_tag(repo, monke
     )
     assert run_release(repo, plan=True) == "0.5.0-beta.1"
     assert published == []
-    assert run_release(repo) == "0.5.0-beta.1"
+    with pytest.raises(ValueError, match="missing steward"):
+        run_release(repo)
+    assert run_release(repo, tag_key=signed_origin[1]) == "0.5.0-beta.1"
     assert published == ["v0.5.0-beta.1"]
+    assert git(signed_origin[0], "rev-parse", "refs/tags/v0.5.0-beta.1^{}") == git(
+        signed_origin[0], "rev-parse", "main"
+    )
+    release_runner.verify_tag(repo, "v0.5.0-beta.1")
 
 
 def test_real_cli_forwards_signing_environment_to_build(repo, monkeypatch):
@@ -297,10 +358,13 @@ def test_signed_build_rejects_missing_secret_before_build(tmp_path, monkeypatch)
 
 @pytest.mark.parametrize("complete", [True, False])
 def test_no_bump_change_cannot_replace_assets_from_another_tree(
-    repo, monkeypatch, complete
+    repo, monkeypatch, complete, signed_origin
 ):
     with package_baseline(repo):
-        semantic(repo, "version", "--no-push", "--no-vcs-release", "--skip-build")
+        semantic(
+            repo, "version", "--no-tag", "--no-push", "--no-vcs-release", "--skip-build"
+        )
+        release_runner.sign_and_push(repo, "v0.5.0-beta.1", signed_origin[1])
     (repo / "tools").mkdir()
     shutil.copy(
         Path(__file__).parents[2] / "tools/sync_release_version.py", repo / "tools"
