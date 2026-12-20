@@ -35,10 +35,39 @@ fails on errors.
 
 The release build synchronizes README metadata, builds distributions, signs their
 manifest with `AETHERRA_RELEASE_PRIVKEY`, and verifies artifact hashes and the
-signature against `keys/release_signing_ed25519.pub` **before** the release CLI
-pushes its new commit/tag. Missing or incorrect keys fail publication. The secret
+signature against `keys/release_signing_ed25519.pub` **before** the runner
+pushes the release commit and tag. Missing or incorrect keys fail publication. The secret
 is scoped to the release step and never supplied as a command-line argument.
 The GitHub release includes the distributions, manifest and detached signature.
+
+### Steward tag signing
+
+Before promotion, have a steward verify the dedicated SSH public key fingerprint
+out of band. Commit the public allowed-signers entry in
+`keys/release_tag_allowed_signers` through review on `dev`. Use one line of
+the form `steward namespaces="git" ssh-ed25519 PUBLIC_KEY_BASE64`.
+Provision the corresponding OpenSSH private key as the Actions secret
+`AETHERRA_TAG_SSH_KEY`. Keep it separate from the manifest key and App credentials.
+Never commit private keys or include them in logs. Block promotion until provisioned.
+
+Semantic Release prepares the version commit locally with publishing disabled.
+The runner signs an annotated tag whose message is the version tag name,
+checks the signed name, direct commit target and trusted SSH signature, then
+pushes main and the tag atomically using the release App. Either ref rejection
+blocks both updates. Existing tags must verify before reuse or asset recovery.
+An unsigned historical tag (including `v0.5.0-beta.36`) cannot pass this gate.
+Preserve it for audit and promote a reviewed version-bumping fix through
+`dev` for a new signed release. Never reissue the historical version.
+
+From a trusted checkout with the reviewed signer file, verify the new tag
+independently of the manifest. Compare the printed commit to the release commit.
+
+```powershell
+$tag = Read-Host 'New release tag'
+git fetch origin tag $tag
+git -c "gpg.ssh.allowedSignersFile=keys/release_tag_allowed_signers" verify-tag "refs/tags/$tag"
+git rev-parse "refs/tags/$tag^{commit}"
+```
 
 ## Release dependencies
 
@@ -61,7 +90,7 @@ Use a disposable standalone clone, with full history and branch `main`, for a
 local plan. A linked worktree cannot safely bootstrap shared tag refs.
 
 ```powershell
-git clone https://github.com/AetherraLabs/Aetherra.git aetherra-release-check
+git clone --branch main https://github.com/AetherraLabs/Aetherra.git aetherra-release-check
 cd aetherra-release-check
 python -m pip install . -r requirements/release.txt
 python -m pip check
@@ -80,28 +109,17 @@ gh run list --repo AetherraLabs/Aetherra --workflow release.yml --limit 3
 
 If publication failed **after** the bot pushed its version commit, main has
 advanced and retrying the old run correctly fails the exact-SHA preflight.
-The bot's `GITHUB_TOKEN` push does not trigger another CI run. From a clean
-standalone clone of current main, submit an empty recovery commit with your
-normal push credentials:
-
-```powershell
-git pull --ff-only origin main
-git commit --allow-empty -m "chore: retry signed release publication"
-git push origin main
-```
-
-This triggers full CI and a newly signed production bundle for the new exact
-main SHA. A complete, verified release is preserved without rebuilding. For an
-incomplete release, recovery requires the current tree to equal the tagged tree;
-an empty recovery commit satisfies this. Release rebuilds and signs that version,
-creates the GitHub release if missing, replaces partial assets, and verifies downloads.
+Wait for signed CI on the current main SHA and dispatch Release on main.
+Recovery requires a verified steward tag. A complete release is preserved
+without rebuilding. An incomplete release can be rebuilt only from the
+identical tagged tree. Otherwise stop and escalate to the steward.
 Never bypass preflight or force-push historical tags to recover an upload.
 
 Inspect the completed run and GitHub release; a version-plan success alone is not
 publication evidence. Download all assets into an empty directory and verify:
 
 ```powershell
-gh release download v0.5.0-beta.1 --repo AetherraLabs/Aetherra --dir release-assets
+gh release download "$tag" --repo AetherraLabs/Aetherra --dir release-assets
 python tools/verify_release_manifest.py --manifest release-assets/release-manifest.json --dist release-assets --pubkey (Get-Content keys/release_signing_ed25519.pub -Raw).Trim()
 ```
 

@@ -86,7 +86,66 @@ def package_baseline(repo: Path):
         git(repo, "update-ref", ref, original, commit)
 
 
-def run_release(repo: Path, *, plan: bool = False) -> str:
+def verify_tag(repo: Path, tag: str) -> None:
+    """Trust only the reviewed steward key and the signed name of this tag."""
+    allowed = (repo / "keys/release_tag_allowed_signers").resolve()
+    ref = f"refs/tags/{tag}"
+    metadata, _, message = git(repo, "cat-file", "tag", ref).partition("\n\n")
+    header = metadata.splitlines()
+    if header[1:3] != ["type commit", f"tag {tag}"]:
+        raise ValueError("release tag name or target type mismatch")
+    if not message.startswith(f"{tag}\n-----BEGIN SSH SIGNATURE-----\n"):
+        raise ValueError("unsigned release tag or unsupported signature")
+    git(
+        repo,
+        "-c",
+        f"gpg.ssh.allowedSignersFile={allowed.as_posix()}",
+        "verify-tag",
+        ref,
+    )
+
+
+def sign_and_push(repo: Path, tag: str, key: str) -> None:
+    """Never expose an unverified tag or a partial branch/tag update."""
+    with tempfile.TemporaryDirectory() as directory:
+        private = Path(directory) / "tag-key"
+        with private.open("x", encoding="ascii", newline="\n") as stream:
+            private.chmod(0o600)
+            stream.write(key.strip() + "\n")
+        git(
+            repo,
+            "-c",
+            "gpg.format=ssh",
+            "-c",
+            f"user.signingkey={private.as_posix()}",
+            "-c",
+            "user.name=Aetherra Labs Release",
+            "-c",
+            "user.email=aetherralabs-release[bot]@users.noreply.github.com",
+            "tag",
+            "-s",
+            "-m",
+            tag,
+            tag,
+            "HEAD",
+        )
+    verify_tag(repo, tag)
+    ref = f"refs/tags/{tag}"
+    git(
+        repo,
+        "-c",
+        "credential.helper=",
+        "-c",
+        "credential.helper=!gh auth git-credential",
+        "push",
+        "--atomic",
+        "origin",
+        "HEAD:refs/heads/main",
+        f"{ref}:{ref}",
+    )
+
+
+def run_release(repo: Path, *, plan: bool = False, tag_key: str = "") -> str:
     command = [sys.executable, "-m", "semantic_release"]
     with package_baseline(repo):
         output = subprocess.check_output(
@@ -104,6 +163,7 @@ def run_release(repo: Path, *, plan: bool = False) -> str:
             raise ValueError(f"proposed release tag {tag} belongs to unrelated history")
         if not plan:
             if already_released:
+                verify_tag(repo, tag)
                 try:
                     verify_published(repo, tag)
                     return version
@@ -116,7 +176,14 @@ def run_release(repo: Path, *, plan: bool = False) -> str:
                         ) from exc
                 build_signed(repo)
             else:
-                subprocess.run([*command, "version"], cwd=repo, check=True)
+                if not tag_key.strip():
+                    raise ValueError("missing steward SSH tag key")
+                subprocess.run(
+                    [*command, "version", "--no-tag", "--no-push", "--no-vcs-release"],
+                    cwd=repo,
+                    check=True,
+                )
+                sign_and_push(repo, tag, tag_key)
             publish_verified(repo, tag)
         return version
 
@@ -244,7 +311,8 @@ def main() -> int:
         if args.build:
             build_signed(Path.cwd())
         else:
-            print(run_release(Path.cwd(), plan=args.plan))
+            tag_key = os.environ.pop("AETHERRA_TAG_SSH_KEY", "")
+            print(run_release(Path.cwd(), plan=args.plan, tag_key=tag_key))
         return 0
     except (OSError, KeyError, ValueError, subprocess.CalledProcessError) as exc:
         print(f"[RELEASE][BLOCKED] {exc}", file=sys.stderr)
