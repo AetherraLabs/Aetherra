@@ -2,6 +2,27 @@
 
 <!-- version list -->
 
+## v0.5.0-beta.37 (2026-12-20)
+
+### Bug Fixes
+
+- **release**: Isolate unused Semantic Release Actions outputs
+  ([`7582d92`](https://github.com/AetherraLabs/Aetherra/commit/7582d926bab3de7d73d203b6fc660bdc9076046b))
+
+- **release**: Verify steward SSH tags before atomic publication
+  ([`917deeb`](https://github.com/AetherraLabs/Aetherra/commit/917deeb4f7e65440be2fd79564319ea8504926af))
+
+### Documentation
+
+- Fix the contributor link in the GitHub repository tab
+  ([`2b8ac27`](https://github.com/AetherraLabs/Aetherra/commit/2b8ac2796e01c0e9501cc0965262a9307c0c27e1))
+
+### Testing
+
+- **memory**: Separate checkpoint writer contention from committed duplicates
+  ([`bcc6067`](https://github.com/AetherraLabs/Aetherra/commit/bcc606751374da82f9878a6f20d2db06a1b975ff))
+
+
 ## v0.5.0-beta.36 (2026-12-19)
 
 ### Bug Fixes
