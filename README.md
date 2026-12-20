@@ -44,6 +44,21 @@ active internal alpha-stage research and engineering codebase.
 - [Make your first pull request to `dev`](CONTRIBUTING.md#your-first-pull-request) or [find contribution opportunities](https://github.com/AetherraLabs/Aetherra/issues/375)
 - [Development issue register](docs/DEVELOPMENT_ISSUES.md)
 
+## Community
+
+| I want to… | Start here |
+| --- | --- |
+| Try Aetherra or ask for help | [Quick start](QUICK_START.md) · [Support](SUPPORT.md) |
+| Contribute a change | [Contributor guide](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) |
+| Report a vulnerability privately | [Security policy](SECURITY.md) · [Private report](https://github.com/AetherraLabs/Aetherra/security/advisories/new) |
+| Understand stored data or share a safe report | [Privacy](PRIVACY.md) |
+| Review reuse and attribution | [GPL-3.0-or-later](LICENSE) · [Distribution guide](LEGAL_COMPLIANCE.md) · [Dependency policy](LICENSE_POLICY.md) |
+| Understand decisions and releases | [Governance](GOVERNANCE.md) · [Ownership](OWNERSHIP.md) · [Stewardship](STEWARDSHIP.md) |
+
+New clones and contribution PRs start on `dev`. For a published version,
+choose a tag from [Releases](https://github.com/AetherraLabs/Aetherra/releases).
+Maintainers promote reviewed changes from `dev` to `main`.
+
 ## Current Priorities
 
 1. Keep privileged actions mediated by Guardian and Security.
@@ -102,6 +117,8 @@ Observe -> Understand -> Propose -> Review -> Approve -> Execute -> Verify -> Le
 ```
 
 ## Quick Start
+
+[Choose a source revision](INSTALL.md) before installing. For a first supervised run, follow the [quick start](QUICK_START.md).
 
 Requirements:
 

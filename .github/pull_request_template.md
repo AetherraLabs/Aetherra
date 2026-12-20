@@ -2,6 +2,9 @@
 
 Target `dev` for contributions. Only maintainers promoting AetherraLabs/Aetherra’s own `dev` should select `main`. See [the contributor guide](https://github.com/AetherraLabs/Aetherra/blob/dev/CONTRIBUTING.md).
 
+Use synthetic examples and redact private data. [Report vulnerabilities privately](https://github.com/AetherraLabs/Aetherra/security/advisories/new).
+For documentation-only changes, list the links, examples or rendering you checked. Mark unrelated checks N/A.
+
 ## Summary
 
 - What does this PR change and why?
@@ -33,6 +36,7 @@ Target `dev` for contributions. Only maintainers promoting AetherraLabs/Aetherra
 ## Checklist (Spec→Tests Gate)
 
 - [ ] Tests added or updated for runtime-impacting changes (Spec→Tests Gate)
+- [ ] Third-party sources, licenses and attribution identified where applicable
 - [ ] Docs updated (env vars, endpoints, UI) where applicable
 - [ ] Metrics exposed/updated and described if relevant
 - [ ] Security/policy changes documented (caps, signatures, tokens)

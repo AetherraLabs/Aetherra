@@ -1,7 +1,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: Security reports
-    url: https://github.com/AetherraLabs/Aetherra/blob/main/SECURITY.md
+    url: https://github.com/AetherraLabs/Aetherra/security/advisories/new
     about: Please do not file public issues for security vulnerabilities.
   - name: Roadmap Discussion
     url: https://github.com/AetherraLabs/Aetherra/discussions

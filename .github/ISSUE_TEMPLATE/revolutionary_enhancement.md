@@ -11,7 +11,7 @@ This template retains historical research topics. Aetherra is currently a superv
 internal-alpha cognitive operating layer. These topics are proposed or deferred
 scope, not implemented capabilities, accepted roadmap commitments, or authority
 to enable autonomous behavior. Ground proposals in the
-[Master Roadmap](https://github.com/AetherraLabs/Aetherra/blob/main/docs/MASTER_ROADMAP.md)
+[Master Roadmap](https://github.com/AetherraLabs/Aetherra/blob/dev/docs/MASTER_ROADMAP.md)
 and state prerequisites and evidence.
 
 ## 🎯 Revolutionary Enhancement Type

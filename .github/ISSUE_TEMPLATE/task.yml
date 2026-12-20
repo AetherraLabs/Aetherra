@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Use this for discrete tasks (refactors, docs improvements, automation, etc.). Not for user-facing feature requests.
+        Use this form for a focused task such as a documentation improvement or refactor. Target dev for the implementation. Omit private data and report vulnerabilities privately.
   - type: input
     id: summary
     attributes:

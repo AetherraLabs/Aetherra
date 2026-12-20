@@ -1,16 +1,32 @@
 # License Policy & Enforcement Gates
 
-This repository enforces a continuous-improvement license hygiene policy.
+The project license is [GPL-3.0-or-later](LICENSE). This policy covers
+third-party dependency metadata. See [distribution guidance](LEGAL_COMPLIANCE.md)
+and [attribution notices](NOTICE) before shipping a build.
+
+## Review a dependency change
+
+Use an environment matching the lock under review. For the CI profile:
+
+```bash
+python tools/license_report.py --lock requirements-ci.lock --json licenses_report.json
+```
+
+For the desktop profile, substitute `requirements.lock`. Identify the
+revision, lock and environment in the PR. Review missing packages, UNKNOWN
+values, changed SPDX expressions and upstream license texts. Record the
+evidence for any override. Review the GUI lock and bundled assets separately.
+A zero UNKNOWN count measures coverage of reported metadata only.
 
 ## Objectives
 
-1. Zero UNKNOWN license metadata in the dependency graph (baseline locked at 0).
+1. Aim for zero UNKNOWN licenses in the dependency set under review.
 2. Deterministic & reproducible reporting (compressed multiline license fields, overrides only for gaps).
 3. Fast regression detection (trend gating + absolute max == 0).
 
 ## Data Sources
 
-- `requirements.lock` provides the enumerated dependency set.
+- The selected lock provides the enumerated dependency set.
 - `tools/license_report.py` extracts license classifiers / metadata.
 - `license_overrides.yml` supplies temporary SPDX-style expressions only when upstream metadata is absent or malformed.
 
@@ -43,7 +59,7 @@ This repository enforces a continuous-improvement license hygiene policy.
 
 ## Rationale for Overrides
 
-Some upstream packages omit `License` metadata but provide classifier(s). Where classifiers are missing or ambiguous, a manual override ensures continuous zero-UNKNOWN baseline without blocking releases.
+Some upstream packages omit `License` metadata but provide classifier(s). Where classifiers are missing or ambiguous, a reviewed override can record verified licensing evidence. Do not guess a license to clear the gate.
 
 ## Auditing & Transparency
 

@@ -6,6 +6,8 @@ labels: enhancement, cognitive-pattern
 assignees: ''
 ---
 
+Use synthetic examples. Do not include personal data, secrets or private conversations.
+
 **Cognitive Pattern Description**
 Describe the new AI-native programming pattern you'd like to see.
 
