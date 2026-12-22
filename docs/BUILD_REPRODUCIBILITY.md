@@ -34,11 +34,19 @@ was not evidence that this lock could install.
 
 The desktop migration resolves `requirements.txt` and `requirements/quality.txt`
 on Windows/Python 3.13, constraining shared versions with the unchanged CI lock.
-The resulting 167-package graph has a separate dated advisory scan with no
-reported findings. It uses Pillow 13.0.0 and the same supported retrieval stack
+The original 167-package graph had a separate dated advisory scan with no
+reported findings. It used Pillow 13.0.0 and the same supported retrieval stack
 as CI. Unrelated Pyxnat/Nipype, Streamlit and Diskcache entries from the old
 freeze are excluded. Optional Qt, quantum, SDK and plugin dependencies remain
 separate from this profile; their source is preserved.
+
+The current Windows and Linux locks exclude Pillow and Matplotlib. Pillow
+13.0.0 is affected by [GHSA-rr9w-vmjp-9cg9](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9).
+Only the optional data visualization plugin imports Matplotlib, which requires
+Pillow. Its Matplotlib charts are unavailable in the default profile. Plotly,
+IPython's separate matplotlib-inline dependency and text retrieval remain.
+Keep optional plotting installations separate and defer them until a patched
+Pillow distribution passes the installed-package audit.
 
 See [desktop installation](DESKTOP_INSTALLATION.md) for exact fresh-environment,
 lock regeneration and installed-distribution audit commands, and

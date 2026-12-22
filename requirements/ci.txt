@@ -15,7 +15,6 @@ python-dotenv>=1.0.0
 # Data Processing
 numpy>=1.24.0
 pandas>=2.0.0
-pillow>=13.0.0
 
 # Database (SQLite3 is built into Python)
 sqlalchemy>=2.0.0
