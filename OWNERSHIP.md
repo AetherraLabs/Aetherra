@@ -3,7 +3,10 @@
 
 # Ownership & Release Authority
 
-This document clarifies project ownership, release authority, and contribution acceptance for the Aetherra AI Operating System.
+Aetherra is the persistent cognitive system. Lyrixa is her conversational
+persona. This document describes stewardship, release authority and
+contribution acceptance. See [Governance](GOVERNANCE.md) for review roles
+and [Stewardship](STEWARDSHIP.md) for signing requirements.
 
 ## Steward Ownership
 
@@ -17,6 +20,10 @@ Aetherra is stewarded by **Aetherra Labs**. Stewardship conveys responsibility (
 
 ## Official vs Community Code
 
+These are trust categories. A merge alone does not activate a plugin,
+grant a capability or authorize an autonomous action. Check the actual
+runtime profile, Guardian decision and Security policy before activation.
+
 | Category               | Definition                                                       | Trust Tier                             | Activation Path                   |
 | ---------------------- | ---------------------------------------------------------------- | -------------------------------------- | --------------------------------- |
 | Core (Official)        | Kernel, orchestrator, memory engines, security & signing modules | Highest – must be steward-signed       | Auto-enabled in releases          |
@@ -27,6 +34,14 @@ Aetherra is stewarded by **Aetherra Labs**. Stewardship conveys responsibility (
 Only steward-signed artifacts are recognized as "official" in strict security modes.
 
 ## Release Pipeline Control
+
+Aetherra Labs controls the release App and the separate manifest signing
+identity. The App authenticates publication after signed CI on `main`.
+Its installation is scoped to this repository. The public verification
+key is [in the repository](keys/release_signing_ed25519.pub).
+
+The following are stewardship requirements. Record evidence for each
+separately, including any gaps. See [release evidence](STEWARDSHIP.md#release-evidence).
 
 - Release tags (git) MUST be created & signed by a steward key.
 - Build & packaging jobs referencing protected branches run under steward-controlled CI credentials.
@@ -53,10 +68,10 @@ When enabled (policy flag or env), the platform enforces:
 
 ## Contribution Acceptance Flow
 
-1. Fork & PR submission (must include rationale + tests for new capabilities).
+1. Submit a [pull request to dev](CONTRIBUTING.md) with rationale and tests for new capabilities.
 2. Maintainer functional review (architecture, tests, security notes).
 3. Steward sign-off required for: new network surfaces, cryptography, memory engine changes, policy / auth layers.
-4. Merge: squash or rebase; authors preserved in commit trailers.
+4. Preserve authorship when integrating into `dev`. Promote reviewed `dev` to `main` with a merge commit. Synchronize `dev` after publication.
 5. Optional: Elevation to Official Extension (separate PR updating catalog + signed manifest).
 
 ## Ownership Boundaries

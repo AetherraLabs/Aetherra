@@ -33,6 +33,24 @@ Releases are considered official only if:
 2. CHANGELOG entry matches repository state (hash check by tooling upcoming).
 3. Quality gates (capabilities + metrics assertions) pass at tag time.
 
+## Release evidence
+
+The [release workflow](.github/workflows/release.yml) verifies successful
+production signing on the exact `main` revision. The AetherraLabs Release
+App authenticates publication. A separate Ed25519 signature binds the
+manifest to the hashes of the listed distributions.
+
+For [beta.36](https://github.com/AetherraLabs/Aetherra/releases/tag/v0.5.0-beta.36),
+the [publication run](https://github.com/AetherraLabs/Aetherra/actions/runs/50553689776)
+succeeded and both downloaded distribution hashes and the manifest
+signature verified. The annotated Git tag contains no GPG or SSH
+signature. It therefore lacks the separate tag signature required above.
+
+Check a fetched tag with `git verify-tag v0.5.0-beta.36`. Distinguish a
+missing signature from an unavailable verification key. Retain the
+result with the release evidence. Neither a bot identity nor a signed
+manifest satisfies the tag-signature requirement.
+
 ## Escalation Channels
 
 | Topic                      | Contact                                                   |
@@ -51,4 +69,4 @@ Releases are considered official only if:
 Stewardship modifications require: PR + 72h public comment + steward approval.
 
 ---
-For clarifications open a discussion with the `stewardship` label.
+For public clarification, [open a discussion](https://github.com/AetherraLabs/Aetherra/discussions). For vulnerabilities, use [private reporting](https://github.com/AetherraLabs/Aetherra/security/advisories/new).
